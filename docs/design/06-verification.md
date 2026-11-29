@@ -1,61 +1,64 @@
-# 06. 검증 방법
+# 06. Verification
 
-- 상태: 초안 (검토 대기)
-- 목표: "원본과 같다"를 사람의 눈이 아니라 테스트로 확인한다. 사람 검수는 테스트로 잡을 수 없는 것(IME, 실제 손 조작 느낌, OS 화면 틀)만 맡는다.
+- Status: Draft (for review).
+- Use tests to verify a match with the original program. Use manual checks for the IME, the feel of canvas controls, and the operating system UI.
 
-## 1. 기준 자료 (`docs/design/ref/`, 원본 main `5a3f233`으로 생성)
+## 1. Reference data
 
-| 자료 | 개수 | 만든 방법 |
+The [reference data](<ref/>) comes from the original `main` commit `5a3f233`.
+
+| Data | Count | Source |
 | --- | --- | --- |
-| `*.png` | 12 | 원본 파이프라인(NodeMermaidParser → 변환기 → DiagramApplier → ImageExport)을 화면 없이 실행 |
-| `*.uxf` | 12 | 같은 실행에서 UMLet 저장. **원본 변환기가 만든 요소 명세 그대로**(종류, 좌표, 패널 글, 점 목록) |
-| `parse/*.mmd`, `parse/*.json` | 76쌍 | 원본 Node 브리지로 공식 예제를 해석한 결과 |
-| 화면 캡처 | 0 | 자동 캡처 실패. 수동 캡처 목록은 5절 |
+| `*.png` | 12 | Run the original pipeline without a window: `NodeMermaidParser` → converter → `DiagramApplier` → `ImageExport`. |
+| `*.uxf` | 12 | Save UMLet data in the same run. The data contains the original element kinds, bounds, panel text, and point lists. |
+| `parse/*.mmd`, `parse/*.json` | 76 pairs | Parse the official examples with the original Node bridge. |
+| Screen captures | 0 | The automatic capture fails. See the manual capture list in Section 5. |
 
-재생성 방법은 `ref/README.md`. 기준이 바뀌면(원본 main이 바뀌면) 다시 만들고 차이를 검토한다.
+See the [reference instructions](<ref/README.md>) to make the data again. If the original `main` baseline changes, make new reference data and review the differences.
 
-## 2. 층별 검증
+## 2. Checks at each layer
 
-| 층 | 입력 → 비교 대상 | 통과 기준 |
+| Layer | Input and comparison | Acceptance criteria |
 | --- | --- | --- |
-| 해석 | 예시 11쌍, 공식 76개 → `examples/*.json`, `ref/parse/*.json` | JSON 깊은 비교 완전 일치. 차이는 허용 목록에 이유와 함께 적어야 통과 |
-| 측정 | 원본 JRE에서 뽑은 글자 너비 표(문자열 200개 × 글자 크기 10~32) → Rust 측정값 | 차이 0.01px 이하. 상자 크기 계산 결과(10px 올림 후)는 완전 일치 |
-| 변환 | 12개 입력 → `ref/*.uxf`의 요소 목록 | 요소 종류·좌표·크기·패널 글·점 목록 완전 일치 |
-| 변환 (단위) | 원본 Java 변환기 테스트의 기대 값 | 그대로 옮긴 테스트 통과 (sequence §11 좌표표 포함) |
-| 그리기 | `ref/*.uxf`를 Rust 렌더러로 PNG 출력 → `ref/*.png` | 이미지 크기 완전 일치. 픽셀 비교는 글자 영역을 가린 뒤 선·도형 픽셀 일치율 99.5% 이상, 글자 영역은 잉크 경계 상자가 ±1px |
-| 되쓰기 | 원본 sync 테스트 13개 + 파이프라인 4개의 입력·기대 글 | 기대 글과 바이트 단위 일치 |
-| 조작 | 원본 `UmletStickingTest`, UMLet `StickablesTest`, `RelationRoutesToCodeTest`, `CanvasStylesToCodeTest`의 조작 순서를 oxiuml-core `interact`에 이벤트로 재생 | 결과 좌표·점 목록·코드 글 일치 |
-| 앱 | 원본 app 테스트 15개(01 §표: 저장·다시 열기, 닫기 경고, 내보내기, 분할선 등) | 같은 시나리오를 oxiuml-core + app 테스트로 재현해 통과 |
+| Parse | 11 example pairs and 76 official examples → `examples/*.json` and `ref/parse/*.json` | Compare all JSON values. Each difference must have an entry and a reason on the list of permitted differences. |
+| Text measurement | Text widths from the original JRE (200 strings × font sizes 10–32) → Rust measurements | The difference is at most 0.01 px. Box sizes match exactly after rounding up to 10 px. |
+| Layout | 12 inputs → element lists from `ref/*.uxf` | The kind, position, size, panel text, and points match. Convert the typed `Panel` to reference panel text for this test. |
+| Layout unit tests | Expected values from the original Java converter tests | The ported tests pass. Include the coordinate table in original sequence design §11. |
+| Draw | Load `ref/*.uxf` in tests and render PNGs → `ref/*.png` | Image sizes match exactly. Mask the text areas. At least 99.5% of line and shape pixels match. The ink bounds in text areas are within ±1 px. |
+| Source updates | Inputs and expected text from 13 sync tests and 4 pipeline tests | The source matches the expected bytes, except where an approved fix changes the result. |
+| Interaction | Replay events from `UmletStickingTest`, UMLet `StickablesTest`, `RelationRoutesToCodeTest`, and `CanvasStylesToCodeTest` in `oxiuml-diagram` | Coordinates, point lists, and code match the expected results, with the approved fixes. |
+| Application | 15 original app tests (see [UI shell](<01-ui-shell.md>)): save and reopen, close warnings, export, split position, and other cases | Replay the applicable scenarios in `oxiuml` and its library crates. The tests pass. |
 
-**변환 층의 의미:** 렌더러는 `.uxf`로, 변환기는 `.uxf` 비교로 각각 따로 검증된다. 둘 다 통과하면 코드 → 그림 전체가 원본과 같다.
+Verify layout and drawing independently with the `.uxf` reference fixtures. If both checks pass, the pipeline reproduces the original drawing for the reference cases.
 
-## 3. 원본 Java 테스트 이식표
+## 3. Port the original Java tests
 
-원본 테스트 소스 위치: `_ref/easy-uml/umlet-standalone/src/test/java/com/easyuml/`.
+The original Java tests are in [the `com.easyuml` test directory](<../../_ref/easy-uml/umlet-standalone/src/test/java/com/easyuml/>).
 
-| 원본 묶음 | Rust 위치 | 비고 |
+| Original group | Rust test location | Notes |
 | --- | --- | --- |
-| `parser/*Test`, `mermaid-bridge/test/*.test.mjs` | `oxiuml-core/tests/parse_*.rs` | Node 테스트의 위치·유니코드·PUA 경우 포함 |
-| `classdiagram/*Test` | `oxiuml-core/tests/convert_class_*.rs` | 원본과 같은 가짜 측정기 |
-| `sequence/*Test` | `oxiuml-core/tests/convert_sequence_*.rs` | 같음 |
-| `sync/*Test` | `oxiuml-core/tests/sync_*.rs` | 표 형태 테스트 |
-| `parser/integration/*Test` | `oxiuml-core/tests/pipeline_*.rs` | 실제 해석 → 변환 → 주석 → 다시 열기 |
-| `app/*Test` | `oxiuml-core/tests/app_*.rs` + `app/tests` | Swing에 묶인 부분은 시나리오만 옮김 |
+| `parser/*Test`, `mermaid-bridge/test/*.test.mjs` | `crates/oxiuml-syntax/tests/parse_*.rs` | Include source positions, Unicode, and PUA cases from the Node tests. |
+| `classdiagram/*Test` | `crates/oxiuml-diagram/tests/convert_class_*.rs` | Use the same test text measurer. |
+| `sequence/*Test` | `crates/oxiuml-diagram/tests/convert_sequence_*.rs` | Use the same test text measurer. |
+| `sync/*Test` | `crates/oxiuml-sync/tests/sync_*.rs` | Make table-driven tests. |
+| `parser/integration/*Test` | `crates/oxiuml/tests/pipeline_*.rs` | Run parse, layout, source directives, and reopen steps. |
+| `app/*Test` | `crates/oxiuml/tests/app_*.rs` and the applicable library tests | Port only the scenarios from tests that depend on Swing. |
 
-이식할 때 원본 테스트 이름을 Rust 테스트 이름 주석에 남겨 대응을 추적한다.
+Put the original test name in a comment at the Rust test. This identifies the source of each port.
 
-## 4. 성능 기준
+## 4. Performance criteria
 
-| 항목 | 원본 | 새 앱 목표 |
+| Item | Original | Target |
 | --- | --- | --- |
-| 배포 크기 | 143 MB ZIP (실측) | 단일 실행 파일 15 MB 이하 |
-| 시작 → 첫 화면 | 미측정 (JVM + Node) | 500 ms 이하 |
-| 클래스 50개 해석 → 그림 | 3초 안 (원본 테스트 기준) | 100 ms 이하 |
-| 끌기 중 화면 | | 60 fps, 요소 500개 |
+| Distribution size | 143 MB ZIP (measured) | One executable, at most 15 MB |
+| Start to first screen | No measurement (JVM and Node) | At most 500 ms |
+| Parse and draw 50 classes | Within 3 seconds (original test criterion) | At most 100 ms |
+| Display during a drag | | 60 fps with 500 elements |
 
-## 5. 사람 검수 (구현 마지막 단계)
+## 5. Manual checks (last phase)
 
-- 원본 발표의 시연 1·2 순서를 그대로 새 앱에서 진행(Windows·macOS).
-- 한글 IME: 조합 중 글자, 후보창 위치, 조합 중 300ms 대기, 커서.
-- 원본과 나란히 띄워 같은 `.mmd`를 열고 화면 캡처 비교: 첫 실행, 메뉴 각각 펼침, 선택 상태, 붙음 테두리, 라쏘, 150% 줌, 파일 대화창, 닫기 경고. 원본 캡처는 사용자 PC에서 원본 앱으로 찍는다(자동 캡처 실패).
-- 01·02·03의 `확인 필요` 항목 13개는 이 캡처로 닫는다.
+- Repeat the original presentation demonstrations 1 and 2 in order. Do this on Windows and macOS.
+- Check Korean IME text under composition, candidate-window position, the 300 ms delay during composition, and the cursor.
+- Open the same `.mmd` file in both applications. Put both windows side by side. Compare captures of startup, each menu, selection, attachment outlines, and lasso. Also compare 150% zoom, file dialogs, and close warnings. Use the standard egui shell and native dialog decisions when you compare the captures.
+- Capture the original application on the user's computer. The automatic capture does not work.
+- The review list has 13 TO VERIFY items across [01](<01-ui-shell.md>), [02](<02-rendering.md>), and [03](<03-interaction.md>). Use the captures for these checks.

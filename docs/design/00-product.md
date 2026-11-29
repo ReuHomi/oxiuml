@@ -1,131 +1,135 @@
-# 00. 제품 정의와 일치 기준
+# 00. Product definition and equivalence criteria
 
-- 상태: 초안 (검토 대기)
-- 기준 원본: `ReuHomi/easy-uml` main `5a3f233` (2026-11-28), 발표 자료 v4·대본 v3 (2026-11-30 발표)
-- 이름: 리네이밍 예정. 정해질 때까지 문서에서는 **oxiuml**이라 부른다.
+- Status: Draft (for review).
+- Original baseline: `ReuHomi/easy-uml` at `main` commit `5a3f233` (2026-11-28), slides v4 and script v3 (presentation: 2026-11-30).
+- Product name: Not decided. This document uses the work name **oxiuml**.
+- The [architecture](<05-architecture.md>) takes precedence if the specifications disagree.
 
-## 1. 무엇을 만드는가
+## 1. Product definition
 
-원본과 같은 제품을 Rust 단일 실행 파일로 다시 만든다. 제품의 정의는 원본 발표 자료를 그대로 따른다.
+The application replaces the original with one Rust executable. It has the same purpose as the original in the presentation:
 
-> 코드로 그리고, 손으로 다듬는 UML 도구. 고객(최동빈 교수)이 논문에 넣을 UML 그림을 그린다.
+> Draw UML diagrams from code. Adjust the diagrams on the canvas. Professor Choi Dong-bin uses the diagrams in research papers.
 
-- Mermaid는 글로 전체를 빨리 쓰지만 손으로 위치를 못 고치고, 한 줄만 바꿔도 배치가 통째로 바뀐다.
-- UMLet은 손 편집은 쉽지만 요소를 하나씩 만들어야 한다.
-- 둘을 한 화면에 붙인다. 왼쪽 코드창, 오른쪽 캔버스. 코드를 치면 그림이 생기고, 캔버스에서 다듬으면 코드에 한 줄로 남는다.
+- Mermaid lets the user write a complete diagram quickly. The user cannot move its elements by hand. One line edit can change the full layout.
+- UMLet lets the user edit elements by hand. The user must create each element separately.
+- The application puts the code editor on the left and the canvas on the right. The application draws the diagram from the code. A canvas edit adds or changes a line in the code.
 
-### 고객 요구 중 최우선 두 가지
+### Two requirements with the highest priority
 
-1. **노드와 선이 자석처럼 붙어 있어야 한다.** 상자를 끌면 붙은 선 끝이 따라온다.
-2. **다시 열면 완전히 똑같이 열려야 한다.** `.mmd` 한 파일에 위치·크기·색·글자 크기·선 꺾임이 남는다.
+1. **An attached line end moves with its node.** When the user drags a box, the attached line ends follow it.
+2. **The diagram is the same after the user opens it again.** One `.mmd` file stores positions, sizes, colors, font sizes, and permitted line bends.
 
-## 2. 요구사항 R1~R20 (원본과 동일, 모두 유지)
+## 2. Requirements R1–R20
 
-| 번호 | 내용 | 원본 근거 | 새 앱 확인 방법 |
+All original requirements apply.
+
+| ID | Requirement | Evidence in the original | Check in the new application |
 | --- | --- | --- | --- |
-| R1 | 클래스·시퀀스 다이어그램 | 통합 테스트 | 예시 11쌍 + 공식 예제 76개 |
-| R2 | 노드·선 자석처럼 (최우선) | 끝점 부착 테스트 | `03-interaction.md`의 붙음 규칙 표 + 원본과 같은 조작 재현 테스트 |
-| R3 | 코드창 + 캔버스 화면 | 패널 제거한 화면 | `01-ui-shell.md` 화면 구성, 기준 캡처와 비교 |
-| R4 | 코드로 전체, 캔버스로 세부 | 통합 테스트 | 파이프라인 테스트 |
-| R5 | 양방향 반영 | 캔버스 편집 → 코드 테스트 | sync 테스트 이식 |
-| R6 | Mermaid 호환 | 공식 예제 76개 | 같음 |
-| R7 | 코드 수정 기능 온전 (오류 위치·한국어 안내) | ErrorText 테스트 | 같은 문구 |
-| R8 | 다른 다이어그램 언어 미지원 | 범위 결정 | 같음 |
-| R9 | 직접 타이핑 입력 (한글 IME 포함) | 범위 결정 | 수동 검수 (Windows·macOS) |
-| R10 | 노드 위치 변경 → `%% @layout` | | sync 테스트 |
-| R11 | 노드 크기 변경 → `%% @size` | | sync 테스트 |
-| R12 | 글자 크기 10~32, 깨짐 없음 → `%% @font` | | 크기 계산 테스트 |
-| R13 | 선 경로·꺾임 → `%% @route` | | sync 테스트 |
-| R14 | 흑백 필수 | | 기본 색 = 원본 기본 색 |
-| R15 | 컬러 4색 이상 (클래스 `style`, 시퀀스 `%% @style`) | | sync 테스트 |
-| R16 | 저장 후 이어서 편집 | | 저장·다시 열기 테스트 |
-| R17 | 완전히 같게 다시 열기 (시퀀스 메시지 꺾임 제외) | | 저장·다시 열기 테스트 |
-| R18 | PNG·JPG 출력 | | 내보내기 테스트 + 기준 이미지 비교 |
-| R19 | 인터넷 없이 동작 | Java·Node 포함 ZIP (실측 143 MB) | 단일 실행 파일, 네트워크 접근 없음 |
-| R20 | Windows 일반 단축키 (macOS Cmd 포함) | | 단축키 표 테스트 + 수동 검수 |
+| R1 | Class and sequence diagrams | Integration tests | 11 example pairs and 76 official examples |
+| R2 | Line ends attach to nodes (highest priority). | Line-end attachment tests | Attachment table in [interaction](<03-interaction.md>) and replay tests for the same operations |
+| R3 | Code editor and canvas in one window | Screen without the removed panels | Compare the [UI shell](<01-ui-shell.md>) with the reference captures. |
+| R4 | Code defines the full diagram. The canvas changes details. | Integration tests | Pipeline tests |
+| R5 | Edits in each view update the other view. | Tests for canvas edits that change the code | Port the sync tests. |
+| R6 | Mermaid compatibility | 76 official examples | Use the same examples. |
+| R7 | Complete code editor, with error positions and Korean messages | `ErrorText` tests | Use the same Korean text. |
+| R8 | No other diagram languages | Scope decision | Check the same scope. |
+| R9 | Direct keyboard input, with the Korean IME | Scope decision | Do a manual check on Windows and macOS. |
+| R10 | Node position change → `%% @layout` | | Sync tests |
+| R11 | Node size change → `%% @size` | | Sync tests |
+| R12 | Font size 10–32, with no broken output → `%% @font` | | Size calculation tests |
+| R13 | Line path or bend → `%% @route` | | Sync tests |
+| R14 | Black and white | | Compare the default colors with the original. |
+| R15 | At least 4 colors (class `style` or `%% @style` as applicable; sequence `%% @style`) | | Sync tests |
+| R16 | The user can continue to edit after a save. | | Save and reopen tests |
+| R17 | The diagram is identical after a reopen (sequence message bends are not applicable). | | Save and reopen tests |
+| R18 | PNG and JPG export | | Export tests and reference image comparisons |
+| R19 | No internet access is necessary. | ZIP with Java and Node (measured: 143 MB) | One executable and no network access |
+| R20 | Standard Windows shortcuts, with Cmd on macOS | | Shortcut table tests and manual checks |
 
-## 3. 일치 기준 (사용자 결정, 2026-11-28)
+## 3. Equivalence criteria (user decision, 2026-11-28)
 
-- **디자인과 핵심 기능이 원본과 일치해야 한다.**
-- 화면 구성, 메뉴, 문구, 요소의 모양, 조작 감각은 원본을 기준으로 맞춘다.
-- 치수·좌표·조작 규칙(붙는 거리, 격자, 끝점 이동, 크기 조절)은 **원본과 정확히 같게** 한다.
-- 픽셀은 **글꼴 렌더링 차이만 허용**한다. 렌더러가 Java2D가 아니므로 안티에일리어싱과 글리프 래스터 차이는 피할 수 없다.
-- 원본과 같은 `.mmd`를 서로 열면 같은 그림이 나와야 한다(좌표·크기 동일).
-- Rust 쪽에 쓸 만한 라이브러리나 소스가 있으면 쓴다. 단, 디자인을 원본에 맞출 수 있는 경우에만 쓴다.
+- The diagram design and the core functions match the original.
+- The window layout, retained menus, and Korean messages follow the original. The element shapes and canvas controls also follow the original.
+- Dimensions, coordinates, and interaction rules match exactly. These rules include the attachment distance, the grid, line-end movement, and resize operations.
+- Permit only pixel differences due to font rasterization. The renderer does not use Java2D. Antialiasing and glyph rasterization thus differ.
+- Both programs open the same `.mmd` file with the same diagram coordinates and sizes, subject to the fixes in Section 5.
+- Use applicable Rust libraries or source code only if they can give the required result.
 
-### 추가 원칙 (사용자 결정, 2026-11-28 저녁)
+### Additional principles (user decision, evening of 2026-11-28)
 
-- **원본의 한계와 결함은 재현하지 않는다. 해소할 수 있으면 해소한다.** 해소 방법은 5절. 일치 기준은 "원본이 의도한 동작"이며, 원본이 의도와 다르게 동작하는 부분은 따르지 않는다.
-- **레거시에 묶인 것은 최대한 걷어 낸다.** UMLet 잔여 메뉴(Generate, Mail, Print, Options, BMP·EPS·GIF 등 낡은 내보내기 형식)는 넣지 않는다. Mail 단추가 빠져 메뉴줄이 원본과 달라지는 것은 허용.
-- **Rust다운 코드를 권장한다.** 좌표계별 newtype, 상태를 enum으로 표현, 패널 설정을 문자열 대신 타입으로 다루기 등 Rust에서 더 깔끔하고 안전한 방법이 있으면 쓴다(`05-architecture.md` 11절).
-- 이름은 "표준적인 Rust 앱" 느낌의 이름으로 바꾼다(후보 검토 중).
+- Do not copy the original defects or limits. Correct them where possible. Section 5 gives the fixes. Match what the original is intended to do.
+- Remove legacy UMLet functions when possible. Do not include Generate, Mail, Print, Options, or BMP, EPS, and GIF export. The menu bar does not need the Mail button.
+- Use Rust types to prevent errors. Use newtypes for coordinate spaces, enums for states, and typed `Panel` settings. See [Architecture §7](<05-architecture.md#7-rust-practice>).
+- Select a name that suits a standard Rust application. Candidate names are under review.
 
-## 4. 범위
+## 4. Scope
 
-### 유지 (원본 제품 목적에 맞는 것 전부)
+### Included
 
-- Mermaid 클래스·시퀀스 해석, 오류 한국어 안내, 마지막 성공 그림 유지, 0.3초 입력 대기
-- 클래스·시퀀스 그리기 전부 (`02-rendering.md`)
-- 캔버스 조작 전부: 선택, 이동, 방향키, 크기 조절, 선 끝점·꺾임, 붙음, 그룹 이동, 줌, 화면 이동, 색, 글자 크기, 선 자동 경로로 (`03-interaction.md`)
-- 되쓰기 `@layout @size @font @route @style`, 클래스 `style`, 저장 때 위치 고정
-- `.mmd` 열기·저장 규칙, 탭, 최근 파일, 닫기 경고, 코드창 폭 기억
-- 내보내기: **PNG·JPG·SVG·PDF** (SVG·PDF는 같은 도형 목록에서 나오므로 추가 비용이 작다. 발표 당시 범위 밖이었으나 사용자 결정으로 추가)
-- 파일 대화창은 OS 기본 창
-- 단축키와 macOS 편집 키
-- 파일 끌어다 놓기(`.mmd`)
+- Parse Mermaid class and sequence diagrams. Show diagnostics in English or Korean. Keep the last valid diagram on error. Wait 0.3 seconds after input stops before the next parse.
+- Draw class and sequence diagrams. See [Rendering](<02-rendering.md>).
+- Support selection, moves, arrow keys, resize, line ends, permitted bends, attachment, and group moves. Also support zoom, pan, color, font size, and automatic line paths. See [Interaction](<03-interaction.md>).
+- Write `@layout`, `@size`, `@font`, `@route`, `@style`, and class `style`. Fix the positions in the source at save time.
+- Follow the `.mmd` file rules. Retain tabs, recent files, close warnings, and the code editor width.
+- Export **PNG, JPG, SVG, and PDF**. SVG and PDF use the same list of shapes. The user adds these two formats after the original presentation scope.
+- Use native file dialogs.
+- Keep shortcuts and the macOS edit keys.
+- Accept `.mmd` files through drag and drop.
 
-### 제외
+### Excluded
 
-- 다른 다이어그램 언어, 클래스·시퀀스 외 다이어그램 (R8)
-- UMLet 요소 패널·속성 패널 (고객 확인으로 제거됨, #58)
-- UMLet 잔여 메뉴: Generate, Mail(메뉴줄 단추 포함), Print, Options, 낡은 내보내기 형식(BMP·EPS·GIF)
-- 커스텀 요소(Java 코드 컴파일)
-- Node 브리지
+- Other diagram languages and diagram types other than class and sequence (R8).
+- UMLet element and property panels. The customer confirms their removal (#58).
+- Legacy UMLet menus: Generate, Mail (and its menu-bar button), Print, and Options. Do not export BMP, EPS, or GIF.
+- Custom elements that compile Java code.
+- The Node bridge.
 
-### 결정 기록 (2026-11-28)
+### Decision record (2026-11-28)
 
-| 항목 | 결정 |
+| Item | Decision |
 | --- | --- |
-| 이름 | **미정 — 가칭 oxiuml**(oxide + UML). 문서의 `oxiuml`·`oxiuml-core`·`oxiuml.cfg`는 이름이 정해지면 한 번에 바꾼다 |
-| 화면 틀 모양 | **표준 Rust 앱 모양**(egui 기본 스타일을 다듬음). 배치(왼쪽 코드창, 오른쪽 캔버스, 탭, 상태 줄)와 메뉴 항목·단축키·문구는 원본 그대로. **캔버스의 다이어그램 그림은 원본과 같게** |
-| `.uxf` | **앱에서 뺀다.** UMLet 전용 XML 형식(UMLet·Umletino·UMLet VS Code 확장만 읽음)이라 레거시 연동이다. 저장은 `.mmd` 하나. `.uxf` 해석기는 원본 기준 자료와 비교하는 테스트 코드에만 둔다 |
-| 이미 떠 있을 때 파일 열기 | 떠 있는 창에 탭으로 연다(원본과 같음) |
+| Name | The final name is not decided. The work name is **oxiuml** (oxide + UML). Replace the work name in all crates and configuration references when the final name is available. |
+| UI shell style | Use the standard egui look. Keep the code editor on the left, the canvas on the right, the tabs, and the status line. Keep the applicable menu items, shortcuts, and Korean text. Match the original diagram appearance on the canvas. |
+| `.uxf` | Do not include it as an application feature. It is a UMLet XML format for UMLet, Umletino, and the UMLet VS Code extension. Save the diagram in one `.mmd` file. Only tests read reference `.uxf` files. |
+| File open when the application is open | Open the files in tabs in the existing window, as in the original. |
+| UI language | Use English by default. Let the user select English or Korean in the UI or the settings file. |
 
-## 5. 원본의 한계와 결함 → 해소 방법
+## 5. Limits and defects of the original and their fixes
 
-| 원본 한계·결함 | 해소 방법 | 기존 `.mmd` 호환 |
+| Original limit or defect | Fix | Existing `.mmd` compatibility |
 | --- | --- | --- |
-| 시퀀스 메모·틀 색을 문장 번호(`note:3`)로 기억해 중간에 문장을 끼우면 색이 밀림 | 색 주석을 **대상 문장 바로 윗줄**에 붙이는 형식 추가: `%% @style fill:#ffeeaa` (대상 없음 = 다음 문장). 문장과 함께 움직인다. 쓸 때는 새 형식, 읽을 때는 옛 형식도 읽음 | 옛 형식 읽기 유지 |
-| 관계 종류·방향을 바꾸면 `@route`가 끊김 | 관계 ID가 사라지고 같은 두 클래스 사이에 새 ID가 하나 생기면 경로를 옮겨 쓴다(코드 편집 한 번 안에서) | 그대로 |
-| 클래스·참여자 이름을 바꾸면 `@layout @size @font @route style`이 끊김 | 코드 편집 한 번에서 선언 위치(range)가 같은 이름이 바뀌면 이름 변경으로 보고 관련 주석의 이름도 함께 고친다 | 그대로 |
-| 캔버스에서 글 내용을 고칠 수 없음 | 상자를 두 번 누르면 이름·멤버를 고치는 입력칸. 고친 글은 원문 위치(range)로 코드에 바로 적는다 | 그대로 |
-| 시퀀스 메시지를 꺾어도 저장 안 됨 | 메시지는 UML 원칙대로 늘 수평. 캔버스에서 메시지 꺾기를 막아 "저장 안 되는 편집" 자체를 없앤다 | 그대로 |
-| 방향키·캔버스 되돌리기로 옮긴 위치가 바로 코드에 안 적힘 | 위치가 바뀌는 모든 명령(마우스, 방향키, 되돌리기)이 끝나면 `@layout`을 적는다 | 그대로 |
-| 관계선 글자 크기·색이 `.mmd`에 저장 안 됨 | 관계 ID로 `%% @font`·`%% @style`을 적는다(관계 ID 6칸 형식 재사용) | 새 줄은 원본이 무시함 |
-| 한글·점 이름 클래스의 색을 코드에 못 적음 (#111, Mermaid `style` 문법 한계) | 그런 클래스는 `%% @style <이름> fill:…`로 적는다 | 새 줄은 원본이 무시함 |
-| namespace 안 note가 조용히 사라짐 (#111) | 지원하지 않는 문장은 상태 줄에 "그리지 않은 문장 N개"로 알린다 | — |
-| 코드로 다시 그리면 캔버스 되돌리기 기록이 사라짐 (#51) | 문서마다 되돌리기 기록 하나. 캔버스 편집도 코드 편집도 같은 기록에 쌓인다(`05` 6절) | — |
-| 코드에 적을 수 없는 캔버스 편집이 다시 그릴 때 소리 없이 사라짐 (#112) | 상태 줄로 알린다(사용자 결정). 적을 수 없는 편집 자체는 위 해소들로 거의 없어진다 | — |
-| 버린 요소가 전역 맵에 남음 (#122) | 요소는 문서가 소유. 전역 상태 없음 | — |
-| 격자 밖 좌표가 격자로 보임 (#132) | 모델 좌표 그대로 그림 | — |
-| 중앙 연결 메시지에서 NPE, 오류 `null` (#137) | 그 메시지만 건너뛰고 알림 | — |
-| 사용자 글이 UMLet 설정으로 읽힘 (#105 B7) | 패널 설정을 타입으로 다루므로 사용자 글이 설정이 될 길이 없음(`05` 11절) | — |
-| 이어 붙인 시퀀스 참여자 간격이 긴 새 메시지에 모자람 (#66) | 고정되지 않은 참여자는 간격을 다시 계산하고, 고정된 참여자 사이가 모자라면 상태 줄로 알림 | — |
-| 크기 상한 10000px을 넘는 입력 안내 없음 (#131) | 상태 줄로 알리고 상한으로 그림 | — |
-| 저장 전 위치 고정이 5 MiB 경계를 넘으면 편집기 글이 먼저 바뀜 | 고정 결과를 먼저 계산해 크기를 확인한 뒤 적용 | — |
+| A sequence note or frame uses a statement index for its color (for example, `note:3`). An inserted statement can change the target. | Put `%% @style fill:#ffeeaa` on the line immediately above the target statement. With no target in the comment, the directive applies to the next statement. Move the comment with the statement. Write the new form and read both forms. | Read the old form. |
+| A change to the relation type or direction breaks the `@route` link. | Check for a removed relation ID and exactly one new ID between the same two classes in one code edit. Move the route to the new ID. | No change. |
+| A class or participant rename breaks links from `@layout`, `@size`, `@font`, `@route`, and `style`. | In one code edit, detect a name change at the same declaration range. Update the relevant names in directives and style statements. | No change. |
+| The user cannot edit text on the canvas. | Open an input field for names and members when the user double-clicks a box. Write the edit at the applicable source range. | No change. |
+| The original does not save sequence message bends. | Keep sequence messages horizontal, as UML specifies. Do not permit a bend operation on a sequence message. | No change. |
+| The source does not immediately record positions from arrow keys or canvas undo. | Record each completed position change in `@layout`. This includes mouse moves, arrow keys, and undo. | No change. |
+| The original does not save relation font sizes and colors in `.mmd` files. | Write `%% @font` and `%% @style` with the 6-field relation ID. | The original ignores the new lines. |
+| Mermaid `style` cannot set colors on class names with Korean characters or dots (#111). | Write `%% @style <name> fill:…` for these classes. | The original ignores the new lines. |
+| A note in a namespace disappears without a notice (#111). | Count the statements that the application does not draw. Show `그리지 않은 문장 N개` in Korean on the status line. | — |
+| A redraw from code clears the canvas undo history (#51). | Use one history per document. Record canvas edits and code edits in the same history. See [Architecture §5](<05-architecture.md#5-history-undo-and-redo>). | — |
+| Redraw discards canvas-only edits without a notice (#112). | Show a message on the status line. The other fixes prevent most edits that the source cannot store. | — |
+| A global map keeps discarded elements (#122). | The document owns its elements. Do not use global state. | — |
+| The canvas shows off-grid coordinates as if they were on the grid (#132). | Draw elements at the model coordinates. | — |
+| A center-connected message causes a null pointer exception and a `null` error (#137). | Skip only that message and show a notice. | — |
+| The renderer reads user text as UMLet settings (#105 B7). | Use typed `Panel` settings. User text cannot become a setting. See [Architecture §3.3](<05-architecture.md#33-oxiuml-diagram>). | — |
+| The space between existing sequence participants is too small for a new long message (#66). | Calculate the space again for participants without fixed positions. Show a status line message if the space between fixed participants is too small. | — |
+| The original gives no notice for an input above the 10000 px size limit (#131). | Show a status line message and draw at the size limit. | — |
+| The editor changes before the save check when fixed positions increase the file size above 5 MiB. | Calculate the source with the fixed positions first. Check its size before you apply the edits. | — |
 
-## 6. 설계 문서 목록
+## 6. Design documents
 
-| 문서 | 내용 | 담당 | 상태 |
+| Document | Content | Owner | Status |
 | --- | --- | --- | --- |
-| 00-product.md | 이 문서 | 리드 | 초안 |
-| 01-ui-shell.md | 창, 분할, 탭, 메뉴 전체, 상태 줄 문구, 대화창, 설정 | Terra 추출 → 리드 검토 | 초안 (확인 필요 5) |
-| 02-rendering.md | 요소 5종·화살촉·글자·선택 표시·줌·내보내기 치수 | Sol 추출 → 리드 검토 | 초안 (확인 필요 5) |
-| 03-interaction.md | 선택·끌기·붙음·크기·선 편집·키·메뉴·되쓰기 시점 상태 기계 | Luna 추출 → 리드 검토 | 초안 (확인 필요 3) |
-| 04-pipeline.md | 해석·변환·sync. 원본 약속 문서(`docs/contracts/`)와 설계 문서를 그대로 기준으로 삼고 Rust 모듈에 대응 | 리드 | 초안 |
-| 05-architecture.md | 크레이트 선택, 모듈, 데이터 모델, 스레드, undo, 파일 | 리드 | 초안 (결정 필요 4) |
-| 06-verification.md | 기준 자료와 비교 방법, Java 테스트 이식표 | 리드 | 초안 |
-| 07-roadmap.md | 단계, 통과 조건, 에이전트 배정 | 리드 | 초안 |
-| ref/ | 원본으로 만든 기준 PNG·UXF 12쌍, 해석 결과 76쌍 | Terra | 완료 (화면 캡처는 실패, 수동 필요) |
+| [00: Product](<00-product.md>) | This document | Lead | Draft |
+| [01: UI shell](<01-ui-shell.md>) | Window, split, tabs, menus, status text, dialogs, and settings | Terra extracts; lead reviews | Draft (5 items: TO VERIFY) |
+| [02: Rendering](<02-rendering.md>) | 5 element types, arrowheads, text, selection marks, zoom, and export dimensions | Sol extracts; lead reviews | Draft (5 items: TO VERIFY) |
+| [03: Interaction](<03-interaction.md>) | State machine for selection, drag, attachment, resize, line edits, keys, menus, and source updates | Luna extracts; lead reviews | Draft (3 items: TO VERIFY) |
+| [04: Pipeline](<04-pipeline.md>) | Parse, conversion, and sync; map the original [contracts](<../../_ref/easy-uml/docs/contracts/>) and design rules to Rust components | Lead | Draft |
+| [05: Architecture](<05-architecture.md>) | Crates, modules, model, threads, undo, and files | Lead | Approved (4 decision items in the Korean draft) |
+| [06: Verification](<06-verification.md>) | Reference data, comparison methods, and the Java test port table | Lead | Draft |
+| [07: Roadmap](<07-roadmap.md>) | Phases, acceptance criteria, and agent assignments | Lead | Draft |
+| [Reference data](<ref/>) | 12 PNG and UXF pairs from the original and 76 parse result pairs | Terra | Complete, except for screen captures. Capture the screen manually. |
 
-구현은 이 문서들이 검토를 통과한 뒤에 시작한다. 0단계 시험 코드(`spikes/shell`, `crates/oxiuml-core`)는 설계 근거로 쓰지 않는다.
+Start implementation after the design review. Do not use the phase 0 spikes as design specifications.

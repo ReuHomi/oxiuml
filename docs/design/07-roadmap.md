@@ -1,21 +1,25 @@
-# 07. 구현 단계
+# 07. Implementation phases
 
-- 상태: 초안 (검토 대기). **설계 문서 00~06이 승인되기 전에는 시작하지 않는다.**
-- 진행 방식: 리드(Claude)가 단계마다 작업 지시서를 설계 문서에서 뽑아 쓰고, GPT 서브에이전트가 구현하고, 리드가 diff와 테스트 결과를 검토한 뒤 다음 단계를 연다. 단계 결과는 사용자에게 보고하고, 화면이 생기는 단계(P6 이후)는 사용자 확인을 받는다.
-- 0단계 시험 코드(`spikes/shell`, `crates/oxiuml-core`의 파서)는 P1에서 다시 검토해 쓸지 정한다.
+- Status: Draft (for review). Do not start a new implementation phase before the review of design documents 00–06.
+- The lead (Claude) prepares the instructions for each phase from the design specifications. The assigned GPT agents implement them.
+- The lead reviews the changes and test results before the next phase. Report the results of each phase to the user.
+- From P6, ask the user to check the UI.
+- In P1, review the phase 0 prototypes in `spikes/shell` and `crates/eu-core`. Move the applicable parser work into `oxiuml-syntax`.
+- Sol is GPT-6.2-Sol. Luna is GPT-6-Luna. The `high` and `max` labels identify the reasoning settings in the phase plan.
 
-| 단계 | 내용 | 담당 | 통과 조건 (06 기준) |
+| Phase | Work | Owner | Acceptance criteria (see [06](<06-verification.md>)) |
 | --- | --- | --- | --- |
-| P0 | 측정 기준 자료: 원본 JRE의 SansSerif 실제 글꼴 확인, 글자 너비 표 생성 | 리드 | **완료 (Windows)**: `ref/measure/`. macOS는 맥에서 같은 도구 실행 필요 |
-| P1 | parse | Sol high | 예시 11쌍 + 공식 76개 JSON 완전 일치 |
-| P2 | umlet: 패널 글 해석 + 요소 5종 그리기 + PNG 내보내기 | Sol high | `ref/*.uxf` → PNG가 `ref/*.png`와 06 기준으로 일치 |
-| P3 | convert (class, sequence) + 측정 | Luna max | 12개 입력의 요소 목록이 `ref/*.uxf`와 완전 일치, 원본 변환기 테스트 통과 |
-| P4 | sync | Sol high | 원본 sync 테스트·파이프라인 테스트 통과 |
-| P5 | interact + diagram(apply, 선택, 명령, undo) — 화면 없이 | Luna max | 붙음·크기·선 편집·되쓰기 시점 재생 테스트 통과 |
-| P6 | app: 화면 틀(01), 코드 편집기, 캔버스 연결 | Luna max | 01 체크리스트, **한글 IME 사용자 확인** |
-| P7 | 파일·내보내기(PNG·JPG·SVG·PDF)·설정·닫기 경고 (·.uxf는 결정에 따름) | Terra / Sol | 원본 app 테스트 시나리오 통과, SVG·PDF는 PNG와 같은 도형 |
-| P7a | 원본 한계 해소 (00 §5 표): 새 주석 형식, 이름 변경 추적, 캔버스 글 편집, 단일 undo | Sol / Luna | `contracts-ext.md`의 예시 왕복 테스트, 원본 `.mmd` 읽기 호환 |
-| P8 | 묶음(Windows·macOS), 사람 검수, 성능 측정 | 리드 | 06 §4·§5 |
+| P0 | Identify the physical fonts that the original JRE uses for `SansSerif`. Make tables of text widths. | Lead | **Done (Windows)**. See [measurements](<ref/measure/>). Run the same tool on macOS to get the Mac results. |
+| P1 | Implement the parser in `oxiuml-syntax`. | Sol high | JSON matches for the 11 example pairs and 76 official examples. |
+| P2 | Implement 5 element types and PNG export in `oxiuml-render`. Read UMLet panel text only in tests. | Sol high | Render reference `.uxf` data as PNG. Compare it with the reference PNG files by the rules in [06](<06-verification.md>). |
+| P3 | Implement class and sequence layout in `oxiuml-diagram`. Use the `TextMeasure` implementation from `oxiuml-render`. | Luna max | The element lists for 12 inputs match the reference `.uxf` data. The ported converter tests pass. |
+| P4 | Implement directive read and write operations in `oxiuml-sync`. | Sol high | The ported sync and pipeline tests pass. |
+| P5 | Implement `apply`, selection, commands, interaction, and history in `oxiuml-diagram`. Do not start a UI. | Luna max | Replay tests pass for attachment, resize, relation edits, and source edit timing. |
+| P6 | Implement the shell, editor, and canvas in `oxiuml`. Add English and Korean UI text. Add the CLI with `check` and `parse`. | Luna max | The [UI shell](<01-ui-shell.md>) checklist passes. The user checks the Korean IME. |
+| P7 | Add files, native dialogs, close warnings, and settings in `oxiuml`. Add JPG, SVG, and PDF to PNG export. Add CLI `render` and `layout`. | Terra / Sol | The ported application scenarios pass. SVG and PDF use the same shapes as PNG. Check all CLI commands against [Architecture §6](<05-architecture.md#6-command-line-interface>). |
+| P7a | Fix the original limits in [Product §5](<00-product.md#5-limits-and-defects-of-the-original-and-their-fixes>). This includes new directives, rename detection, canvas text edits, and one history per document. | Sol / Luna | The examples in [Directive extensions](<contracts-ext.md>) pass round-trip tests. The application reads original `.mmd` files. |
+| P8 | Package for Windows and macOS. Do the manual checks and measure performance. | Lead | See [Verification §4 and §5](<06-verification.md#4-performance-criteria>). |
 
-- P1·P2·P4는 서로 독립이라 함께 진행할 수 있다. P3은 P0(측정)과 P2(패널 글 해석)가 필요하다. P5는 P2가 필요하다.
-- 단계마다 테스트가 원본 기준 자료를 읽으므로, 원본이 바뀌면 `ref/`를 다시 만들고 차이를 검토한다.
+P1, P2, and P4 can overlap. Use reference data for P2 and directive fixtures for P4 while the parser is in development. Use P0 and P2 for P3. Use P2 for P5.
+
+The tests in each phase use the original reference data. If the original baseline changes, make new reference data and review the differences.

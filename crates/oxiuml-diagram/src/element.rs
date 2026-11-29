@@ -81,6 +81,7 @@ pub struct Layout {
     /// Recoverable layout issues.
     pub warnings: Vec<crate::layout::LayoutWarning>,
     pub(crate) fixed: BTreeMap<NodeName, oxiuml_sync::DirectivePoint>,
+    pub(crate) relation_labels: BTreeMap<ElementKey, crate::relation_bounds::LabelMetrics>,
 }
 
 impl Layout {
@@ -100,6 +101,35 @@ impl Layout {
     #[must_use]
     pub fn get(&self, key: &ElementKey) -> Option<&Element> {
         self.index.get(key).map(|&i| &self.elements[i])
+    }
+
+    /// Remove the named element, keeping the order of the other elements.
+    pub fn remove(&mut self, key: &ElementKey) -> Option<Element> {
+        let i = self.index.remove(key)?;
+        let removed = self.elements.remove(i);
+        for (j, element) in self.elements.iter().enumerate().skip(i) {
+            if let Some(index) = self.index.get_mut(&element.key) {
+                *index = j;
+            }
+        }
+        self.relation_labels.remove(key);
+        Some(removed)
+    }
+
+    pub(crate) fn insert_at(&mut self, i: usize, element: Element) {
+        if self.index.contains_key(&element.key) {
+            self.insert(element);
+            return;
+        }
+        let i = i.min(self.elements.len());
+        self.elements.insert(i, element);
+        for (j, element) in self.elements.iter().enumerate().skip(i) {
+            self.index.insert(element.key.clone(), j);
+        }
+    }
+
+    pub(crate) fn get_mut(&mut self, key: &ElementKey) -> Option<&mut Element> {
+        self.index.get(key).map(|&i| &mut self.elements[i])
     }
 
     /// Append a new element or replace an existing key in place.

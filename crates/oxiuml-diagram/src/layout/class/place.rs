@@ -180,13 +180,22 @@ mod tests {
         let down = first_free(start, size, false, &occupied);
         assert_eq!(right.origin, Point::new(340, 220));
         assert_eq!(down.origin, Point::new(100, 320));
-        assert!(occupied.iter().all(|&old| !too_close(old, right) && !too_close(old, down)));
+        assert!(
+            occupied
+                .iter()
+                .all(|&old| !too_close(old, right) && !too_close(old, down))
+        );
     }
 
     #[test]
     fn find_first_drawable_relative() {
         // ClassDiagramConverterTest.relatedBoxSkipsLollipopSelfAndUnplacedRelations
-        let Diagram::Class(model) = parse("classDiagram\nN -- N\nI ()-- N\nN -- B\nA <|-- N").diagram.unwrap() else { unreachable!() };
+        let Diagram::Class(model) = parse("classDiagram\nN -- N\nI ()-- N\nN -- B\nA <|-- N")
+            .diagram
+            .unwrap()
+        else {
+            unreachable!()
+        };
         let old_name = NodeName::from("A");
         let name = NodeName::from("N");
         let old = Rect::new(0, 0, 10, 10);

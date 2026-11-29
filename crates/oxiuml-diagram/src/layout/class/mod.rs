@@ -12,7 +12,7 @@ use super::common::{capped, ceil, element, font, style};
 
 mod place;
 mod rank;
-mod route;
+pub(super) mod route;
 mod size;
 mod text;
 
@@ -70,5 +70,5 @@ pub(super) fn convert(
             result.insert(element(key, ElementKind::Class, *bounds, panel));
         }
     }
-    route::convert(&model.relations, &boxes, directives, previous, result);
+    route::convert(&model.relations, &boxes, directives, result);
 }

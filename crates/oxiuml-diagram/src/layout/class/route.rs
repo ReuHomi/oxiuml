@@ -52,11 +52,10 @@ fn take_next<K: Ord>(seen: &mut BTreeMap<K, i32>, key: K) -> i32 {
     old
 }
 
-pub(super) fn convert(
+pub(in crate::layout) fn convert(
     relations: &[Relation],
     boxes: &BTreeMap<&NodeName, Rect<Doc>>,
     directives: &Directives,
-    previous: Option<&Layout>,
     result: &mut Layout,
 ) {
     let ids = relation_ids(relations);
@@ -120,11 +119,8 @@ pub(super) fn convert(
         let mut panel = relation_panel(r);
         if let Some(id) = id {
             let target = Target::Relation(id.clone());
-            if let Some(old) = previous.and_then(|p| p.get(&key)) {
-                panel.font_size = old.panel.font_size;
-                panel.fg = old.panel.fg;
-            }
-            panel.font_size = font(directives, &target).or(panel.font_size);
+            // Relation styles now have source directives; removed directives restore defaults.
+            panel.font_size = font(directives, &target);
             style(&mut panel, directives, &target);
         }
         let (bounds, local) = geometry(&points);

@@ -9,6 +9,25 @@ mod class;
 mod common;
 mod sequence;
 
+pub(crate) fn automatic_routes(model: &oxiuml_syntax::ClassDiagram, current: &Layout) -> Layout {
+    let boxes = current
+        .elements()
+        .iter()
+        .filter_map(|e| match &e.key {
+            ElementKey::Class(name) => Some((name, e.bounds)),
+            _ => None,
+        })
+        .collect();
+    let mut result = Layout::new();
+    class::route::convert(
+        &model.relations,
+        &boxes,
+        &Directives::default(),
+        &mut result,
+    );
+    result
+}
+
 /// A model item that could not be drawn.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Skipped {
@@ -71,5 +90,16 @@ pub fn layout(
         }
     }
     result.fixed.clone_from(&directives.layout);
+    result.relation_labels = result
+        .elements()
+        .iter()
+        .filter(|e| e.kind == crate::ElementKind::Relation)
+        .map(|e| {
+            (
+                e.key.clone(),
+                crate::relation_bounds::LabelMetrics::measure(&e.panel, measure),
+            )
+        })
+        .collect();
     result
 }

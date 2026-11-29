@@ -14,7 +14,8 @@ default = ["gui"]
 gui = []
 
 [dependencies]
+anyhow.workspace = true
+clap.workspace = true
 oxiuml-syntax.workspace = true
-oxiuml-sync.workspace = true
-oxiuml-diagram.workspace = true
-oxiuml-render.workspace = true
+serde.workspace = true
+serde_json.workspace = true

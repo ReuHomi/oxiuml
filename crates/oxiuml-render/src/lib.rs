@@ -1,3 +1,53 @@
 //! UMLet-compatible drawing, fonts, measurement and export.
 //!
 //! Specification: `docs/design/05-architecture.md`.
+
+#![forbid(unsafe_code)]
+
+mod display;
+mod fonts;
+mod metrics;
+
+#[cfg(feature = "raster")]
+mod raster;
+
+pub use display::{
+    DashPattern, DisplayList, LineCap, LineJoin, Paint, PathSegment, Point, Rect, Rgba, Shape,
+    Stroke,
+};
+pub use fonts::{FontLoadError, Fonts};
+pub use metrics::Metrics;
+
+#[cfg(test)]
+mod measure_tests;
+
+/// Style and physical size for one text run, in document pixels.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct FontSpec {
+    /// Font size in document pixels.
+    pub size: f64,
+    /// Use the bold face where available.
+    pub bold: bool,
+    /// Use the italic face or synthesize oblique for fallback glyphs.
+    pub italic: bool,
+}
+
+impl FontSpec {
+    /// Create a plain, non-bold, non-italic font style.
+    pub const fn new(size: f64) -> Self {
+        Self {
+            size,
+            bold: false,
+            italic: false,
+        }
+    }
+}
+
+impl Default for FontSpec {
+    fn default() -> Self {
+        Self::new(14.0)
+    }
+}
+
+#[cfg(feature = "raster")]
+pub use raster::{ContentRect, RasterError, RasterImage, rasterize};

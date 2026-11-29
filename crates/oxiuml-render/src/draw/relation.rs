@@ -10,8 +10,8 @@ use crate::{DisplayList, Paint, PathSegment, Point, RenderMeasure, Shape};
 
 use super::{
     Theme,
-    arrows::{self, Vector},
-    common::{background, diagram_font, font_size, push_segment, push_text, stroke},
+    arrows::{self, Mark, Vector},
+    common::{TextPlacement, background, diagram_font, font_size, push_segment, push_text, stroke},
 };
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -22,7 +22,7 @@ enum Direction {
     Up,
 }
 
-pub(super) fn draw(element: &Element, theme: &Theme, measure: &RenderMeasure<'_>) -> DisplayList {
+pub(super) fn draw(element: &Element, theme: &Theme, measure: RenderMeasure<'_>) -> DisplayList {
     let points = normalized_points(element);
     let mut output = DisplayList::new();
     if points.is_empty() {
@@ -82,11 +82,13 @@ pub(super) fn draw(element: &Element, theme: &Theme, measure: &RenderMeasure<'_>
         let first_angle = angle_of_segment(points[0], points[1]);
         arrows::push_mark(
             &mut output,
-            points[0],
-            points[1],
-            first_angle,
-            true,
-            panel.start,
+            Mark {
+                endpoint: points[0],
+                other: points[1],
+                segment_angle: first_angle,
+                start: true,
+                kind: panel.start,
+            },
             theme,
             panel,
         );
@@ -94,11 +96,13 @@ pub(super) fn draw(element: &Element, theme: &Theme, measure: &RenderMeasure<'_>
             let last_angle = angle_of_segment(points[segment_count - 1], points[segment_count]);
             arrows::push_mark(
                 &mut output,
-                points[segment_count],
-                points[segment_count - 1],
-                last_angle,
-                false,
-                panel.end,
+                Mark {
+                    endpoint: points[segment_count],
+                    other: points[segment_count - 1],
+                    segment_angle: last_angle,
+                    start: false,
+                    kind: panel.end,
+                },
                 theme,
                 panel,
             );
@@ -136,7 +140,7 @@ fn draw_end_text(
     element: &Element,
     points: &[Point],
     theme: &Theme,
-    measure: &RenderMeasure<'_>,
+    measure: RenderMeasure<'_>,
     output: &mut DisplayList,
 ) {
     let panel = &element.panel;
@@ -154,9 +158,9 @@ fn draw_end_text(
         .get(points.len().saturating_sub(2))
         .copied()
         .unwrap_or(first);
-    for (value, endpoint, other, start) in [
-        (panel.m1.as_deref(), points[0], first, true),
-        (panel.m2.as_deref(), last, penultimate, false),
+    for (value, endpoint, other) in [
+        (panel.m1.as_deref(), points[0], first),
+        (panel.m2.as_deref(), last, penultimate),
     ] {
         let Some(value) = value else {
             continue;
@@ -165,28 +169,39 @@ fn draw_end_text(
         let q = Point::new(endpoint.x + inward.x * 15.0, endpoint.y + inward.y * 15.0);
         let direction = direction(inward.opposite());
         let lines: Vec<_> = value.split('\n').collect();
-        let count = lines.len();
+        let line_count = index_as_f64(lines.len());
         for (index, text) in lines.iter().enumerate() {
+            let line_index = index_as_f64(index);
             let width = measure.visible_advance(text, diagram_font(size, false, false));
             let (x, baseline) = match direction {
                 Direction::Right => (
                     (q.x - width - 5.0).trunc(),
-                    q.y + (index as f64 + 1.0) * ink_height + 1.0,
+                    q.y + (line_index + 1.0) * ink_height + 1.0,
                 ),
                 Direction::Left | Direction::Up => (
                     (q.x + 4.0).trunc(),
-                    q.y + (index as f64 + 1.0) * ink_height + 1.0,
+                    q.y + (line_index + 1.0) * ink_height + 1.0,
                 ),
                 Direction::Down => (
                     (q.x + 4.0).trunc(),
-                    q.y + (index as f64 + 1.0 - count as f64) * ink_height - 1.0,
+                    q.y + (line_index + 1.0 - line_count) * ink_height - 1.0,
                 ),
             };
             push_text(
-                output, panel, theme, text, x, baseline, false, false, false, width,
+                output,
+                panel,
+                theme,
+                TextPlacement {
+                    text,
+                    x,
+                    baseline,
+                    bold: false,
+                    italic: false,
+                    underline: false,
+                    width,
+                },
             );
         }
-        let _ = start;
     }
 }
 
@@ -194,7 +209,7 @@ fn draw_center_text(
     element: &Element,
     points: &[Point],
     theme: &Theme,
-    measure: &RenderMeasure<'_>,
+    measure: RenderMeasure<'_>,
     output: &mut DisplayList,
 ) {
     let lines: Vec<_> = element
@@ -216,35 +231,38 @@ fn draw_center_text(
         italic: false,
     });
     let line_step = ink_height + 3.0;
+    let line_count = index_as_f64(lines.len());
     let (center, central_segment) = path_center(points);
     let horizontal = central_segment
         .is_none_or(|(start, end)| (end.x - start.x).abs() >= (end.y - start.y).abs());
     for (index, (text, format)) in lines.iter().enumerate() {
+        let line_index = index_as_f64(index);
         let font = diagram_font(size, format.bold, format.italic);
         let width = measure.visible_advance(text, font);
         let (x, baseline) = if horizontal {
             (
                 (center.x - width / 2.0).trunc(),
-                center.y + index as f64 * line_step - 4.0,
+                center.y + line_index * line_step - 4.0,
             )
         } else {
             (
                 (center.x + 4.0).trunc(),
-                center.y + index as f64 * line_step - lines.len() as f64 * line_step / 2.0
-                    + line_step,
+                center.y + line_index * line_step - line_count * line_step / 2.0 + line_step,
             )
         };
         push_text(
             output,
             &element.panel,
             theme,
-            text,
-            x,
-            baseline,
-            format.bold,
-            format.italic,
-            format.underline,
-            width,
+            TextPlacement {
+                text,
+                x,
+                baseline,
+                bold: format.bold,
+                italic: format.italic,
+                underline: format.underline,
+                width,
+            },
         );
     }
 }
@@ -334,6 +352,10 @@ fn vector(start: Point, end: Point) -> Vector {
 
 fn distance(start: Point, end: Point) -> f64 {
     (end.x - start.x).hypot(end.y - start.y)
+}
+
+fn index_as_f64(index: usize) -> f64 {
+    u32::try_from(index).map_or(f64::from(u32::MAX), f64::from)
 }
 
 fn same_point(left: Point, right: Point) -> bool {

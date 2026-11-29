@@ -11,12 +11,13 @@ use crate::{DisplayList, RenderMeasure};
 use super::{
     Theme,
     common::{
-        diagram_font, element_paint, font_size, horizontal_alignment, horizontal_anchor,
-        initial_baseline, line_height, panel_block_height, push_separator, push_text, text_x,
+        TextPlacement, diagram_font, element_paint, font_size, horizontal_alignment,
+        horizontal_anchor, initial_baseline, line_height, panel_block_height, push_separator,
+        push_text, text_x,
     },
 };
 
-pub(super) fn draw(element: &Element, theme: &Theme, measure: &RenderMeasure<'_>) -> DisplayList {
+pub(super) fn draw(element: &Element, theme: &Theme, measure: RenderMeasure<'_>) -> DisplayList {
     let panel = &element.panel;
     let size = font_size(panel);
     let ink_height = line_height(measure, size);
@@ -24,7 +25,7 @@ pub(super) fn draw(element: &Element, theme: &Theme, measure: &RenderMeasure<'_>
     let mut baseline = initial_baseline(element, panel, ink_height, block_height);
     let mut output = DisplayList::new();
     output.push(crate::Shape::Rect {
-        rect: super::common::bounds(element),
+        rect: super::common::component_bounds(element),
         paint: element_paint(theme, panel),
     });
 
@@ -51,13 +52,15 @@ pub(super) fn draw(element: &Element, theme: &Theme, measure: &RenderMeasure<'_>
                     &mut output,
                     panel,
                     theme,
-                    text,
-                    x,
-                    baseline,
-                    format.bold,
-                    format.italic,
-                    format.underline,
-                    width,
+                    TextPlacement {
+                        text,
+                        x,
+                        baseline,
+                        bold: format.bold,
+                        italic: format.italic,
+                        underline: format.underline,
+                        width,
+                    },
                 );
                 baseline += ink_height + 3.0;
             }

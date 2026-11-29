@@ -29,7 +29,7 @@ pub struct Theme {
 }
 
 impl Theme {
-    /// The light UMLet theme used by PNG and JPG reference exports.
+    /// The light `UMLet` theme used by PNG and JPG reference exports.
     pub const fn light() -> Self {
         Self {
             foreground: Rgba::rgb(0, 0, 0),
@@ -69,6 +69,17 @@ pub(super) fn bounds(element: &Element) -> crate::Rect {
         f64::from(origin.y),
         f64::from(size.width),
         f64::from(size.height),
+    )
+}
+
+/// Return the element rectangle after the `Java2D` right/bottom clamp.
+pub(super) fn component_bounds(element: &Element) -> crate::Rect {
+    let rect = bounds(element);
+    crate::Rect::new(
+        rect.x,
+        rect.y,
+        (rect.width - 1.5).max(0.0),
+        (rect.height - 1.5).max(0.0),
     )
 }
 
@@ -142,22 +153,36 @@ pub(super) fn text_font(font: DiagramFontSpec) -> FontSpec {
     }
 }
 
-pub(super) fn line_height(measure: &crate::RenderMeasure<'_>, size: FontSize) -> f64 {
+pub(super) fn line_height(measure: crate::RenderMeasure<'_>, size: FontSize) -> f64 {
     measure.render_ink_height(diagram_font(size, false, false))
+}
+
+#[derive(Clone, Copy)]
+pub(super) struct TextPlacement<'a> {
+    pub(super) text: &'a str,
+    pub(super) x: f64,
+    pub(super) baseline: f64,
+    pub(super) bold: bool,
+    pub(super) italic: bool,
+    pub(super) underline: bool,
+    pub(super) width: f64,
 }
 
 pub(super) fn push_text(
     list: &mut DisplayList,
     panel: &Panel,
     theme: &Theme,
-    text: &str,
-    x: f64,
-    baseline: f64,
-    bold: bool,
-    italic: bool,
-    underline: bool,
-    width: f64,
+    placement: TextPlacement<'_>,
 ) {
+    let TextPlacement {
+        text,
+        x,
+        baseline,
+        bold,
+        italic,
+        underline,
+        width,
+    } = placement;
     let font = diagram_font(font_size(panel), bold, italic);
     list.push(Shape::TextRun {
         pos: Point::new(x, baseline),
@@ -192,8 +217,8 @@ pub(super) fn push_separator(
     let y = baseline - ink_height + 2.5;
     list.push(Shape::Path {
         segments: vec![
-            PathSegment::MoveTo(Point::new(rect.x + TEXT_INSET + 0.5, y)),
-            PathSegment::LineTo(Point::new(rect.x + rect.width - 1.0, y)),
+            PathSegment::MoveTo(Point::new(rect.x + 0.5, y)),
+            PathSegment::LineTo(Point::new(rect.x + rect.width - 1.5, y)),
         ],
         closed: false,
         paint: Paint {

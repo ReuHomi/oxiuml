@@ -1,4 +1,4 @@
-//! Exact endpoint-mark geometry for UMLet relations.
+//! Exact endpoint-mark geometry for `UMLet` relations.
 
 use oxiuml_diagram::panel::ArrowEnd;
 
@@ -62,28 +62,35 @@ pub(super) fn shorten(endpoint: Point, toward: Vector, amount: f64) -> Point {
     )
 }
 
-pub(super) fn push_mark(
-    output: &mut DisplayList,
-    endpoint: Point,
-    other: Point,
-    segment_angle: f64,
-    start: bool,
-    mark: ArrowEnd,
-    theme: &Theme,
-    panel: &Panel,
-) {
-    if mark == ArrowEnd::None {
+#[derive(Clone, Copy)]
+pub(super) struct Mark {
+    pub(super) endpoint: Point,
+    pub(super) other: Point,
+    pub(super) segment_angle: f64,
+    pub(super) start: bool,
+    pub(super) kind: ArrowEnd,
+}
+
+pub(super) fn push_mark(output: &mut DisplayList, mark: Mark, theme: &Theme, panel: &Panel) {
+    let Mark {
+        endpoint,
+        other,
+        segment_angle,
+        start,
+        kind,
+    } = mark;
+    if kind == ArrowEnd::None {
         return;
     }
     let toward = unit_toward(endpoint, other);
     let style = panel.line;
     let line = stroke(theme, panel, style);
-    match mark {
+    match kind {
         ArrowEnd::None => {}
         ArrowEnd::Circle => {
-            push_circle(output, endpoint, 10.0, line, mark_background(theme, panel))
+            push_circle(output, endpoint, 10.0, line, mark_background(theme, panel));
         }
-        ArrowEnd::Cross => push_cross(output, endpoint, toward, line),
+        ArrowEnd::Cross => push_cross(output, endpoint, toward, &line),
         ArrowEnd::Open
         | ArrowEnd::HollowTriangle
         | ArrowEnd::FilledTriangle
@@ -93,7 +100,7 @@ pub(super) fn push_mark(
             let wing_angle = if start { 150.0 } else { 30.0 };
             let wing1 = add(tip, Vector::at_angle(segment_angle - wing_angle), 13.0);
             let wing2 = add(tip, Vector::at_angle(segment_angle + wing_angle), 13.0);
-            let diamond = matches!(mark, ArrowEnd::HollowDiamond | ArrowEnd::FilledDiamond);
+            let diamond = matches!(kind, ArrowEnd::HollowDiamond | ArrowEnd::FilledDiamond);
             let vertices = if diamond {
                 let rear = Point::new(
                     endpoint.x + toward.x * 26.0 * 30.0_f64.to_radians().cos(),
@@ -103,8 +110,8 @@ pub(super) fn push_mark(
             } else {
                 vec![wing1, tip, wing2]
             };
-            let closed = mark != ArrowEnd::Open;
-            let fill = match mark {
+            let closed = kind != ArrowEnd::Open;
+            let fill = match kind {
                 ArrowEnd::HollowTriangle | ArrowEnd::HollowDiamond => {
                     Some(mark_background(theme, panel))
                 }
@@ -130,7 +137,7 @@ pub(super) fn push_mark(
     }
 }
 
-fn push_cross(output: &mut DisplayList, endpoint: Point, toward: Vector, line: Stroke) {
+fn push_cross(output: &mut DisplayList, endpoint: Point, toward: Vector, line: &Stroke) {
     let center = shorten(endpoint, toward, 13.0);
     for angle in [45.0_f64, -45.0] {
         let axis = Vector {
@@ -145,7 +152,7 @@ fn push_cross(output: &mut DisplayList, endpoint: Point, toward: Vector, line: S
             output,
             Point::new(center.x - half.x, center.y - half.y),
             Point::new(center.x + half.x, center.y + half.y),
-            line.clone(),
+            (*line).clone(),
         );
     }
 }

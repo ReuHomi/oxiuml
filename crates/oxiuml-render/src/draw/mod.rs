@@ -22,15 +22,15 @@ pub use common::Theme;
 #[must_use]
 pub fn draw(element: &Element, theme: &Theme, measure: &crate::RenderMeasure<'_>) -> DisplayList {
     match element.kind {
-        ElementKind::Class => class::draw(element, theme, measure),
-        ElementKind::Generic => generic::draw(element, theme, measure),
-        ElementKind::Frame => frame::draw(element, theme, measure),
-        ElementKind::Note => note::draw(element, theme, measure),
-        ElementKind::Relation => relation::draw(element, theme, measure),
+        ElementKind::Class => class::draw(element, theme, *measure),
+        ElementKind::Generic => generic::draw(element, theme, *measure),
+        ElementKind::Frame => frame::draw(element, theme, *measure),
+        ElementKind::Note => note::draw(element, theme, *measure),
+        ElementKind::Relation => relation::draw(element, theme, *measure),
     }
 }
 
-/// Draw elements in UMLet layer order, preserving first-in-front order within a layer.
+/// Draw elements in `UMLet` layer order, preserving first-in-front order within a layer.
 #[must_use]
 pub fn draw_layout(
     elements: &[Element],

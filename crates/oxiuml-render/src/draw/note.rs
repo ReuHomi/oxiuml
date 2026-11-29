@@ -11,14 +11,15 @@ use crate::{DisplayList, Paint, PathSegment, Point, RenderMeasure, Shape};
 use super::{
     Theme,
     common::{
-        bounds, diagram_font, element_paint, font_size, horizontal_alignment, horizontal_anchor,
-        initial_baseline, line_height, panel_block_height, push_text, stroke, text_x,
+        TextPlacement, bounds, component_bounds, diagram_font, element_paint, font_size,
+        horizontal_alignment, horizontal_anchor, initial_baseline, line_height, panel_block_height,
+        push_text, stroke, text_x,
     },
 };
 
 const FOLD_SIZE: f64 = 12.0;
 
-pub(super) fn draw(element: &Element, theme: &Theme, measure: &RenderMeasure<'_>) -> DisplayList {
+pub(super) fn draw(element: &Element, theme: &Theme, measure: RenderMeasure<'_>) -> DisplayList {
     let panel = &element.panel;
     let rect = bounds(element);
     let size = font_size(panel);
@@ -30,14 +31,16 @@ pub(super) fn draw(element: &Element, theme: &Theme, measure: &RenderMeasure<'_>
         panel_block_height(panel, ink_height),
     );
     let mut output = DisplayList::new();
-    let top_right = rect.x + rect.width;
-    let bottom = rect.y + rect.height;
+    let clipped = component_bounds(element);
+    let right = clipped.x + clipped.width;
+    let bottom = clipped.y + clipped.height;
+    let fold = rect.x + rect.width - FOLD_SIZE;
     output.push(Shape::Path {
         segments: vec![
             PathSegment::MoveTo(Point::new(rect.x, rect.y)),
-            PathSegment::LineTo(Point::new(top_right - FOLD_SIZE, rect.y)),
-            PathSegment::LineTo(Point::new(top_right, rect.y + FOLD_SIZE)),
-            PathSegment::LineTo(Point::new(top_right, bottom)),
+            PathSegment::LineTo(Point::new(fold, rect.y)),
+            PathSegment::LineTo(Point::new(right, rect.y + FOLD_SIZE)),
+            PathSegment::LineTo(Point::new(right, bottom)),
             PathSegment::LineTo(Point::new(rect.x, bottom)),
         ],
         closed: true,
@@ -45,9 +48,9 @@ pub(super) fn draw(element: &Element, theme: &Theme, measure: &RenderMeasure<'_>
     });
     output.push(Shape::Path {
         segments: vec![
-            PathSegment::MoveTo(Point::new(top_right - FOLD_SIZE, rect.y)),
-            PathSegment::LineTo(Point::new(top_right - FOLD_SIZE, rect.y + FOLD_SIZE)),
-            PathSegment::LineTo(Point::new(top_right, rect.y + FOLD_SIZE)),
+            PathSegment::MoveTo(Point::new(fold, rect.y)),
+            PathSegment::LineTo(Point::new(fold, rect.y + FOLD_SIZE)),
+            PathSegment::LineTo(Point::new(right, rect.y + FOLD_SIZE)),
         ],
         closed: false,
         paint: Paint {
@@ -78,13 +81,15 @@ pub(super) fn draw(element: &Element, theme: &Theme, measure: &RenderMeasure<'_>
                     &mut output,
                     panel,
                     theme,
-                    text,
-                    x,
-                    baseline,
-                    format.bold,
-                    format.italic,
-                    format.underline,
-                    width,
+                    TextPlacement {
+                        text,
+                        x,
+                        baseline,
+                        bold: format.bold,
+                        italic: format.italic,
+                        underline: format.underline,
+                        width,
+                    },
                 );
                 baseline += ink_height + 3.0;
             }

@@ -74,7 +74,7 @@ In tests, read the panel forms that the converter makes and the common forms for
 ### Sequence layout (`oxiuml-diagram`)
 
 - Follow the original [sequence design §§4–9](<../../_ref/easy-uml/docs/sequence/design.md>). Use the §11 coordinate table as the first golden test.
-- Include the 7-argument converter form with style input. Preserve the `seq-<name>` group rule and the −1/1 layer values. Read both styles from the original contract and applicable styles from the extension contract.
+- The original converter takes 7 arguments, including style input. The Rust entry takes styles in `Directives`. Preserve the `seq-<name>` group rule and the −1/1 layer values. Read applicable styles from the original and extension contracts.
 - For a center-connected message without `to`, report that message as skipped (#137). Draw the other statements. The original throws a null pointer exception and keeps the last diagram. Do not copy that defect.
 
 ### Measure text (`oxiuml-diagram` and `oxiuml-render`)

@@ -36,6 +36,8 @@ pub enum ElementKey {
     Class(NodeName),
     /// Class relation identified by its persistable directive key.
     Relation(RelationId),
+    /// A non-persistable class relation (for example, a lollipop), by source index.
+    UnpinnedRelation(usize),
     /// Participant or actor head.
     Participant(NodeName),
     /// Lifeline body belonging to a participant.
@@ -74,6 +76,11 @@ pub struct Element {
 pub struct Layout {
     elements: Vec<Element>,
     index: BTreeMap<ElementKey, usize>,
+    /// Statements and relations omitted from the drawing, in source order.
+    pub skipped: Vec<crate::layout::Skipped>,
+    /// Recoverable layout issues.
+    pub warnings: Vec<crate::layout::LayoutWarning>,
+    pub(crate) fixed: BTreeMap<NodeName, oxiuml_sync::DirectivePoint>,
 }
 
 impl Layout {

@@ -765,7 +765,11 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "clap",
+ "oxiuml-diagram",
+ "oxiuml-render",
+ "oxiuml-sync",
  "oxiuml-syntax",
+ "quick-xml",
  "serde",
  "serde_json",
 ]
@@ -786,6 +790,8 @@ version = "0.1.0"
 dependencies = [
  "ab_glyph",
  "image",
+ "oxiuml-diagram",
+ "quick-xml",
  "thiserror",
  "tiny-skia",
 ]

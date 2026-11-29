@@ -19,3 +19,9 @@ clap.workspace = true
 oxiuml-syntax.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+
+[dev-dependencies]
+oxiuml-diagram = { workspace = true, features = ["umlet-text"] }
+oxiuml-render.workspace = true
+oxiuml-sync.workspace = true
+quick-xml.workspace = true

@@ -3,6 +3,7 @@
 use crate::element::ElementKind;
 
 mod color;
+pub(crate) mod sequence_text;
 pub use color::{Color, UmletColor};
 
 #[cfg(feature = "umlet-text")]
@@ -37,6 +38,20 @@ pub struct Panel {
     pub halign: Option<HorizontalAlign>,
     /// Vertical override; `None` lets the element choose its own alignment.
     pub valign: Option<VerticalAlign>,
+    /// Reference serialization conventions; does not affect drawing or text interpretation.
+    pub umlet_dialect: UmletDialect,
+}
+
+/// Original converter's `UMLet` escape and setting order conventions.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum UmletDialect {
+    /// General-purpose typed panel serialization.
+    #[default]
+    Canonical,
+    /// Original sequence converter's text guards and setting order.
+    Sequence,
+    /// Sequence actor: the first line is the generated `<<actor>>` stereotype.
+    Actor,
 }
 
 impl Panel {

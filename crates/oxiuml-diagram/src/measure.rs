@@ -41,6 +41,11 @@ pub trait TextMeasure {
         ) * font.size.scale()
     }
 
+    /// Generator advance of a stereotype with generated guillemets.
+    fn layout_stereotype_advance(&self, label: &str, font: FontSpec) -> f64 {
+        self.layout_advance(&format!("«{label}»"), font)
+    }
+
     /// Generator line height: plain ascent plus descent at size 14, scaled.
     fn layout_line_height(&self, font: FontSpec) -> f64 {
         self.line_height(FontSpec::default()) * font.size.scale()
@@ -66,6 +71,10 @@ impl TextMeasure for FixedMeasure {
     #[allow(clippy::cast_precision_loss)] // Font metrics are already floating point.
     fn advance(&self, text: &str, font: FontSpec) -> f64 {
         text.encode_utf16().count() as f64 * 10.0 * font.size.scale()
+    }
+
+    fn layout_stereotype_advance(&self, label: &str, font: FontSpec) -> f64 {
+        self.layout_advance(&format!("<<{label}>>"), font)
     }
 
     fn visible_advance(&self, text: &str, font: FontSpec) -> f64 {

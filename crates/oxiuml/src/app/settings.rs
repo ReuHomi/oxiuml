@@ -1,0 +1,106 @@
+use std::{
+    fs, io,
+    path::{Path, PathBuf},
+};
+
+use directories::ProjectDirs;
+use serde::{Deserialize, Serialize};
+
+use crate::i18n::Lang;
+
+#[derive(Debug, PartialEq, Deserialize, Serialize)]
+#[serde(default)]
+pub(super) struct Settings {
+    pub lang: Lang,
+    pub code_split_position: f32,
+    pub program_size: [f32; 2],
+    pub program_location: [f32; 2],
+    pub start_maximized: bool,
+    pub recent_files: Vec<PathBuf>,
+    pub open_file_home: Option<PathBuf>,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            lang: Lang::default(),
+            code_split_position: 300.0,
+            program_size: [960.0, 750.0],
+            program_location: [5.0, 5.0],
+            start_maximized: false,
+            recent_files: Vec::new(),
+            open_file_home: None,
+        }
+    }
+}
+
+impl Settings {
+    pub fn path() -> Option<PathBuf> {
+        Some(
+            ProjectDirs::from("com", "oxiuml", "oxiuml")?
+                .config_dir()
+                .join("settings.toml"),
+        )
+    }
+
+    pub fn load(path: &Path) -> Self {
+        let mut settings: Self = fs::read_to_string(path)
+            .ok()
+            .and_then(|source| toml::from_str(&source).ok())
+            .unwrap_or_default();
+        if !settings.code_split_position.is_finite() || settings.code_split_position < 0.0 {
+            settings.code_split_position = Self::default().code_split_position;
+        }
+        if !settings
+            .program_size
+            .iter()
+            .all(|v| v.is_finite() && *v > 0.0)
+        {
+            settings.program_size = Self::default().program_size;
+        }
+        if !settings.program_location.iter().all(|v| v.is_finite()) {
+            settings.program_location = Self::default().program_location;
+        }
+        settings.recent_files.truncate(10);
+        settings
+    }
+
+    pub fn save(&self, path: &Path) -> io::Result<()> {
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        let text = toml::to_string_pretty(self).map_err(io::Error::other)?;
+        super::files::replace(path, text.as_bytes())
+    }
+
+    pub fn record_open(&mut self, path: PathBuf) {
+        self.recent_files.retain(|old| old != &path);
+        self.open_file_home = path.parent().map(Path::to_owned);
+        self.recent_files.insert(0, path);
+        self.recent_files.truncate(10);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn settings_round_trip_with_unicode_path_and_collapsed_editor() -> io::Result<()> {
+        let dir = tempfile::tempdir()?;
+        let path = dir.path().join("config").join("settings.toml");
+        let mut settings = Settings {
+            lang: Lang::Ko,
+            code_split_position: 0.0,
+            ..Settings::default()
+        };
+        for i in 0..11 {
+            settings.record_open(dir.path().join(format!("한글{i}.mmd")));
+        }
+        settings.save(&path)?;
+        assert_eq!(Settings::load(&path), settings);
+        assert_eq!(settings.recent_files.len(), 10);
+        assert!(fs::read_to_string(path)?.contains("lang = \"ko\""));
+        Ok(())
+    }
+}

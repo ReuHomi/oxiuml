@@ -217,11 +217,13 @@ fn missing_input_and_invalid_utf8_are_io_failures() {
 
 #[test]
 fn help_version_and_usage_have_distinct_exit_status() {
-    for args in [
-        [].as_slice(),
-        ["--help"].as_slice(),
-        ["file.mmd"].as_slice(),
-    ] {
+    // GUI builds open a window for the first and last cases rather than printing help.
+    let help_invocations: &[&[&str]] = if cfg!(feature = "gui") {
+        &[&["--help"]]
+    } else {
+        &[&[], &["--help"], &["file.mmd"]]
+    };
+    for &args in help_invocations {
         let output = cli().args(args).output().unwrap();
         assert!(output.status.success());
         let help = String::from_utf8(output.stdout).unwrap();

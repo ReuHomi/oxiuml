@@ -1,6 +1,13 @@
 //! Application languages and message catalogue.
 
+#[cfg(feature = "gui")]
+mod gui;
 mod messages;
+
+#[cfg(feature = "gui")]
+pub(crate) use gui::{FileOperation, Label};
+#[cfg(feature = "gui")]
+pub(crate) use messages::Status;
 
 use std::{fmt, str::FromStr};
 
@@ -8,6 +15,11 @@ pub(crate) use messages::{Msg, ParserDetail};
 
 /// Language for human-readable output. Machine-readable output does not use it.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[cfg_attr(
+    feature = "gui",
+    derive(serde::Deserialize, serde::Serialize),
+    serde(rename_all = "lowercase")
+)]
 pub(crate) enum Lang {
     /// English.
     #[default]

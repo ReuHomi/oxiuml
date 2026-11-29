@@ -60,7 +60,9 @@ fn read_reference(xml: &str) -> Vec<Reference> {
                             .collect();
                         assert_eq!(scalar.len() % 2, 0);
                         element.points = scalar
-                            .chunks_exact(2)
+                            .as_chunks::<2>()
+                            .0
+                            .iter()
                             .map(|p| RelPoint::new(p[0], p[1]))
                             .collect();
                     }
@@ -69,7 +71,7 @@ fn read_reference(xml: &str) -> Vec<Reference> {
                 }
             }
             Event::End(tag) if tag.name().as_ref() == b"element" => {
-                elements.push(std::mem::take(&mut element))
+                elements.push(std::mem::take(&mut element));
             }
             Event::Eof => return elements,
             _ => {}
@@ -95,7 +97,11 @@ fn java_round(n: f64) -> i32 {
 // RefCapture saves after Swing recomputes relation component bounds. Converter
 // bounds are checked separately by the Java geometry ports. Apply the UI's
 // save projection (02-rendering §3.4) without changing the converter output.
-fn saved_geometry(e: &Element, measure: &RenderMeasure<'_>) -> (Rect<Doc>, Vec<RelPoint>) {
+#[allow(
+    clippy::many_single_char_names,
+    reason = "same symbols as the geometry spec"
+)]
+fn saved_geometry(e: &Element, measure: RenderMeasure<'_>) -> (Rect<Doc>, Vec<RelPoint>) {
     if e.kind != ElementKind::Relation {
         return (e.bounds, e.points.clone());
     }
@@ -115,7 +121,7 @@ fn saved_geometry(e: &Element, measure: &RenderMeasure<'_>) -> (Rect<Doc>, Vec<R
     }
     let g = Grid::DOCUMENT;
     let mut labels: Option<(i32, i32, i32, i32)> = None;
-    for shape in draw(e, &Theme::light(), measure).shapes() {
+    for shape in draw(e, &Theme::light(), &measure).shapes() {
         if let Shape::TextRun {
             pos, text, font, ..
         } = shape
@@ -203,7 +209,7 @@ fn windows_reference_layouts_match() {
             ));
         }
         for (e, model) in actual.elements().iter().zip(expected) {
-            let (bounds, points) = saved_geometry(e, &measure);
+            let (bounds, points) = saved_geometry(e, measure);
             let panel = e.panel.to_umlet(e.kind);
             if label(e.kind) != model.kind
                 || bounds != model.bounds

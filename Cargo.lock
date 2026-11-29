@@ -653,7 +653,6 @@ dependencies = [
 name = "oxiuml-diagram"
 version = "0.1.0"
 dependencies = [
- "oxiuml-sync",
  "oxiuml-syntax",
  "thiserror",
 ]
@@ -675,6 +674,7 @@ name = "oxiuml-sync"
 version = "0.1.0"
 dependencies = [
  "oxiuml-syntax",
+ "proptest",
  "thiserror",
 ]
 

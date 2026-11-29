@@ -9,10 +9,15 @@ license.workspace = true
 [lints]
 workspace = true
 
+[features]
+default = ["serde"]
+serde = ["dep:serde"]
+
 [dependencies]
 merman-core.workspace = true
 merman-model.workspace = true
-serde.workspace = true
+serde = { workspace = true, optional = true }
 
 [dev-dependencies]
+proptest = "1"
 serde_json.workspace = true

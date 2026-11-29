@@ -1,22 +1,23 @@
-use super::source::{Span, bare, unquoted};
-use super::*;
-use merman_model::families::class::ClassDiagramModel;
+use super::adapter::ClassFacts;
+use super::source::{Lexeme, bare, unquoted};
+use super::{
+    ClassDiagram, ClassRange, Direction, Member, MemberKind, Namespace, NodeName, Result, Source,
+    Span, Style, StyleKind, UnsupportedFeature, Visibility, alignment_error,
+};
 use std::collections::HashMap;
 
 pub(super) fn project<'a>(
     source: &Source<'a>,
-    model: ClassDiagramModel,
-    lines: impl Iterator<Item = Span<'a>>,
-) -> Result<(ClassDiagram, Vec<Unsupported>)> {
+    model: ClassFacts,
+    lines: impl Iterator<Item = Lexeme<'a>>,
+) -> Result<ClassDiagram> {
     let mut out = ClassDiagram::default();
-    let mut unsupported = Vec::new();
     let mut class_source: HashMap<&str, (ClassRange, Vec<Member>)> = HashMap::new();
     let mut relations = Vec::new();
     let mut scopes = Vec::new();
 
     for item in lines.flat_map(chunks) {
         let (keyword, args) = item.word();
-        let body = matches!(scopes.last(), Some(Scope::Class { .. }));
         if item.text == "}" {
             match scopes.pop() {
                 Some(Scope::Class { name, start }) => {
@@ -28,16 +29,16 @@ pub(super) fn project<'a>(
                         range.statement = Some(source.range(source.span(start.start, item.end())));
                     }
                 }
-                Some(Scope::Namespace { name, start }) => {
+                Some(Scope::Namespace { name, start }) if scopes.is_empty() => {
                     out.namespaces.push(Namespace {
                         name,
                         range: source.range(source.span(start, item.end())),
                     });
                 }
-                Some(Scope::Metadata) | None => {}
+                Some(Scope::Metadata | Scope::Namespace { .. }) | None => {}
             }
         } else if matches!(scopes.last(), Some(Scope::Metadata)) {
-            continue;
+            // Accessibility descriptions are outside the schema-1 model.
         } else if let Some(Scope::Class { name, .. }) = scopes.last() {
             class_source
                 .entry(name)
@@ -48,84 +49,37 @@ pub(super) fn project<'a>(
             match keyword.text {
                 "class" => {
                     let (name, after_name) = class_name(args);
-                    let after_head = if after_name.text.starts_with('[') {
-                        unquoted(after_name.text)
-                            .find(|&(_, ch)| ch == ']')
-                            .map_or(after_name, |(i, _)| after_name.split(i + 1).1.trim())
-                    } else {
-                        after_name
-                    };
-                    let head = source.span(item.start, after_head.start).trim();
                     let range = &mut class_source.entry(name).or_default().0;
-                    if range.head.is_none() {
-                        // Jison's GENERICTYPE span ends before the closing tilde.
-                        let head_end = head.end() - usize::from(head.text.ends_with('~'));
-                        let head_range = source.range(source.span(head.start, head_end));
-                        range.head = Some(head_range);
-                        range.statement = Some(if after_head.text.is_empty() {
-                            head_range
-                        } else {
-                            source.range(item)
-                        });
-                    }
-                    if let Some(style) = after_head.after(":::") {
-                        let value = style
-                            .split(
-                                style
-                                    .text
-                                    .find(|c: char| c.is_whitespace() || c == '{')
-                                    .unwrap_or(style.text.len()),
-                            )
-                            .0;
-                        out.styles.push(Style {
-                            kind: StyleKind::CssClass,
-                            targets: vec![name.into()],
-                            style_name: Some(value.text.into()),
-                            text: source.span(after_head.start, value.end()).text.into(),
-                            range: source.range(source.span(after_head.start, value.end())),
-                        });
-                    }
+                    out.styles
+                        .extend(declaration(source, item, name, after_name, range));
                     if item.text.ends_with('{') {
                         scopes.push(Scope::Class { name, start: item });
                     }
                 }
-                "namespace" if item.text.ends_with('{') => {
-                    let (id, _) = class_name(args);
-                    let name = match scopes.last() {
-                        Some(Scope::Namespace { name, .. }) => format!("{name}.{id}"),
-                        _ => id.into(),
-                    };
-                    scopes.push(Scope::Namespace {
-                        name,
-                        start: item.start,
-                    });
-                }
-                "direction" => {
-                    let direction = match args.text {
-                        "TB" => Some("TB"),
-                        "BT" => Some("BT"),
-                        "LR" => Some("LR"),
-                        "RL" => Some("RL"),
-                        _ => None,
-                    };
-                    out.direction = out.direction.or(direction);
-                }
+                "namespace" if item.text.ends_with('{') => scopes.push(Scope::Namespace {
+                    name: class_name(args).0.into(),
+                    start: item.start,
+                }),
+                "direction" => out.direction = out.direction.or(direction(args.text)),
                 "style" | "classDef" | "cssClass" => {
-                    out.styles.push(style(source, item, keyword.text, args))
+                    out.styles.push(style(source, item, keyword.text, args));
                 }
                 "note" | "click" | "link" | "callback" => {
-                    unsupported.push(source.unsupported(
+                    out.unsupported.push(source.unsupported(
                         if keyword.text == "note" {
-                            "note"
+                            UnsupportedFeature::Note
                         } else {
-                            "click"
+                            UnsupportedFeature::Click
                         },
                         item,
                     ));
                 }
-                _ if item.text.starts_with("accTitle")
-                    || item.text.starts_with("accDescr")
-                    || item.text.starts_with("<<") => {}
+                _ if item.text.starts_with("accTitle") || item.text.starts_with("accDescr") => {
+                    if item.text.ends_with('{') {
+                        scopes.push(Scope::Metadata);
+                    }
+                }
+                _ if item.text.starts_with("<<") => {}
                 _ => {
                     let (name, after_name) = class_name(item);
                     if let Some(text) = after_name.after(":") {
@@ -141,91 +95,118 @@ pub(super) fn project<'a>(
                             rest.starts_with("--") || rest.starts_with("..")
                         })
                     {
-                        relations.push(source.range(item));
+                        relations.push(relation_range(source, item));
                     }
                 }
             }
         }
-        // Struct opens outside the recognized class/namespace/member productions are metadata.
-        if !body
-            && item.text.ends_with('{')
-            && (item.text.starts_with("accDescr") || item.text.starts_with("accTitle"))
-        {
-            scopes.push(Scope::Metadata);
-        }
     }
-    out.namespaces.sort_by_key(|n| n.range.start.offset);
+    locate_classes(&mut out, model, class_source, relations)?;
+    Ok(out)
+}
 
-    for (_, node) in model.classes {
-        let name = restore_entities(&node.id);
-        let (range, members) = class_source.remove(name.as_str()).unwrap_or_default();
-        out.classes.push(Class {
-            name,
-            label: restore_entities(&node.label),
-            generic: nonempty(&node.type_param),
-            annotations: node
-                .annotations
-                .iter()
-                .map(|a| restore_entities(a))
-                .collect(),
-            namespace: node.parent.map(|p| restore_entities(&p)),
-            declared: range.head.is_some(),
-            range,
-            members,
-        });
-    }
+fn direction(text: &str) -> Option<Direction> {
+    Some(match text {
+        "TB" => Direction::Tb,
+        "BT" => Direction::Bt,
+        "LR" => Direction::Lr,
+        "RL" => Direction::Rl,
+        _ => return None,
+    })
+}
+
+fn locate_classes(
+    out: &mut ClassDiagram,
+    model: ClassFacts,
+    mut class_source: HashMap<&str, (ClassRange, Vec<Member>)>,
+    relations: Vec<Span>,
+) -> Result<()> {
+    out.classes = model
+        .nodes
+        .into_iter()
+        .map(|mut node| {
+            let (range, members) = class_source.remove(node.name.as_str()).unwrap_or_default();
+            node.declared = range.head.is_some();
+            node.range = range;
+            node.members = members;
+            node
+        })
+        .collect();
     if model.relations.len() != relations.len() {
-        return Err(diagnostic(
-            "Could not recover source ranges for all class relations",
-        ));
+        return Err(alignment_error());
     }
-    let endpoint = |id: &str, end| {
-        if end == RelationEnd::Lollipop
-            && let Some(i) = model.interfaces.iter().find(|i| i.id == id)
-        {
-            return restore_entities(&i.label);
-        }
-        restore_entities(id)
+    out.relations = model
+        .relations
+        .into_iter()
+        .zip(relations)
+        .enumerate()
+        .map(|(index, (fact, range))| fact.locate(index, range))
+        .collect();
+    Ok(())
+}
+
+fn declaration(
+    source: &Source<'_>,
+    item: Lexeme<'_>,
+    name: &str,
+    after_name: Lexeme<'_>,
+    range: &mut ClassRange,
+) -> Option<Style> {
+    let after_head = if after_name.text.starts_with('[') {
+        unquoted(after_name.text)
+            .find(|&(_, ch)| ch == ']')
+            .map_or(after_name, |(i, _)| after_name.split(i + 1).1.trim())
+    } else {
+        after_name
     };
-    for (index, (relation, range)) in model.relations.into_iter().zip(relations).enumerate() {
-        let from_end = relation_end(relation.relation.type1);
-        let to_end = relation_end(relation.relation.type2);
-        out.relations.push(Relation {
-            index,
-            from: endpoint(&relation.id1, from_end),
-            to: endpoint(&relation.id2, to_end),
-            from_end,
-            to_end,
-            line: if relation.relation.line_type == 1 {
-                RelationLine::Dotted
-            } else {
-                RelationLine::Solid
-            },
-            label: nonempty(&relation.title),
-            from_cardinality: relation
-                .relation_title_1
-                .as_deref()
-                .filter(|&c| c != "none")
-                .and_then(nonempty),
-            to_cardinality: relation
-                .relation_title_2
-                .as_deref()
-                .filter(|&c| c != "none")
-                .and_then(nonempty),
-            range,
+    let head = source.span(item.start, after_head.start).trim();
+    if range.head.is_none() {
+        // Jison's GENERICTYPE span ends before the closing tilde.
+        let head_end = head.end() - usize::from(head.text.ends_with(['~', '`']));
+        let head_range = source.range(source.span(head.start, head_end));
+        range.head = Some(head_range);
+        range.statement = Some(if after_head.text.is_empty() {
+            head_range
+        } else {
+            source.range(item)
         });
     }
-    Ok((out, unsupported))
+    if let Some(style) = after_head.after(":::") {
+        let value = style
+            .split(
+                style
+                    .text
+                    .find(|c: char| c.is_whitespace() || c == '{')
+                    .unwrap_or(style.text.len()),
+            )
+            .0;
+        return Some(Style {
+            kind: StyleKind::CssClass,
+            targets: vec![name.into()],
+            style_name: Some(value.text.into()),
+            text: source.span(after_head.start, value.end()).text.into(),
+            range: source.range(source.span(after_head.start, value.end())),
+        });
+    }
+    None
+}
+
+// Jison ranges start or end at the literal lexer token, not the ignored backtick.
+fn relation_range(source: &Source<'_>, item: Lexeme<'_>) -> Span {
+    let labeled = unquoted(item.text).any(|(_, ch)| ch == ':');
+    let start = item.start + usize::from(item.text.starts_with('`'));
+    let end = item.end() - usize::from(!labeled && item.text.ends_with(['`', '~']));
+    source.range(source.span(start, end))
 }
 
 enum Scope<'a> {
-    Class { name: &'a str, start: Span<'a> },
-    Namespace { name: String, start: usize },
+    Class { name: &'a str, start: Lexeme<'a> },
+    Namespace { name: NodeName, start: usize },
     Metadata,
 }
 
 // Split structural punctuation, but leave quoted labels and inline member/relationship text opaque.
-fn chunks(line: Span<'_>) -> Vec<Span<'_>> {
+fn chunks(line: Lexeme<'_>) -> Vec<Lexeme<'_>> {
     let mut result = Vec::new();
     let mut start = 0;
     for (i, ch) in unquoted(line.text) {
@@ -264,7 +245,7 @@ fn chunks(line: Span<'_>) -> Vec<Span<'_>> {
     result
 }
 
-fn class_name(item: Span<'_>) -> (&str, Span<'_>) {
+fn class_name(item: Lexeme<'_>) -> (&str, Lexeme<'_>) {
     let end = item
         .text
         .strip_prefix('`')
@@ -304,7 +285,7 @@ fn class_name(item: Span<'_>) -> (&str, Span<'_>) {
     (bare(name.text, '`'), rest.trim())
 }
 
-fn style(source: &Source<'_>, item: Span<'_>, keyword: &str, args: Span<'_>) -> Style {
+fn style(source: &Source<'_>, item: Lexeme<'_>, keyword: &str, args: Lexeme<'_>) -> Style {
     let kind = match keyword {
         "style" => StyleKind::Style,
         "classDef" => StyleKind::ClassDef,
@@ -328,35 +309,21 @@ fn style(source: &Source<'_>, item: Span<'_>, keyword: &str, args: Span<'_>) -> 
     }
 }
 
-fn member(text: &str, range: Range) -> Member {
+fn member(text: &str, range: Span) -> Member {
     Member {
         kind: if text.contains('(') {
             MemberKind::Method
         } else {
             MemberKind::Field
         },
-        visibility: text
-            .chars()
-            .next()
-            .filter(|&c| "+-#~".contains(c))
-            .map(|c| c.to_string())
-            .unwrap_or_default(),
+        visibility: match text.as_bytes().first() {
+            Some(b'+') => Visibility::Public,
+            Some(b'-') => Visibility::Private,
+            Some(b'#') => Visibility::Protected,
+            Some(b'~') => Visibility::Package,
+            _ => Visibility::Unspecified,
+        },
         text: text.into(),
         range,
     }
-}
-
-fn relation_end(end: i32) -> RelationEnd {
-    match end {
-        0 => RelationEnd::Aggregation,
-        1 => RelationEnd::Extension,
-        2 => RelationEnd::Composition,
-        3 => RelationEnd::Dependency,
-        4 => RelationEnd::Lollipop,
-        _ => RelationEnd::None,
-    }
-}
-
-fn nonempty(s: &str) -> Option<String> {
-    (!s.is_empty()).then(|| restore_entities(s))
 }

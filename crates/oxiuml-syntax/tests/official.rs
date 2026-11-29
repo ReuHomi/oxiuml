@@ -1,41 +1,55 @@
-use eu_core::parse::{Outcome, parse};
-use std::{collections::HashSet, fs, path::Path};
+//! Full JSON comparison against the Mermaid 12.0 bridge reference files.
+#![cfg(feature = "serde")]
 
-// Acceptance only: the reference bridge additionally compares counts with Mermaid.js.
+use oxiuml_syntax::parse;
+use serde_json::Value;
+use std::{fs, path::Path};
+
 #[test]
 fn parse_official_examples() {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../_ref/easy-uml/mermaid-bridge/test/fixtures");
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/design/ref/parse");
+    let mut files: Vec<_> = fs::read_dir(root)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| path.extension().is_some_and(|ext| ext == "mmd"))
+        .collect();
+    files.sort();
+    assert_eq!(files.len(), 76);
     let mut failures = Vec::new();
-    for header in ["classDiagram", "sequenceDiagram"] {
-        let file = path.join(format!("{header}.md"));
-        let markdown = fs::read_to_string(&file).unwrap().replace("\r\n", "\n");
-        let mut seen = HashSet::new();
-        let (mut start, mut block) = (0, None);
-        for (i, line) in markdown.split_inclusive('\n').enumerate() {
-            let fence = line.trim_end_matches('\n');
-            if matches!(fence, "```mermaid" | "```mermaid-example") {
-                block = Some((i + 2, start + line.len()));
+    for path in files {
+        let name = path.file_stem().unwrap().to_str().unwrap();
+        let source = fs::read_to_string(&path).unwrap();
+        let expected: Value =
+            serde_json::from_str(&fs::read_to_string(path.with_extension("json")).unwrap())
+                .unwrap();
+        let parsed = parse(&source);
+        let actual = match parsed.schema1() {
+            Ok(schema) => serde_json::to_value(schema).unwrap(),
+            Err(errors) => {
+                failures.push(format!("{name}: {errors:?}"));
+                continue;
             }
-            if fence == "```"
-                && let Some((line_num, begin)) = block.take()
-            {
-                let code = &markdown[begin..start];
-                if code.contains(header)
-                    && seen.insert(code)
-                    && let Outcome::Failure { errors, .. } = parse(code).outcome
-                {
-                    failures.push(format!("{}:{line_num}: {errors:?}", file.display()));
-                }
-            }
-            start += line.len();
-        }
-        assert_eq!(
-            seen.len(),
-            38,
-            "{}: fixture extraction changed",
-            file.display()
-        );
+        };
+        compare(name, &expected, &actual, &mut failures);
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+fn compare(path: &str, expected: &Value, actual: &Value, failures: &mut Vec<String>) {
+    if expected == actual {
+        return;
+    }
+    match (expected, actual) {
+        (Value::Array(a), Value::Array(b)) if a.len() == b.len() => {
+            for (i, (a, b)) in a.iter().zip(b).enumerate() {
+                compare(&format!("{path}/{i}"), a, b, failures);
+            }
+        }
+        (Value::Object(a), Value::Object(b)) if a.keys().eq(b.keys()) => {
+            for (key, value) in a {
+                compare(&format!("{path}/{key}"), value, &b[key], failures);
+            }
+        }
+        _ => failures.push(format!("{path}: expected {expected}, actual {actual}")),
+    }
 }

@@ -1,12 +1,12 @@
-use super::{Comment, Diagnostic, Position, Range, Unsupported};
+use super::{Comment, SourceText, Span, Unsupported, UnsupportedFeature};
 
 #[derive(Clone, Copy)]
-pub(super) struct Span<'a> {
+pub(super) struct Lexeme<'a> {
     pub text: &'a str,
     pub start: usize,
 }
 
-impl<'a> Span<'a> {
+impl Lexeme<'_> {
     pub fn end(self) -> usize {
         self.start + self.text.len()
     }
@@ -50,41 +50,42 @@ impl<'a> Span<'a> {
 }
 
 pub(super) struct Source<'a> {
-    pub input: &'a str,
-    lines: Vec<(Span<'a>, usize)>,
+    pub input: &'a SourceText,
+    lines: Vec<Lexeme<'a>>,
 }
 
 impl<'a> Source<'a> {
-    pub fn new(input: &'a str) -> Self {
-        let (mut byte, mut offset) = (0, 0);
+    pub fn new(input: &'a SourceText) -> Self {
         let lines = input
+            .as_str()
             .split('\n')
-            .map(|text| {
-                let line = (Span { text, start: byte }, offset);
-                byte += text.len() + 1;
-                offset += text.encode_utf16().count() + 1;
-                line
-            })
+            .zip(input.line_bytes())
+            .map(|(text, start)| Lexeme { text, start })
             .collect();
         Self { input, lines }
     }
 
-    pub fn code(&self) -> impl Iterator<Item = Span<'a>> + '_ {
-        let frontmatter =
-            if self.input.starts_with("---") && self.lines[0].0.text.trim_end() == "---" {
-                self.lines
-                    .iter()
-                    .skip(1)
-                    .position(|(s, _)| s.text.trim_end() == "---")
-                    .map_or(0, |i| i + 2)
-            } else {
-                0
-            };
+    // The bridge recognizes a front matter block only at byte zero.
+    pub fn front_matter(&self) -> Option<Lexeme<'a>> {
+        let marker = |s: &str| s.trim_end_matches([' ', '\t']) == "---";
+        if !self.lines.first().is_some_and(|l| marker(l.text)) {
+            return None;
+        }
+        self.lines
+            .iter()
+            .skip(2)
+            .find(|l| marker(l.text))
+            .map(|l| self.span(0, l.end()))
+    }
+
+    pub fn code(&self) -> impl Iterator<Item = Lexeme<'a>> + '_ {
+        let skip_end = self.front_matter().map(Lexeme::end);
         let mut directive = false;
         self.lines
             .iter()
-            .skip(frontmatter)
-            .filter_map(move |(s, _)| {
+            .copied()
+            .filter(move |s| skip_end.is_none_or(|end| s.start > end))
+            .filter_map(move |s| {
                 let s = s.trim();
                 if directive || s.text.starts_with("%%{") {
                     directive = !s.text.contains("}%%");
@@ -100,63 +101,37 @@ impl<'a> Source<'a> {
     pub fn comments(&self) -> Vec<Comment> {
         self.lines
             .iter()
-            .map(|(s, _)| s.trim())
+            .map(|s| s.trim())
             .filter(|s| s.text.starts_with("%%") && !s.text.starts_with("%%{"))
             .map(|s| Comment {
                 text: s.text.into(),
-                range: self.range(s),
+                span: self.range(s),
             })
             .collect()
     }
 
-    fn position(&self, byte: usize) -> Position {
-        let line = self.lines.partition_point(|(s, _)| s.start <= byte);
-        let (s, offset) = self.lines[line - 1];
-        let col = self.input[s.start..byte].encode_utf16().count();
-        Position {
-            line,
-            col,
-            offset: offset + col,
-        }
-    }
-
-    pub fn span(&self, start: usize, end: usize) -> Span<'a> {
-        Span {
-            text: &self.input[start..end],
+    pub fn span(&self, start: usize, end: usize) -> Lexeme<'a> {
+        Lexeme {
+            text: &self.input.as_str()[start..end],
             start,
         }
     }
 
-    pub fn range(&self, span: Span<'_>) -> Range {
-        Range {
-            start: self.position(span.start),
-            end: self.position(span.end()),
+    pub fn range(&self, lexeme: Lexeme<'_>) -> Span {
+        Span {
+            start: self.input.scanned_position(lexeme.start),
+            end: self.input.scanned_position(lexeme.end()),
         }
     }
 
-    pub fn line_range(&self, span: Span<'_>) -> Range {
-        self.range(self.lines[self.position(span.start).line - 1].0.trim())
+    pub fn line_range(&self, lexeme: Lexeme<'_>) -> Span {
+        self.range(self.lines[self.input.scanned_position(lexeme.start).line - 1].trim())
     }
 
-    pub fn error(
-        &self,
-        span: Span<'_>,
-        expected: Vec<&'static str>,
-        found: Option<&'static str>,
-    ) -> Diagnostic {
-        let range = self.range(span);
-        Diagnostic {
-            message: format!("Parse error on line {}:", range.start.line),
-            range: Some(range),
-            expected,
-            found,
-        }
-    }
-
-    pub fn unsupported(&self, feature: &'static str, span: Span<'_>) -> Unsupported {
+    pub fn unsupported(&self, feature: UnsupportedFeature, lexeme: Lexeme<'_>) -> Unsupported {
         Unsupported {
             feature,
-            range: self.range(span),
+            range: self.range(lexeme),
         }
     }
 }

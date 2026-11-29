@@ -1,16 +1,99 @@
-use super::source::{Span, unquoted};
-use super::*;
-use merman_model::families::sequence::{
-    SequenceControlKind as Control, SequenceControlRole as Role, SequenceDiagramModel,
-    SequenceMessageKind as Kind, SequenceNotePlacement as Note,
+use super::adapter::{RecordKind, SequenceFacts, SequenceRecord};
+use super::source::{Lexeme, unquoted};
+use super::{
+    NodeName, Participant, Result, SequenceDiagram, Source, Span, Statement, Unsupported,
+    UnsupportedFeature, alignment_error,
 };
 use std::collections::HashMap;
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Slot {
+    Message,
+    Activate,
+    Deactivate,
+    Note,
+    Control,
+}
+
 pub(super) fn project<'a>(
     source: &Source<'a>,
-    model: SequenceDiagramModel,
-    lines: impl Iterator<Item = Span<'a>>,
-) -> Result<(SequenceDiagram, Vec<Unsupported>)> {
+    model: SequenceFacts,
+    lines: impl Iterator<Item = Lexeme<'a>>,
+) -> Result<SequenceDiagram> {
+    let SourceRanges {
+        slots,
+        declared,
+        mut first_use,
+        unsupported,
+    } = scan(source, lines);
+    let mut out = SequenceDiagram {
+        unsupported,
+        ..SequenceDiagram::default()
+    };
+    let mut slots = slots.into_iter();
+    let mut signal_range = None;
+    for record in model.records {
+        let slot = match record.kind {
+            RecordKind::Signal(_) => Some(Slot::Message),
+            RecordKind::Activate => Some(Slot::Activate),
+            RecordKind::Deactivate => Some(Slot::Deactivate),
+            RecordKind::Note(_) => Some(Slot::Note),
+            RecordKind::Start(_) | RecordKind::Divider(_) | RecordKind::End(_) => {
+                Some(Slot::Control)
+            }
+            RecordKind::Central(_) => None,
+        };
+        let range = if let Some(slot) = slot {
+            slots
+                .next()
+                .filter(|&(kind, _)| kind == slot)
+                .map(|(_, range)| range)
+        } else {
+            // Each central marker produces a record at the enclosing message span.
+            signal_range
+        }
+        .ok_or_else(alignment_error)?;
+        if slot == Some(Slot::Message) {
+            signal_range = Some(range);
+        }
+        if matches!(slot, Some(Slot::Message | Slot::Note)) {
+            for actor in record.from.iter().chain(record.to.iter()) {
+                remember(&mut first_use, actor, range);
+            }
+        }
+        out.statements.push(statement(record, range)?);
+    }
+    if slots.next().is_some() {
+        return Err(alignment_error());
+    }
+    for (name, label, kind) in model.actors {
+        let declaration = declared.get(name.as_str()).copied();
+        let first = first_use.get(&name).copied();
+        let range = declaration
+            .into_iter()
+            .chain(first)
+            .min_by_key(|span| span.start.offset)
+            .ok_or_else(alignment_error)?;
+        let declared = declaration == Some(range);
+        out.participants.push(Participant {
+            name,
+            label,
+            kind,
+            declared,
+            range,
+        });
+    }
+    Ok(out)
+}
+
+struct SourceRanges<'a> {
+    slots: Vec<(Slot, Span)>,
+    declared: HashMap<&'a str, Span>,
+    first_use: HashMap<NodeName, Span>,
+    unsupported: Vec<Unsupported>,
+}
+
+fn scan<'a>(source: &Source<'a>, lines: impl Iterator<Item = Lexeme<'a>>) -> SourceRanges<'a> {
     let mut slots = Vec::new();
     let mut scopes = Vec::new();
     let mut declared = HashMap::new();
@@ -28,51 +111,54 @@ pub(super) fn project<'a>(
                 } else {
                     args
                 };
-                let id = participant_id(args.text);
-                declared.entry(id).or_insert(range);
+                declared.entry(participant_id(args.text)).or_insert(range);
                 if keyword == "create" {
-                    unsupported.push(source.unsupported("create", item));
+                    unsupported.push(source.unsupported(UnsupportedFeature::Create, item));
                 }
             }
             "loop" | "opt" | "alt" | "break" | "critical" | "par" | "par_over" | "rect" | "box" => {
-                let is_box = keyword == "box";
-                scopes.push(is_box);
-                if is_box {
-                    unsupported.push(source.unsupported("box", item));
+                let feature = if keyword == "box" {
+                    let index = unsupported.len();
+                    unsupported.push(source.unsupported(UnsupportedFeature::Box, item));
+                    Some(index)
                 } else {
-                    slots.push((Kind::Control, source.line_range(item)));
-                }
+                    slots.push((Slot::Control, source.line_range(item)));
+                    None
+                };
+                scopes.push(feature);
             }
-            "end" => {
-                if scopes.pop() == Some(false) {
-                    slots.push((Kind::Control, source.line_range(item)));
-                }
+            "end" => match scopes.pop() {
+                Some(Some(index)) => unsupported[index].range.end = range.end,
+                Some(None) => slots.push((Slot::Control, source.line_range(item))),
+                None => {}
+            },
+            "else" | "and" | "option" => slots.push((Slot::Control, source.line_range(item))),
+            "activate" => slots.push((Slot::Activate, range)),
+            "deactivate" => slots.push((Slot::Deactivate, range)),
+            "note" => slots.push((Slot::Note, range)),
+            "autonumber" => {
+                unsupported.push(source.unsupported(UnsupportedFeature::Autonumber, item));
             }
-            "else" | "and" | "option" => slots.push((Kind::Control, source.line_range(item))),
-            "activate" => slots.push((Kind::ActivationStart, range)),
-            "deactivate" => slots.push((Kind::ActivationEnd, range)),
-            "note" => slots.push((Kind::Note, range)),
-            "autonumber" => unsupported.push(source.unsupported("autonumber", item)),
-            "destroy" => unsupported.push(source.unsupported("destroy", item)),
+            "destroy" => unsupported.push(source.unsupported(UnsupportedFeature::Destroy, item)),
             "links" | "link" | "properties" | "details" => {
                 let feature = match keyword.as_str() {
-                    "links" => "links",
-                    "link" => "link",
-                    "properties" => "properties",
-                    _ => "details",
+                    "links" => UnsupportedFeature::Links,
+                    "link" => UnsupportedFeature::Link,
+                    "properties" => UnsupportedFeature::Properties,
+                    _ => UnsupportedFeature::Details,
                 };
                 if let Some((id, _)) = args.text.split_once(':') {
-                    remember(&mut first_use, id.trim(), range);
+                    remember(&mut first_use, &id.trim().into(), range);
                 }
                 unsupported.push(source.unsupported(feature, item));
             }
             _ => {
                 let head = item.text.split_once(':').map_or("", |(head, _)| head);
                 if let Some(rest) = arrow_tail(head) {
-                    slots.push((Kind::Signal, range));
+                    slots.push((Slot::Message, range));
                     match rest.trim_start().chars().next() {
-                        Some('+') => slots.push((Kind::ActivationStart, range)),
-                        Some('-') => slots.push((Kind::ActivationEnd, range)),
+                        Some('+') => slots.push((Slot::Activate, range)),
+                        Some('-') => slots.push((Slot::Deactivate, range)),
                         _ => {}
                     }
                 }
@@ -80,124 +166,65 @@ pub(super) fn project<'a>(
         }
     }
 
-    let mut slots = slots.into_iter();
-    let mut out = SequenceDiagram::default();
-    let mut signal_range = None;
-    for record in &model.messages {
-        let kind = record.semantic_kind();
-        if kind == Kind::Autonumber {
-            continue;
-        }
-        let range = if kind == Kind::CentralDecorationRecord {
-            // Each central marker produces an extra DB record at the enclosing message span.
-            signal_range
-        } else {
-            slots
-                .next()
-                .filter(|&(source_kind, _)| source_kind == kind)
-                .map(|(_, range)| range)
-        }
-        .ok_or_else(|| diagnostic("Could not recover source ranges for all sequence statements"))?;
-        if kind == Kind::Signal {
-            signal_range = Some(range);
-        }
-        let from = record
-            .from
-            .as_deref()
-            .map(restore_entities)
-            .unwrap_or_default();
-        let to = record.to.as_deref().map(restore_entities);
-        let text = restore_entities(record.message_text());
-        if matches!(kind, Kind::Signal | Kind::Note) {
-            remember(&mut first_use, &from, range);
-            if let Some(to) = &to {
-                remember(&mut first_use, to, range);
-            }
-        }
-        let statement = match kind {
-            Kind::Signal | Kind::CentralDecorationRecord => Statement::Message {
-                from,
-                to,
-                line_type: line_type(record.message_type),
+    SourceRanges {
+        slots,
+        declared,
+        first_use,
+        unsupported,
+    }
+}
+
+fn statement(record: SequenceRecord, range: Span) -> Result<Statement> {
+    let SequenceRecord {
+        kind,
+        from,
+        to,
+        text,
+    } = record;
+    let from = || from.ok_or_else(alignment_error);
+    Ok(match kind {
+        RecordKind::Signal(line_type) | RecordKind::Central(line_type) => Statement::Message {
+            from: from()?,
+            to,
+            line_type,
+            text,
+            range,
+        },
+        RecordKind::Activate => Statement::Activate {
+            participant: from()?,
+            range,
+        },
+        RecordKind::Deactivate => Statement::Deactivate {
+            participant: from()?,
+            range,
+        },
+        RecordKind::Note(placement) => {
+            let from = from()?;
+            let to = to.filter(|to| !to.as_str().is_empty() && to != &from);
+            Statement::Note {
+                placement,
+                participants: std::iter::once(from).chain(to).collect(),
                 text,
                 range,
-            },
-            Kind::ActivationStart => Statement::Activate {
-                participant: from,
-                range,
-            },
-            Kind::ActivationEnd => Statement::Deactivate {
-                participant: from,
-                range,
-            },
-            Kind::Note => {
-                let placement = match record.note_placement() {
-                    Some(Note::LeftOf) => Placement::LeftOf,
-                    Some(Note::RightOf) => Placement::RightOf,
-                    _ => Placement::Over,
-                };
-                let mut participants = vec![from];
-                if let Some(to) = to.filter(|to| !to.is_empty() && participants[0] != *to) {
-                    participants.push(to);
-                }
-                Statement::Note {
-                    placement,
-                    participants,
-                    text,
-                    range,
-                }
             }
-            Kind::Control => {
-                let control = record.control_semantics().expect("typed control record");
-                let block = match control.kind {
-                    Control::Loop => Block::Loop,
-                    Control::Opt => Block::Opt,
-                    Control::Break => Block::Break,
-                    Control::Alt => Block::Alt,
-                    Control::Par => Block::Par,
-                    Control::ParOver => Block::ParOver,
-                    Control::Critical => Block::Critical,
-                    Control::Rect => Block::Rect,
-                };
-                match control.role {
-                    Role::Start => Statement::BlockStart { block, text, range },
-                    Role::Separator => Statement::BlockDivider { block, text, range },
-                    Role::End => Statement::BlockEnd { block, range },
+        }
+        RecordKind::Start(block) => Statement::BlockStart { block, text, range },
+        RecordKind::Divider(block) => Statement::BlockDivider { block, text, range },
+        RecordKind::End(block) => Statement::BlockEnd { block, range },
+    })
+}
+
+fn remember(first_use: &mut HashMap<NodeName, Span>, actor: &NodeName, range: Span) {
+    if !actor.as_str().is_empty() {
+        first_use
+            .entry(actor.clone())
+            .and_modify(|old| {
+                if range.start.offset < old.start.offset {
+                    *old = range;
                 }
-            }
-            _ => return Err(diagnostic("Could not project unknown sequence record")),
-        };
-        out.statements.push(statement);
+            })
+            .or_insert(range);
     }
-    if slots.next().is_some() {
-        return Err(diagnostic(
-            "Could not align sequence source with semantic records",
-        ));
-    }
-    for id in &model.actor_order {
-        let actor = &model.actors[id];
-        let name = restore_entities(id);
-        let declaration = declared.get(name.as_str()).copied();
-        let range = declaration
-            .or_else(|| first_use.get(&name).copied())
-            .ok_or_else(|| {
-                diagnostic(format!(
-                    "Could not recover source range for participant {name}"
-                ))
-            })?;
-        out.participants.push(Participant {
-            name,
-            label: restore_entities(&actor.description),
-            range,
-            declared: declaration.is_some(),
-            kind: if actor.actor_type == "actor" {
-                ParticipantKind::Actor
-            } else {
-                ParticipantKind::Participant
-            },
-        });
-    }
-    Ok((out, unsupported))
 }
 
 fn participant_id(text: &str) -> &str {
@@ -211,20 +238,7 @@ fn participant_id(text: &str) -> &str {
     text.trim()
 }
 
-fn remember(first_use: &mut HashMap<String, Range>, actor: &str, range: Range) {
-    if !actor.is_empty() {
-        first_use
-            .entry(actor.into())
-            .and_modify(|old| {
-                if range.start.offset < old.start.offset {
-                    *old = range;
-                }
-            })
-            .or_insert(range);
-    }
-}
-
-fn chunks<'a>(source: &Source<'a>, lines: impl Iterator<Item = Span<'a>>) -> Vec<Span<'a>> {
+fn chunks<'a>(source: &Source<'a>, lines: impl Iterator<Item = Lexeme<'a>>) -> Vec<Lexeme<'a>> {
     let mut chunks = Vec::new();
     let mut continued = None;
     let mut depth: usize = 0;
@@ -277,21 +291,4 @@ fn arrow_tail(head: &str) -> Option<&str> {
             .iter()
             .find_map(|arrow| head[i..].strip_prefix(arrow))
     })
-}
-
-fn line_type(code: i32) -> String {
-    match code {
-        0 => "solid",
-        1 => "dotted",
-        3 => "solid_cross",
-        4 => "dotted_cross",
-        5 => "solid_open",
-        6 => "dotted_open",
-        24 => "solid_point",
-        25 => "dotted_point",
-        33 => "bidirectional_solid",
-        34 => "bidirectional_dotted",
-        _ => return format!("type_{code}"),
-    }
-    .into()
 }

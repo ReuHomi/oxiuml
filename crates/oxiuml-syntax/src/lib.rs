@@ -1,3 +1,6 @@
+//! Parse Mermaid class and sequence diagrams and locate their original source text.
 #![forbid(unsafe_code)]
 
-pub mod parse;
+mod parse;
+
+pub use parse::*;

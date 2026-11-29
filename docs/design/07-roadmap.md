@@ -4,7 +4,7 @@
 - The lead (Claude) prepares the instructions for each phase from the design specifications. The assigned GPT agents implement them.
 - The lead reviews the changes and test results before the next phase. Report the results of each phase to the user.
 - From P6, ask the user to check the UI.
-- In P1, review the phase 0 prototypes in `spikes/shell` and `crates/eu-core`. Move the applicable parser work into `oxiuml-syntax`.
+- The phase 0 parser prototype became `oxiuml-syntax` in P1. The other phase 0 prototypes are deleted.
 - Sol is GPT-6.2-Sol. Luna is GPT-6-Luna. The `high` and `max` labels identify the reasoning settings in the phase plan.
 
 | Phase | Work | Owner | Acceptance criteria (see [06](<06-verification.md>)) |

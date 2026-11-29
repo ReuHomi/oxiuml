@@ -1,5 +1,6 @@
 /target
 /_ref
-/spikes
 /tools/refcapture/out*
 *.class
+/.cargo/config.toml
+/tools/refcapture/classpath.txt

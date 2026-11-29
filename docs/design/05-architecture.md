@@ -52,7 +52,7 @@ oxiuml ──▶ oxiuml-render ──▶ oxiuml-diagram ──▶ oxiuml-sync �
 - The model has the same content as schema 1 of the original contract `model-json.md`. The `serde` feature makes the JSON form. The golden tests compare this JSON with the reference data.
 - `Diagnostic` holds data, not text: `{ span, kind: DiagnosticKind, expected: Vec<TokenClass>, found: Option<TokenClass> }`. The `oxiuml` crate makes the English or Korean message.
 - Source positions use the type `Span { start: Pos, end: Pos }`. `Pos` holds the line (1-based), the column, and the offset. The column and the offset count UTF-16 code units. The type `SourceText` is the only place that converts between UTF-16 offsets and byte offsets.
-- Implementation: `merman-core =0.11.0` (features `diagram-class`, `diagram-sequence`) gives the Mermaid semantics. An own scanner gives the source spans. The work from phase 0 (`crates/eu-core`) moves into this crate.
+- Implementation: `merman-core =0.11.0` (features `diagram-class`, `diagram-sequence`) gives the Mermaid semantics. An own scanner gives the source spans. The phase 0 parser prototype became this crate in P1.
 
 ### 3.2 `oxiuml-sync`
 

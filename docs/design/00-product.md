@@ -132,4 +132,4 @@ All original requirements apply.
 | [07: Roadmap](<07-roadmap.md>) | Phases, acceptance criteria, and agent assignments | Lead | Draft |
 | [Reference data](<ref/>) | 12 PNG and UXF pairs from the original and 76 parse result pairs | Terra | Complete, except for screen captures. Capture the screen manually. |
 
-Start implementation after the design review. Do not use the phase 0 spikes as design specifications. These include `spikes/shell` and the parser prototype in `crates/eu-core`.
+Start implementation after the design review. The phase 0 prototypes are deleted. The parser prototype became `oxiuml-syntax` in P1.

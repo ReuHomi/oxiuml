@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "sequence",
+  "participants": [
+    {
+      "name": "API",
+      "label": "External Name",
+      "type": "boundary",
+      "declared": true,
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 20
+        },
+        "end": {
+          "line": 2,
+          "col": 85,
+          "offset": 101
+        }
+      }
+    },
+    {
+      "name": "DB",
+      "label": "External DB",
+      "type": "database",
+      "declared": true,
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 4,
+          "offset": 106
+        },
+        "end": {
+          "line": 3,
+          "col": 80,
+          "offset": 182
+        }
+      }
+    }
+  ],
+  "statements": [
+    {
+      "type": "message",
+      "from": "API",
+      "to": "DB",
+      "lineType": "solid",
+      "text": "Query",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 4,
+          "offset": 187
+        },
+        "end": {
+          "line": 4,
+          "col": 19,
+          "offset": 202
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "DB",
+      "to": "API",
+      "lineType": "dotted",
+      "text": "Result",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 4,
+          "offset": 207
+        },
+        "end": {
+          "line": 5,
+          "col": 21,
+          "offset": 224
+        }
+      }
+    }
+  ],
+  "comments": [],
+  "unsupported": []
+}

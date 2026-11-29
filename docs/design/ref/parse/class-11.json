@@ -1,0 +1,185 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "class",
+  "direction": null,
+  "classes": [
+    {
+      "name": "Square",
+      "label": "Square",
+      "generic": "Shape",
+      "annotations": [],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 2,
+            "col": 0,
+            "offset": 13
+          },
+          "end": {
+            "line": 2,
+            "col": 18,
+            "offset": 31
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 2,
+            "col": 0,
+            "offset": 13
+          },
+          "end": {
+            "line": 7,
+            "col": 1,
+            "offset": 127
+          }
+        }
+      },
+      "members": [
+        {
+          "kind": "field",
+          "visibility": "",
+          "text": "int id",
+          "range": {
+            "start": {
+              "line": 3,
+              "col": 4,
+              "offset": 38
+            },
+            "end": {
+              "line": 3,
+              "col": 10,
+              "offset": 44
+            }
+          }
+        },
+        {
+          "kind": "field",
+          "visibility": "",
+          "text": "List~int~ position",
+          "range": {
+            "start": {
+              "line": 4,
+              "col": 4,
+              "offset": 49
+            },
+            "end": {
+              "line": 4,
+              "col": 22,
+              "offset": 67
+            }
+          }
+        },
+        {
+          "kind": "method",
+          "visibility": "",
+          "text": "setPoints(List~int~ points)",
+          "range": {
+            "start": {
+              "line": 5,
+              "col": 4,
+              "offset": 72
+            },
+            "end": {
+              "line": 5,
+              "col": 31,
+              "offset": 99
+            }
+          }
+        },
+        {
+          "kind": "method",
+          "visibility": "",
+          "text": "getPoints() List~int~",
+          "range": {
+            "start": {
+              "line": 6,
+              "col": 4,
+              "offset": 104
+            },
+            "end": {
+              "line": 6,
+              "col": 25,
+              "offset": 125
+            }
+          }
+        },
+        {
+          "kind": "field",
+          "visibility": "-",
+          "text": "-List~string~ messages",
+          "range": {
+            "start": {
+              "line": 9,
+              "col": 0,
+              "offset": 129
+            },
+            "end": {
+              "line": 9,
+              "col": 31,
+              "offset": 160
+            }
+          }
+        },
+        {
+          "kind": "method",
+          "visibility": "+",
+          "text": "+setMessages(List~string~ messages)",
+          "range": {
+            "start": {
+              "line": 10,
+              "col": 0,
+              "offset": 161
+            },
+            "end": {
+              "line": 10,
+              "col": 44,
+              "offset": 205
+            }
+          }
+        },
+        {
+          "kind": "method",
+          "visibility": "+",
+          "text": "+getMessages() List~string~",
+          "range": {
+            "start": {
+              "line": 11,
+              "col": 0,
+              "offset": 206
+            },
+            "end": {
+              "line": 11,
+              "col": 36,
+              "offset": 242
+            }
+          }
+        },
+        {
+          "kind": "method",
+          "visibility": "+",
+          "text": "+getDistanceMatrix() List~List~int~~",
+          "range": {
+            "start": {
+              "line": 12,
+              "col": 0,
+              "offset": 243
+            },
+            "end": {
+              "line": 12,
+              "col": 45,
+              "offset": 288
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "relations": [],
+  "namespaces": [],
+  "styles": [],
+  "comments": [],
+  "unsupported": []
+}

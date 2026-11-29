@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "class",
+  "direction": null,
+  "classes": [
+    {
+      "name": "Customer",
+      "label": "Customer",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    },
+    {
+      "name": "Ticket",
+      "label": "Ticket",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    },
+    {
+      "name": "Student",
+      "label": "Student",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    },
+    {
+      "name": "Course",
+      "label": "Course",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    },
+    {
+      "name": "Galaxy",
+      "label": "Galaxy",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    },
+    {
+      "name": "Star",
+      "label": "Star",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    }
+  ],
+  "relations": [
+    {
+      "index": 0,
+      "from": "Customer",
+      "to": "Ticket",
+      "fromEnd": "none",
+      "toEnd": "dependency",
+      "line": "solid",
+      "label": null,
+      "fromCardinality": "1",
+      "toCardinality": "*",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 17
+        },
+        "end": {
+          "line": 2,
+          "col": 31,
+          "offset": 44
+        }
+      }
+    },
+    {
+      "index": 1,
+      "from": "Student",
+      "to": "Course",
+      "fromEnd": "none",
+      "toEnd": "dependency",
+      "line": "solid",
+      "label": null,
+      "fromCardinality": "1",
+      "toCardinality": "1..*",
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 4,
+          "offset": 49
+        },
+        "end": {
+          "line": 3,
+          "col": 33,
+          "offset": 78
+        }
+      }
+    },
+    {
+      "index": 2,
+      "from": "Galaxy",
+      "to": "Star",
+      "fromEnd": "none",
+      "toEnd": "dependency",
+      "line": "solid",
+      "label": "Contains",
+      "fromCardinality": null,
+      "toCardinality": "many",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 4,
+          "offset": 83
+        },
+        "end": {
+          "line": 4,
+          "col": 37,
+          "offset": 116
+        }
+      }
+    }
+  ],
+  "namespaces": [],
+  "styles": [],
+  "comments": [],
+  "unsupported": []
+}

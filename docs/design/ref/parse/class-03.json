@@ -1,0 +1,365 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "class",
+  "direction": null,
+  "classes": [
+    {
+      "name": "Customer",
+      "label": "Customer",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 8,
+            "col": 2,
+            "offset": 80
+          },
+          "end": {
+            "line": 8,
+            "col": 16,
+            "offset": 94
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 8,
+            "col": 2,
+            "offset": 80
+          },
+          "end": {
+            "line": 11,
+            "col": 3,
+            "offset": 135
+          }
+        }
+      },
+      "members": [
+        {
+          "kind": "field",
+          "visibility": "+",
+          "text": "+String name",
+          "range": {
+            "start": {
+              "line": 9,
+              "col": 4,
+              "offset": 101
+            },
+            "end": {
+              "line": 9,
+              "col": 16,
+              "offset": 113
+            }
+          }
+        },
+        {
+          "kind": "field",
+          "visibility": "+",
+          "text": "+String email",
+          "range": {
+            "start": {
+              "line": 10,
+              "col": 4,
+              "offset": 118
+            },
+            "end": {
+              "line": 10,
+              "col": 17,
+              "offset": 131
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Order",
+      "label": "Order",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 12,
+            "col": 2,
+            "offset": 138
+          },
+          "end": {
+            "line": 12,
+            "col": 13,
+            "offset": 149
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 12,
+            "col": 2,
+            "offset": 138
+          },
+          "end": {
+            "line": 16,
+            "col": 3,
+            "offset": 208
+          }
+        }
+      },
+      "members": [
+        {
+          "kind": "field",
+          "visibility": "+",
+          "text": "+String id",
+          "range": {
+            "start": {
+              "line": 13,
+              "col": 4,
+              "offset": 156
+            },
+            "end": {
+              "line": 13,
+              "col": 14,
+              "offset": 166
+            }
+          }
+        },
+        {
+          "kind": "field",
+          "visibility": "+",
+          "text": "+Date placedAt",
+          "range": {
+            "start": {
+              "line": 14,
+              "col": 4,
+              "offset": 171
+            },
+            "end": {
+              "line": 14,
+              "col": 18,
+              "offset": 185
+            }
+          }
+        },
+        {
+          "kind": "method",
+          "visibility": "+",
+          "text": "+total() Money",
+          "range": {
+            "start": {
+              "line": 15,
+              "col": 4,
+              "offset": 190
+            },
+            "end": {
+              "line": 15,
+              "col": 18,
+              "offset": 204
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "LineItem",
+      "label": "LineItem",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 17,
+            "col": 2,
+            "offset": 211
+          },
+          "end": {
+            "line": 17,
+            "col": 16,
+            "offset": 225
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 17,
+            "col": 2,
+            "offset": 211
+          },
+          "end": {
+            "line": 19,
+            "col": 3,
+            "offset": 249
+          }
+        }
+      },
+      "members": [
+        {
+          "kind": "field",
+          "visibility": "+",
+          "text": "+int quantity",
+          "range": {
+            "start": {
+              "line": 18,
+              "col": 4,
+              "offset": 232
+            },
+            "end": {
+              "line": 18,
+              "col": 17,
+              "offset": 245
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payment",
+      "label": "Payment",
+      "generic": null,
+      "annotations": [
+        "interface"
+      ],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 20,
+            "col": 2,
+            "offset": 252
+          },
+          "end": {
+            "line": 20,
+            "col": 15,
+            "offset": 265
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 20,
+            "col": 2,
+            "offset": 252
+          },
+          "end": {
+            "line": 23,
+            "col": 3,
+            "offset": 311
+          }
+        }
+      },
+      "members": [
+        {
+          "kind": "field",
+          "visibility": "",
+          "text": "<<interface>>",
+          "range": {
+            "start": {
+              "line": 21,
+              "col": 4,
+              "offset": 272
+            },
+            "end": {
+              "line": 21,
+              "col": 17,
+              "offset": 285
+            }
+          }
+        },
+        {
+          "kind": "method",
+          "visibility": "+",
+          "text": "+authorise() bool",
+          "range": {
+            "start": {
+              "line": 22,
+              "col": 4,
+              "offset": 290
+            },
+            "end": {
+              "line": 22,
+              "col": 21,
+              "offset": 307
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "index": 0,
+      "from": "Customer",
+      "to": "Order",
+      "fromEnd": "none",
+      "toEnd": "dependency",
+      "line": "solid",
+      "label": "places",
+      "fromCardinality": "1",
+      "toCardinality": "*",
+      "range": {
+        "start": {
+          "line": 24,
+          "col": 2,
+          "offset": 314
+        },
+        "end": {
+          "line": 24,
+          "col": 37,
+          "offset": 349
+        }
+      }
+    },
+    {
+      "index": 1,
+      "from": "Order",
+      "to": "LineItem",
+      "fromEnd": "composition",
+      "toEnd": "none",
+      "line": "solid",
+      "label": "contains",
+      "fromCardinality": "1",
+      "toCardinality": "*",
+      "range": {
+        "start": {
+          "line": 25,
+          "col": 2,
+          "offset": 352
+        },
+        "end": {
+          "line": 25,
+          "col": 39,
+          "offset": 389
+        }
+      }
+    },
+    {
+      "index": 2,
+      "from": "Order",
+      "to": "Payment",
+      "fromEnd": "none",
+      "toEnd": "dependency",
+      "line": "solid",
+      "label": "settled by",
+      "fromCardinality": null,
+      "toCardinality": null,
+      "range": {
+        "start": {
+          "line": 26,
+          "col": 2,
+          "offset": 392
+        },
+        "end": {
+          "line": 26,
+          "col": 32,
+          "offset": 422
+        }
+      }
+    }
+  ],
+  "namespaces": [],
+  "styles": [],
+  "comments": [],
+  "unsupported": []
+}

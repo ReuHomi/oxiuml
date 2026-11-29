@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "sequence",
+  "participants": [
+    {
+      "name": "API",
+      "label": "Public API",
+      "type": "boundary",
+      "declared": true,
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 20
+        },
+        "end": {
+          "line": 2,
+          "col": 65,
+          "offset": 81
+        }
+      }
+    },
+    {
+      "name": "Auth",
+      "label": "Auth Service",
+      "type": "control",
+      "declared": true,
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 4,
+          "offset": 86
+        },
+        "end": {
+          "line": 3,
+          "col": 67,
+          "offset": 149
+        }
+      }
+    },
+    {
+      "name": "DB",
+      "label": "User Database",
+      "type": "database",
+      "declared": true,
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 4,
+          "offset": 154
+        },
+        "end": {
+          "line": 4,
+          "col": 67,
+          "offset": 217
+        }
+      }
+    }
+  ],
+  "statements": [
+    {
+      "type": "message",
+      "from": "API",
+      "to": "Auth",
+      "lineType": "solid",
+      "text": "Login request",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 4,
+          "offset": 222
+        },
+        "end": {
+          "line": 5,
+          "col": 29,
+          "offset": 247
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "Auth",
+      "to": "DB",
+      "lineType": "solid",
+      "text": "Query user",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 4,
+          "offset": 252
+        },
+        "end": {
+          "line": 6,
+          "col": 25,
+          "offset": 273
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "DB",
+      "to": "Auth",
+      "lineType": "dotted",
+      "text": "User data",
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 4,
+          "offset": 278
+        },
+        "end": {
+          "line": 7,
+          "col": 25,
+          "offset": 299
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "Auth",
+      "to": "API",
+      "lineType": "dotted",
+      "text": "Access token",
+      "range": {
+        "start": {
+          "line": 8,
+          "col": 4,
+          "offset": 304
+        },
+        "end": {
+          "line": 8,
+          "col": 29,
+          "offset": 329
+        }
+      }
+    }
+  ],
+  "comments": [],
+  "unsupported": []
+}

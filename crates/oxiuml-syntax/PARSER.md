@@ -1,0 +1,11 @@
+# Phase 0: Mermaid parser
+
+`eu_core::parse::parse(&str)` returns a typed, Serde-serializable schema-1 result. The workspace requires no Node runtime.
+
+**Decision: option (a), using the published monolithic crate.** `merman-core-graph` and `merman-core-sequence` exist in the reference checkout but are not published on crates.io; `cargo info` and the registry API could not resolve either at `0.11.0`. The published `merman-core = "=0.11.0"` has both parsers behind `diagram-class` and `diagram-sequence`. Those features and the matching `merman-model` are sufficient. No Merman or Node source was copied into this crate.
+
+`SemanticParser::parse_diagram_sync` validates Mermaid syntax and supplies the canonical class and sequence models. The published lexers are private. We also tried the optional `editor-facts` API: it has useful byte spans for individual identifiers and text payloads, but no complete ordered statement stream. Instead, a source scanner recovers the schema's statement ranges, raw members, comments, and style events. It aligns relations and sequence records in order, checks the alignment, and converts original byte boundaries to UTF-16 coordinates. It does not validate Mermaid grammar independently.
+
+**Evidence:** all 11 schema goldens deep-compare, including both failures. The UTF-16 regression tests frontmatter, an astral character before and within the range, and entity preservation. The separate official-fixture smoke test accepts 38 class and 38 sequence examples. That is not a comparison against Mermaid.js DB counts or full models.
+
+**Remaining parity risks:** Merman 0.11.0 targets Mermaid 12.3.0, not the bridge's 12.0.0. Compare against the bridge's actual DB counts and representative full models before relying on compatibility, especially namespace qualification and class order, participant re-declarations, half arrows and central records, lifecycle directives, and text/entity normalization. The scanner's main risks are unusual same-line statements, multiline payloads, semicolons, quoting, and inline comments. General Merman diagnostics have a different message and token vocabulary from Jison: the golden bare-minus error is explicitly translated, but other errors are best effort. The contract goldens also preserve Jison's class generic range ending before the closing `~`.

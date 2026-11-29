@@ -1,0 +1,277 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "sequence",
+  "participants": [
+    {
+      "name": "Alice",
+      "label": "Alice",
+      "type": "participant",
+      "declared": false,
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 8,
+          "offset": 45
+        },
+        "end": {
+          "line": 3,
+          "col": 33,
+          "offset": 70
+        }
+      }
+    },
+    {
+      "name": "Bob",
+      "label": "Bob",
+      "type": "participant",
+      "declared": false,
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 8,
+          "offset": 45
+        },
+        "end": {
+          "line": 3,
+          "col": 33,
+          "offset": 70
+        }
+      }
+    },
+    {
+      "name": "John",
+      "label": "John",
+      "type": "participant",
+      "declared": false,
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 8,
+          "offset": 101
+        },
+        "end": {
+          "line": 5,
+          "col": 44,
+          "offset": 137
+        }
+      }
+    },
+    {
+      "name": "Charlie",
+      "label": "Charlie",
+      "type": "participant",
+      "declared": false,
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 12,
+          "offset": 178
+        },
+        "end": {
+          "line": 7,
+          "col": 49,
+          "offset": 215
+        }
+      }
+    },
+    {
+      "name": "Diana",
+      "label": "Diana",
+      "type": "participant",
+      "declared": false,
+      "range": {
+        "start": {
+          "line": 9,
+          "col": 12,
+          "offset": 254
+        },
+        "end": {
+          "line": 9,
+          "col": 48,
+          "offset": 290
+        }
+      }
+    }
+  ],
+  "statements": [
+    {
+      "type": "blockStart",
+      "block": "par",
+      "text": "Alice to Bob",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 20
+        },
+        "end": {
+          "line": 2,
+          "col": 20,
+          "offset": 36
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "Alice",
+      "to": "Bob",
+      "lineType": "solid",
+      "text": "Go help John",
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 8,
+          "offset": 45
+        },
+        "end": {
+          "line": 3,
+          "col": 33,
+          "offset": 70
+        }
+      }
+    },
+    {
+      "type": "blockDivider",
+      "block": "par",
+      "text": "Alice to John",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 4,
+          "offset": 75
+        },
+        "end": {
+          "line": 4,
+          "col": 21,
+          "offset": 92
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "Alice",
+      "to": "John",
+      "lineType": "solid",
+      "text": "I want this done today",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 8,
+          "offset": 101
+        },
+        "end": {
+          "line": 5,
+          "col": 44,
+          "offset": 137
+        }
+      }
+    },
+    {
+      "type": "blockStart",
+      "block": "par",
+      "text": "John to Charlie",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 8,
+          "offset": 146
+        },
+        "end": {
+          "line": 6,
+          "col": 27,
+          "offset": 165
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "John",
+      "to": "Charlie",
+      "lineType": "solid",
+      "text": "Can we do this today?",
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 12,
+          "offset": 178
+        },
+        "end": {
+          "line": 7,
+          "col": 49,
+          "offset": 215
+        }
+      }
+    },
+    {
+      "type": "blockDivider",
+      "block": "par",
+      "text": "John to Diana",
+      "range": {
+        "start": {
+          "line": 8,
+          "col": 8,
+          "offset": 224
+        },
+        "end": {
+          "line": 8,
+          "col": 25,
+          "offset": 241
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "John",
+      "to": "Diana",
+      "lineType": "solid",
+      "text": "Can you help us today?",
+      "range": {
+        "start": {
+          "line": 9,
+          "col": 12,
+          "offset": 254
+        },
+        "end": {
+          "line": 9,
+          "col": 48,
+          "offset": 290
+        }
+      }
+    },
+    {
+      "type": "blockEnd",
+      "block": "par",
+      "range": {
+        "start": {
+          "line": 10,
+          "col": 8,
+          "offset": 299
+        },
+        "end": {
+          "line": 10,
+          "col": 11,
+          "offset": 302
+        }
+      }
+    },
+    {
+      "type": "blockEnd",
+      "block": "par",
+      "range": {
+        "start": {
+          "line": 11,
+          "col": 4,
+          "offset": 307
+        },
+        "end": {
+          "line": 11,
+          "col": 7,
+          "offset": 310
+        }
+      }
+    }
+  ],
+  "comments": [],
+  "unsupported": []
+}

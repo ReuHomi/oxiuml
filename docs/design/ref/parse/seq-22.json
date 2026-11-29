@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "sequence",
+  "participants": [
+    {
+      "name": "John",
+      "label": "John",
+      "type": "participant",
+      "declared": true,
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 20
+        },
+        "end": {
+          "line": 2,
+          "col": 20,
+          "offset": 36
+        }
+      }
+    }
+  ],
+  "statements": [
+    {
+      "type": "note",
+      "placement": "rightOf",
+      "participants": [
+        "John"
+      ],
+      "text": "Text in note",
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 4,
+          "offset": 41
+        },
+        "end": {
+          "line": 3,
+          "col": 36,
+          "offset": 73
+        }
+      }
+    }
+  ],
+  "comments": [],
+  "unsupported": []
+}

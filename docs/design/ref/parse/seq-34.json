@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "sequence",
+  "participants": [
+    {
+      "name": "Alice",
+      "label": "Alice",
+      "type": "participant",
+      "declared": false,
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 20
+        },
+        "end": {
+          "line": 2,
+          "col": 42,
+          "offset": 58
+        }
+      }
+    },
+    {
+      "name": "John",
+      "label": "John",
+      "type": "participant",
+      "declared": false,
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 20
+        },
+        "end": {
+          "line": 2,
+          "col": 42,
+          "offset": 58
+        }
+      }
+    }
+  ],
+  "statements": [
+    {
+      "type": "message",
+      "from": "Alice",
+      "to": "John",
+      "lineType": "solid",
+      "text": "Hello John, how are you?",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 20
+        },
+        "end": {
+          "line": 2,
+          "col": 42,
+          "offset": 58
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "John",
+      "to": "Alice",
+      "lineType": "dotted",
+      "text": "Great!",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 4,
+          "offset": 88
+        },
+        "end": {
+          "line": 4,
+          "col": 25,
+          "offset": 109
+        }
+      }
+    }
+  ],
+  "comments": [
+    {
+      "text": "%% this is a comment",
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 4,
+          "offset": 63
+        },
+        "end": {
+          "line": 3,
+          "col": 24,
+          "offset": 83
+        }
+      }
+    }
+  ],
+  "unsupported": []
+}

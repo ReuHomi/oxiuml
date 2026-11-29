@@ -1,0 +1,118 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "sequence",
+  "participants": [
+    {
+      "name": "Alice",
+      "label": "Alice",
+      "type": "participant",
+      "declared": false,
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 20
+        },
+        "end": {
+          "line": 2,
+          "col": 41,
+          "offset": 57
+        }
+      }
+    },
+    {
+      "name": "John",
+      "label": "John",
+      "type": "participant",
+      "declared": false,
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 20
+        },
+        "end": {
+          "line": 2,
+          "col": 41,
+          "offset": 57
+        }
+      }
+    }
+  ],
+  "statements": [
+    {
+      "type": "message",
+      "from": "Alice",
+      "to": "John",
+      "lineType": "solid_open",
+      "text": "Hello John, how are you?",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 20
+        },
+        "end": {
+          "line": 2,
+          "col": 41,
+          "offset": 57
+        }
+      }
+    },
+    {
+      "type": "blockStart",
+      "block": "loop",
+      "text": "Every minute",
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 4,
+          "offset": 62
+        },
+        "end": {
+          "line": 3,
+          "col": 21,
+          "offset": 79
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "John",
+      "to": "Alice",
+      "lineType": "dotted_open",
+      "text": "Great!",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 8,
+          "offset": 88
+        },
+        "end": {
+          "line": 4,
+          "col": 28,
+          "offset": 108
+        }
+      }
+    },
+    {
+      "type": "blockEnd",
+      "block": "loop",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 4,
+          "offset": 113
+        },
+        "end": {
+          "line": 5,
+          "col": 7,
+          "offset": 116
+        }
+      }
+    }
+  ],
+  "comments": [],
+  "unsupported": []
+}

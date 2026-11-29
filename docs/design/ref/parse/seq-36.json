@@ -1,0 +1,229 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "sequence",
+  "participants": [
+    {
+      "name": "Alice",
+      "label": "Alice",
+      "type": "participant",
+      "declared": false,
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 4,
+          "offset": 35
+        },
+        "end": {
+          "line": 3,
+          "col": 42,
+          "offset": 73
+        }
+      }
+    },
+    {
+      "name": "John",
+      "label": "John",
+      "type": "participant",
+      "declared": false,
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 4,
+          "offset": 35
+        },
+        "end": {
+          "line": 3,
+          "col": 42,
+          "offset": 73
+        }
+      }
+    },
+    {
+      "name": "Bob",
+      "label": "Bob",
+      "type": "participant",
+      "declared": false,
+      "range": {
+        "start": {
+          "line": 9,
+          "col": 4,
+          "offset": 224
+        },
+        "end": {
+          "line": 9,
+          "col": 30,
+          "offset": 250
+        }
+      }
+    }
+  ],
+  "statements": [
+    {
+      "type": "message",
+      "from": "Alice",
+      "to": "John",
+      "lineType": "solid",
+      "text": "Hello John, how are you?",
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 4,
+          "offset": 35
+        },
+        "end": {
+          "line": 3,
+          "col": 42,
+          "offset": 73
+        }
+      }
+    },
+    {
+      "type": "blockStart",
+      "block": "loop",
+      "text": "HealthCheck",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 4,
+          "offset": 78
+        },
+        "end": {
+          "line": 4,
+          "col": 20,
+          "offset": 94
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "John",
+      "to": "John",
+      "lineType": "solid",
+      "text": "Fight against hypochondria",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 8,
+          "offset": 103
+        },
+        "end": {
+          "line": 5,
+          "col": 47,
+          "offset": 142
+        }
+      }
+    },
+    {
+      "type": "blockEnd",
+      "block": "loop",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 4,
+          "offset": 147
+        },
+        "end": {
+          "line": 6,
+          "col": 7,
+          "offset": 150
+        }
+      }
+    },
+    {
+      "type": "note",
+      "placement": "rightOf",
+      "participants": [
+        "John"
+      ],
+      "text": "Rational thoughts!",
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 4,
+          "offset": 155
+        },
+        "end": {
+          "line": 7,
+          "col": 42,
+          "offset": 193
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "John",
+      "to": "Alice",
+      "lineType": "dotted",
+      "text": "Great!",
+      "range": {
+        "start": {
+          "line": 8,
+          "col": 4,
+          "offset": 198
+        },
+        "end": {
+          "line": 8,
+          "col": 25,
+          "offset": 219
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "John",
+      "to": "Bob",
+      "lineType": "solid",
+      "text": "How about you?",
+      "range": {
+        "start": {
+          "line": 9,
+          "col": 4,
+          "offset": 224
+        },
+        "end": {
+          "line": 9,
+          "col": 30,
+          "offset": 250
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "Bob",
+      "to": "John",
+      "lineType": "dotted",
+      "text": "Jolly good!",
+      "range": {
+        "start": {
+          "line": 10,
+          "col": 4,
+          "offset": 255
+        },
+        "end": {
+          "line": 10,
+          "col": 28,
+          "offset": 279
+        }
+      }
+    }
+  ],
+  "comments": [],
+  "unsupported": [
+    {
+      "feature": "autonumber",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 20
+        },
+        "end": {
+          "line": 2,
+          "col": 14,
+          "offset": 30
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "class",
+  "direction": null,
+  "classes": [
+    {
+      "name": "BankAccount",
+      "label": "BankAccount",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 5,
+            "col": 4,
+            "offset": 45
+          },
+          "end": {
+            "line": 5,
+            "col": 21,
+            "offset": 62
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 5,
+            "col": 4,
+            "offset": 45
+          },
+          "end": {
+            "line": 5,
+            "col": 21,
+            "offset": 62
+          }
+        }
+      },
+      "members": [
+        {
+          "kind": "field",
+          "visibility": "+",
+          "text": "+String owner",
+          "range": {
+            "start": {
+              "line": 6,
+              "col": 4,
+              "offset": 67
+            },
+            "end": {
+              "line": 6,
+              "col": 31,
+              "offset": 94
+            }
+          }
+        },
+        {
+          "kind": "field",
+          "visibility": "+",
+          "text": "+Bigdecimal balance",
+          "range": {
+            "start": {
+              "line": 7,
+              "col": 4,
+              "offset": 99
+            },
+            "end": {
+              "line": 7,
+              "col": 37,
+              "offset": 132
+            }
+          }
+        },
+        {
+          "kind": "method",
+          "visibility": "+",
+          "text": "+deposit(amount)",
+          "range": {
+            "start": {
+              "line": 8,
+              "col": 4,
+              "offset": 137
+            },
+            "end": {
+              "line": 8,
+              "col": 34,
+              "offset": 167
+            }
+          }
+        },
+        {
+          "kind": "method",
+          "visibility": "+",
+          "text": "+withdrawal(amount)",
+          "range": {
+            "start": {
+              "line": 9,
+              "col": 4,
+              "offset": 172
+            },
+            "end": {
+              "line": 9,
+              "col": 37,
+              "offset": 205
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "relations": [],
+  "namespaces": [],
+  "styles": [],
+  "comments": [],
+  "unsupported": []
+}

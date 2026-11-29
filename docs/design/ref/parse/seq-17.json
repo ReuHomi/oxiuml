@@ -1,0 +1,190 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "sequence",
+  "participants": [
+    {
+      "name": "A",
+      "label": "A",
+      "type": "participant",
+      "declared": true,
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 4,
+          "offset": 52
+        },
+        "end": {
+          "line": 3,
+          "col": 17,
+          "offset": 65
+        }
+      }
+    },
+    {
+      "name": "J",
+      "label": "J",
+      "type": "participant",
+      "declared": true,
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 4,
+          "offset": 70
+        },
+        "end": {
+          "line": 4,
+          "col": 17,
+          "offset": 83
+        }
+      }
+    },
+    {
+      "name": "B",
+      "label": "B",
+      "type": "participant",
+      "declared": true,
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 4,
+          "offset": 118
+        },
+        "end": {
+          "line": 7,
+          "col": 17,
+          "offset": 131
+        }
+      }
+    },
+    {
+      "name": "C",
+      "label": "C",
+      "type": "participant",
+      "declared": true,
+      "range": {
+        "start": {
+          "line": 8,
+          "col": 4,
+          "offset": 136
+        },
+        "end": {
+          "line": 8,
+          "col": 17,
+          "offset": 149
+        }
+      }
+    }
+  ],
+  "statements": [
+    {
+      "type": "message",
+      "from": "A",
+      "to": "J",
+      "lineType": "solid",
+      "text": "Hello John, how are you?",
+      "range": {
+        "start": {
+          "line": 10,
+          "col": 4,
+          "offset": 162
+        },
+        "end": {
+          "line": 10,
+          "col": 35,
+          "offset": 193
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "J",
+      "to": "A",
+      "lineType": "solid",
+      "text": "Great!",
+      "range": {
+        "start": {
+          "line": 11,
+          "col": 4,
+          "offset": 198
+        },
+        "end": {
+          "line": 11,
+          "col": 17,
+          "offset": 211
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "A",
+      "to": "B",
+      "lineType": "solid",
+      "text": "Hello Bob, how is Charley?",
+      "range": {
+        "start": {
+          "line": 12,
+          "col": 4,
+          "offset": 216
+        },
+        "end": {
+          "line": 12,
+          "col": 37,
+          "offset": 249
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "B",
+      "to": "C",
+      "lineType": "solid",
+      "text": "Hello Charley, how are you?",
+      "range": {
+        "start": {
+          "line": 13,
+          "col": 4,
+          "offset": 254
+        },
+        "end": {
+          "line": 13,
+          "col": 38,
+          "offset": 288
+        }
+      }
+    }
+  ],
+  "comments": [],
+  "unsupported": [
+    {
+      "feature": "box",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 24
+        },
+        "end": {
+          "line": 5,
+          "col": 7,
+          "offset": 91
+        }
+      }
+    },
+    {
+      "feature": "box",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 4,
+          "offset": 96
+        },
+        "end": {
+          "line": 9,
+          "col": 7,
+          "offset": 157
+        }
+      }
+    }
+  ]
+}

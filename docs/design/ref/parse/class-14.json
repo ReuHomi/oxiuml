@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "class",
+  "direction": null,
+  "classes": [
+    {
+      "name": "classA",
+      "label": "classA",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    },
+    {
+      "name": "classB",
+      "label": "classB",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    },
+    {
+      "name": "classC",
+      "label": "classC",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    },
+    {
+      "name": "classD",
+      "label": "classD",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    },
+    {
+      "name": "classE",
+      "label": "classE",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    },
+    {
+      "name": "classF",
+      "label": "classF",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    }
+  ],
+  "relations": [
+    {
+      "index": 0,
+      "from": "classA",
+      "to": "classB",
+      "fromEnd": "extension",
+      "toEnd": "none",
+      "line": "solid",
+      "label": "implements",
+      "fromCardinality": null,
+      "toCardinality": null,
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 0,
+          "offset": 13
+        },
+        "end": {
+          "line": 2,
+          "col": 31,
+          "offset": 44
+        }
+      }
+    },
+    {
+      "index": 1,
+      "from": "classC",
+      "to": "classD",
+      "fromEnd": "composition",
+      "toEnd": "none",
+      "line": "solid",
+      "label": "composition",
+      "fromCardinality": null,
+      "toCardinality": null,
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 0,
+          "offset": 45
+        },
+        "end": {
+          "line": 3,
+          "col": 31,
+          "offset": 76
+        }
+      }
+    },
+    {
+      "index": 2,
+      "from": "classE",
+      "to": "classF",
+      "fromEnd": "aggregation",
+      "toEnd": "none",
+      "line": "solid",
+      "label": "aggregation",
+      "fromCardinality": null,
+      "toCardinality": null,
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 0,
+          "offset": 77
+        },
+        "end": {
+          "line": 4,
+          "col": 31,
+          "offset": 108
+        }
+      }
+    }
+  ],
+  "namespaces": [],
+  "styles": [],
+  "comments": [],
+  "unsupported": []
+}

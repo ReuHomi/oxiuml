@@ -1,0 +1,32 @@
+sequenceDiagram
+%% @style A fill:#fdd,stroke:#933
+%% @style B fill:#ddf,stroke:#339
+participant A as Alice
+actor B as Bob
+A->B: solid
+A-->B: dotted
+A->>B: solid arrow
+A-->>B: dotted arrow
+A-xB: solid cross
+A--xB: dotted cross
+A-)B: solid async
+A--)B: dotted async
+A<<->>B: bidirectional
+A<<-->>B: dotted bidirectional
+activate B
+alt success
+ B->>A: yes
+else failure
+ B-->>A: no
+end
+loop again
+ A->>B: ping
+end
+par one
+ A->>B: first
+and two
+ B->>A: second
+end
+Note right of B: note
+Note over A,B: shared
+deactivate B

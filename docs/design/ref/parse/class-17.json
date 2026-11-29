@@ -1,0 +1,166 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "class",
+  "direction": null,
+  "classes": [
+    {
+      "name": "Class01",
+      "label": "Class01",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 2,
+            "col": 2,
+            "offset": 15
+          },
+          "end": {
+            "line": 2,
+            "col": 15,
+            "offset": 28
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 2,
+            "col": 2,
+            "offset": 15
+          },
+          "end": {
+            "line": 5,
+            "col": 3,
+            "offset": 60
+          }
+        }
+      },
+      "members": [
+        {
+          "kind": "field",
+          "visibility": "",
+          "text": "int amount",
+          "range": {
+            "start": {
+              "line": 3,
+              "col": 4,
+              "offset": 35
+            },
+            "end": {
+              "line": 3,
+              "col": 14,
+              "offset": 45
+            }
+          }
+        },
+        {
+          "kind": "method",
+          "visibility": "",
+          "text": "draw()",
+          "range": {
+            "start": {
+              "line": 4,
+              "col": 4,
+              "offset": 50
+            },
+            "end": {
+              "line": 4,
+              "col": 10,
+              "offset": 56
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Class02",
+      "label": "Class02",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    }
+  ],
+  "relations": [
+    {
+      "index": 0,
+      "from": "Class01",
+      "to": "bar",
+      "fromEnd": "none",
+      "toEnd": "lollipop",
+      "line": "solid",
+      "label": null,
+      "fromCardinality": null,
+      "toCardinality": null,
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 2,
+          "offset": 63
+        },
+        "end": {
+          "line": 6,
+          "col": 18,
+          "offset": 79
+        }
+      }
+    },
+    {
+      "index": 1,
+      "from": "Class02",
+      "to": "bar",
+      "fromEnd": "none",
+      "toEnd": "lollipop",
+      "line": "solid",
+      "label": null,
+      "fromCardinality": null,
+      "toCardinality": null,
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 2,
+          "offset": 82
+        },
+        "end": {
+          "line": 7,
+          "col": 18,
+          "offset": 98
+        }
+      }
+    },
+    {
+      "index": 2,
+      "from": "foo",
+      "to": "Class01",
+      "fromEnd": "lollipop",
+      "toEnd": "none",
+      "line": "solid",
+      "label": null,
+      "fromCardinality": null,
+      "toCardinality": null,
+      "range": {
+        "start": {
+          "line": 9,
+          "col": 2,
+          "offset": 102
+        },
+        "end": {
+          "line": 9,
+          "col": 18,
+          "offset": 118
+        }
+      }
+    }
+  ],
+  "namespaces": [],
+  "styles": [],
+  "comments": [],
+  "unsupported": []
+}

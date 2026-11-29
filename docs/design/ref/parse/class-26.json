@@ -1,0 +1,242 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "class",
+  "direction": null,
+  "classes": [
+    {
+      "name": "Shape",
+      "label": "Shape",
+      "generic": null,
+      "annotations": [
+        "interface"
+      ],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 2,
+            "col": 0,
+            "offset": 13
+          },
+          "end": {
+            "line": 2,
+            "col": 11,
+            "offset": 24
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 2,
+            "col": 0,
+            "offset": 13
+          },
+          "end": {
+            "line": 6,
+            "col": 1,
+            "offset": 73
+          }
+        }
+      },
+      "members": [
+        {
+          "kind": "field",
+          "visibility": "",
+          "text": "<<interface>>",
+          "range": {
+            "start": {
+              "line": 3,
+              "col": 4,
+              "offset": 30
+            },
+            "end": {
+              "line": 3,
+              "col": 17,
+              "offset": 43
+            }
+          }
+        },
+        {
+          "kind": "field",
+          "visibility": "",
+          "text": "noOfVertices",
+          "range": {
+            "start": {
+              "line": 4,
+              "col": 4,
+              "offset": 48
+            },
+            "end": {
+              "line": 4,
+              "col": 16,
+              "offset": 60
+            }
+          }
+        },
+        {
+          "kind": "method",
+          "visibility": "",
+          "text": "draw()",
+          "range": {
+            "start": {
+              "line": 5,
+              "col": 4,
+              "offset": 65
+            },
+            "end": {
+              "line": 5,
+              "col": 10,
+              "offset": 71
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Color",
+      "label": "Color",
+      "generic": null,
+      "annotations": [
+        "enumeration"
+      ],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 7,
+            "col": 0,
+            "offset": 74
+          },
+          "end": {
+            "line": 7,
+            "col": 11,
+            "offset": 85
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 7,
+            "col": 0,
+            "offset": 74
+          },
+          "end": {
+            "line": 14,
+            "col": 1,
+            "offset": 155
+          }
+        }
+      },
+      "members": [
+        {
+          "kind": "field",
+          "visibility": "",
+          "text": "<<enumeration>>",
+          "range": {
+            "start": {
+              "line": 8,
+              "col": 4,
+              "offset": 91
+            },
+            "end": {
+              "line": 8,
+              "col": 19,
+              "offset": 106
+            }
+          }
+        },
+        {
+          "kind": "field",
+          "visibility": "",
+          "text": "RED",
+          "range": {
+            "start": {
+              "line": 9,
+              "col": 4,
+              "offset": 111
+            },
+            "end": {
+              "line": 9,
+              "col": 7,
+              "offset": 114
+            }
+          }
+        },
+        {
+          "kind": "field",
+          "visibility": "",
+          "text": "BLUE",
+          "range": {
+            "start": {
+              "line": 10,
+              "col": 4,
+              "offset": 119
+            },
+            "end": {
+              "line": 10,
+              "col": 8,
+              "offset": 123
+            }
+          }
+        },
+        {
+          "kind": "field",
+          "visibility": "",
+          "text": "GREEN",
+          "range": {
+            "start": {
+              "line": 11,
+              "col": 4,
+              "offset": 128
+            },
+            "end": {
+              "line": 11,
+              "col": 9,
+              "offset": 133
+            }
+          }
+        },
+        {
+          "kind": "field",
+          "visibility": "",
+          "text": "WHITE",
+          "range": {
+            "start": {
+              "line": 12,
+              "col": 4,
+              "offset": 138
+            },
+            "end": {
+              "line": 12,
+              "col": 9,
+              "offset": 143
+            }
+          }
+        },
+        {
+          "kind": "field",
+          "visibility": "",
+          "text": "BLACK",
+          "range": {
+            "start": {
+              "line": 13,
+              "col": 4,
+              "offset": 148
+            },
+            "end": {
+              "line": 13,
+              "col": 9,
+              "offset": 153
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "relations": [],
+  "namespaces": [],
+  "styles": [],
+  "comments": [],
+  "unsupported": []
+}

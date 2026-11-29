@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "sequence",
+  "participants": [
+    {
+      "name": "Service",
+      "label": "Service",
+      "type": "participant",
+      "declared": false,
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 8,
+          "offset": 70
+        },
+        "end": {
+          "line": 3,
+          "col": 29,
+          "offset": 91
+        }
+      }
+    },
+    {
+      "name": "DB",
+      "label": "DB",
+      "type": "participant",
+      "declared": false,
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 8,
+          "offset": 70
+        },
+        "end": {
+          "line": 3,
+          "col": 29,
+          "offset": 91
+        }
+      }
+    }
+  ],
+  "statements": [
+    {
+      "type": "blockStart",
+      "block": "critical",
+      "text": "Establish a connection to the DB",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 20
+        },
+        "end": {
+          "line": 2,
+          "col": 45,
+          "offset": 61
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "Service",
+      "to": "DB",
+      "lineType": "dotted_open",
+      "text": "connect",
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 8,
+          "offset": 70
+        },
+        "end": {
+          "line": 3,
+          "col": 29,
+          "offset": 91
+        }
+      }
+    },
+    {
+      "type": "blockEnd",
+      "block": "critical",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 4,
+          "offset": 96
+        },
+        "end": {
+          "line": 4,
+          "col": 7,
+          "offset": 99
+        }
+      }
+    }
+  ],
+  "comments": [],
+  "unsupported": []
+}

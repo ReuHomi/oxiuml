@@ -1,0 +1,10 @@
+classDiagram
+%% @font 사용자 24
+class 사용자 {
+  +String 이름
+  +로그인()
+}
+class 주문 {
+  +int 수량
+}
+사용자 "1" --> "*" 주문 : 생성

@@ -1,0 +1,17 @@
+classDiagram
+%% @font Owner 24
+class Owner { 
+  +String name
+}
+Owner "1" --> "*" Pet : owns
+Car *-- Engine
+Library o-- Book
+Client ..> Service : uses
+Shape <|.. Circle
+Animal <|-- Dog
+Student -- Course
+Left .. Right
+Drivable ()-- Car
+Car --() Serializable
+style Owner fill:#fdd,stroke:#933
+style Pet fill:#ddf,stroke:#339

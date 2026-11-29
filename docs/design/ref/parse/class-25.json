@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "class",
+  "direction": null,
+  "classes": [
+    {
+      "name": "Shape",
+      "label": "Shape",
+      "generic": null,
+      "annotations": [
+        "interface"
+      ],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 2,
+            "col": 0,
+            "offset": 13
+          },
+          "end": {
+            "line": 2,
+            "col": 11,
+            "offset": 24
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 2,
+            "col": 0,
+            "offset": 13
+          },
+          "end": {
+            "line": 2,
+            "col": 11,
+            "offset": 24
+          }
+        }
+      },
+      "members": [
+        {
+          "kind": "field",
+          "visibility": "",
+          "text": "noOfVertices",
+          "range": {
+            "start": {
+              "line": 4,
+              "col": 0,
+              "offset": 45
+            },
+            "end": {
+              "line": 4,
+              "col": 20,
+              "offset": 65
+            }
+          }
+        },
+        {
+          "kind": "method",
+          "visibility": "",
+          "text": "draw()",
+          "range": {
+            "start": {
+              "line": 5,
+              "col": 0,
+              "offset": 66
+            },
+            "end": {
+              "line": 5,
+              "col": 14,
+              "offset": 80
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "relations": [],
+  "namespaces": [],
+  "styles": [],
+  "comments": [],
+  "unsupported": []
+}

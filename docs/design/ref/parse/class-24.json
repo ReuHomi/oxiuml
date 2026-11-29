@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "class",
+  "direction": null,
+  "classes": [
+    {
+      "name": "Shape",
+      "label": "Shape",
+      "generic": null,
+      "annotations": [
+        "interface"
+      ],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 2,
+            "col": 2,
+            "offset": 15
+          },
+          "end": {
+            "line": 2,
+            "col": 13,
+            "offset": 26
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 2,
+            "col": 2,
+            "offset": 15
+          },
+          "end": {
+            "line": 2,
+            "col": 27,
+            "offset": 40
+          }
+        }
+      },
+      "members": []
+    }
+  ],
+  "relations": [],
+  "namespaces": [],
+  "styles": [],
+  "comments": [],
+  "unsupported": []
+}

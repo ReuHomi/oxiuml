@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "sequence",
+  "participants": [
+    {
+      "name": "A",
+      "label": "A",
+      "type": "participant",
+      "declared": false,
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 20
+        },
+        "end": {
+          "line": 2,
+          "col": 24,
+          "offset": 40
+        }
+      }
+    },
+    {
+      "name": "B",
+      "label": "B",
+      "type": "participant",
+      "declared": false,
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 20
+        },
+        "end": {
+          "line": 2,
+          "col": 24,
+          "offset": 40
+        }
+      }
+    }
+  ],
+  "statements": [
+    {
+      "type": "message",
+      "from": "A",
+      "to": "B",
+      "lineType": "solid",
+      "text": "I #9829; you!",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 20
+        },
+        "end": {
+          "line": 2,
+          "col": 24,
+          "offset": 40
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "B",
+      "to": "A",
+      "lineType": "solid",
+      "text": "I #9829; you #infin; times more!",
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 4,
+          "offset": 45
+        },
+        "end": {
+          "line": 3,
+          "col": 43,
+          "offset": 84
+        }
+      }
+    }
+  ],
+  "comments": [],
+  "unsupported": []
+}

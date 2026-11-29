@@ -1,0 +1,171 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "sequence",
+  "participants": [
+    {
+      "name": "Service",
+      "label": "Service",
+      "type": "participant",
+      "declared": false,
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 8,
+          "offset": 70
+        },
+        "end": {
+          "line": 3,
+          "col": 29,
+          "offset": 91
+        }
+      }
+    },
+    {
+      "name": "DB",
+      "label": "DB",
+      "type": "participant",
+      "declared": false,
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 8,
+          "offset": 70
+        },
+        "end": {
+          "line": 3,
+          "col": 29,
+          "offset": 91
+        }
+      }
+    }
+  ],
+  "statements": [
+    {
+      "type": "blockStart",
+      "block": "critical",
+      "text": "Establish a connection to the DB",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 20
+        },
+        "end": {
+          "line": 2,
+          "col": 45,
+          "offset": 61
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "Service",
+      "to": "DB",
+      "lineType": "dotted_open",
+      "text": "connect",
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 8,
+          "offset": 70
+        },
+        "end": {
+          "line": 3,
+          "col": 29,
+          "offset": 91
+        }
+      }
+    },
+    {
+      "type": "blockDivider",
+      "block": "critical",
+      "text": "Network timeout",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 4,
+          "offset": 96
+        },
+        "end": {
+          "line": 4,
+          "col": 26,
+          "offset": 118
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "Service",
+      "to": "Service",
+      "lineType": "dotted_open",
+      "text": "Log error",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 8,
+          "offset": 127
+        },
+        "end": {
+          "line": 5,
+          "col": 36,
+          "offset": 155
+        }
+      }
+    },
+    {
+      "type": "blockDivider",
+      "block": "critical",
+      "text": "Credentials rejected",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 4,
+          "offset": 160
+        },
+        "end": {
+          "line": 6,
+          "col": 31,
+          "offset": 187
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "Service",
+      "to": "Service",
+      "lineType": "dotted_open",
+      "text": "Log different error",
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 8,
+          "offset": 196
+        },
+        "end": {
+          "line": 7,
+          "col": 46,
+          "offset": 234
+        }
+      }
+    },
+    {
+      "type": "blockEnd",
+      "block": "critical",
+      "range": {
+        "start": {
+          "line": 8,
+          "col": 4,
+          "offset": 239
+        },
+        "end": {
+          "line": 8,
+          "col": 7,
+          "offset": 242
+        }
+      }
+    }
+  ],
+  "comments": [],
+  "unsupported": []
+}

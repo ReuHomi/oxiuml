@@ -1,0 +1,206 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "sequence",
+  "participants": [
+    {
+      "name": "Alice",
+      "label": "Alice",
+      "type": "participant",
+      "declared": false,
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 20
+        },
+        "end": {
+          "line": 2,
+          "col": 40,
+          "offset": 56
+        }
+      }
+    },
+    {
+      "name": "Bob",
+      "label": "Bob",
+      "type": "participant",
+      "declared": false,
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 20
+        },
+        "end": {
+          "line": 2,
+          "col": 40,
+          "offset": 56
+        }
+      }
+    }
+  ],
+  "statements": [
+    {
+      "type": "message",
+      "from": "Alice",
+      "to": "Bob",
+      "lineType": "solid",
+      "text": "Hello Bob, how are you?",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 20
+        },
+        "end": {
+          "line": 2,
+          "col": 40,
+          "offset": 56
+        }
+      }
+    },
+    {
+      "type": "blockStart",
+      "block": "alt",
+      "text": "is sick",
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 4,
+          "offset": 61
+        },
+        "end": {
+          "line": 3,
+          "col": 15,
+          "offset": 72
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "Bob",
+      "to": "Alice",
+      "lineType": "solid",
+      "text": "Not so good :(",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 8,
+          "offset": 81
+        },
+        "end": {
+          "line": 4,
+          "col": 35,
+          "offset": 108
+        }
+      }
+    },
+    {
+      "type": "blockDivider",
+      "block": "alt",
+      "text": "is well",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 4,
+          "offset": 113
+        },
+        "end": {
+          "line": 5,
+          "col": 16,
+          "offset": 125
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "Bob",
+      "to": "Alice",
+      "lineType": "solid",
+      "text": "Feeling fresh like a daisy",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 8,
+          "offset": 134
+        },
+        "end": {
+          "line": 6,
+          "col": 47,
+          "offset": 173
+        }
+      }
+    },
+    {
+      "type": "blockEnd",
+      "block": "alt",
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 4,
+          "offset": 178
+        },
+        "end": {
+          "line": 7,
+          "col": 7,
+          "offset": 181
+        }
+      }
+    },
+    {
+      "type": "blockStart",
+      "block": "opt",
+      "text": "Extra response",
+      "range": {
+        "start": {
+          "line": 8,
+          "col": 4,
+          "offset": 186
+        },
+        "end": {
+          "line": 8,
+          "col": 22,
+          "offset": 204
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "Bob",
+      "to": "Alice",
+      "lineType": "solid",
+      "text": "Thanks for asking",
+      "range": {
+        "start": {
+          "line": 9,
+          "col": 8,
+          "offset": 213
+        },
+        "end": {
+          "line": 9,
+          "col": 38,
+          "offset": 243
+        }
+      }
+    },
+    {
+      "type": "blockEnd",
+      "block": "opt",
+      "range": {
+        "start": {
+          "line": 10,
+          "col": 4,
+          "offset": 248
+        },
+        "end": {
+          "line": 10,
+          "col": 7,
+          "offset": 251
+        }
+      }
+    }
+  ],
+  "comments": [],
+  "unsupported": []
+}

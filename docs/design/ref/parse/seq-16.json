@@ -1,0 +1,258 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "sequence",
+  "participants": [
+    {
+      "name": "Alice",
+      "label": "Alice",
+      "type": "participant",
+      "declared": false,
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 20
+        },
+        "end": {
+          "line": 2,
+          "col": 41,
+          "offset": 57
+        }
+      }
+    },
+    {
+      "name": "Bob",
+      "label": "Bob",
+      "type": "participant",
+      "declared": false,
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 20
+        },
+        "end": {
+          "line": 2,
+          "col": 41,
+          "offset": 57
+        }
+      }
+    },
+    {
+      "name": "Carl",
+      "label": "Carl",
+      "type": "participant",
+      "declared": true,
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 4,
+          "offset": 105
+        },
+        "end": {
+          "line": 4,
+          "col": 27,
+          "offset": 128
+        }
+      }
+    },
+    {
+      "name": "D",
+      "label": "Donald",
+      "type": "actor",
+      "declared": true,
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 4,
+          "offset": 160
+        },
+        "end": {
+          "line": 6,
+          "col": 28,
+          "offset": 184
+        }
+      }
+    }
+  ],
+  "statements": [
+    {
+      "type": "message",
+      "from": "Alice",
+      "to": "Bob",
+      "lineType": "solid",
+      "text": "Hello Bob, how are you ?",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 20
+        },
+        "end": {
+          "line": 2,
+          "col": 41,
+          "offset": 57
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "Bob",
+      "to": "Alice",
+      "lineType": "solid",
+      "text": "Fine, thank you. And you?",
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 4,
+          "offset": 62
+        },
+        "end": {
+          "line": 3,
+          "col": 42,
+          "offset": 100
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "Alice",
+      "to": "Carl",
+      "lineType": "solid",
+      "text": "Hi Carl!",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 4,
+          "offset": 133
+        },
+        "end": {
+          "line": 5,
+          "col": 26,
+          "offset": 155
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "Carl",
+      "to": "D",
+      "lineType": "solid",
+      "text": "Hi!",
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 4,
+          "offset": 189
+        },
+        "end": {
+          "line": 7,
+          "col": 17,
+          "offset": 202
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "Alice",
+      "to": "Carl",
+      "lineType": "solid_cross",
+      "text": "We are too many",
+      "range": {
+        "start": {
+          "line": 9,
+          "col": 4,
+          "offset": 224
+        },
+        "end": {
+          "line": 9,
+          "col": 32,
+          "offset": 252
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "Bob",
+      "to": "Alice",
+      "lineType": "solid",
+      "text": "I agree",
+      "range": {
+        "start": {
+          "line": 11,
+          "col": 4,
+          "offset": 273
+        },
+        "end": {
+          "line": 11,
+          "col": 24,
+          "offset": 293
+        }
+      }
+    }
+  ],
+  "comments": [],
+  "unsupported": [
+    {
+      "feature": "create",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 4,
+          "offset": 105
+        },
+        "end": {
+          "line": 4,
+          "col": 27,
+          "offset": 128
+        }
+      }
+    },
+    {
+      "feature": "create",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 4,
+          "offset": 160
+        },
+        "end": {
+          "line": 6,
+          "col": 28,
+          "offset": 184
+        }
+      }
+    },
+    {
+      "feature": "destroy",
+      "range": {
+        "start": {
+          "line": 8,
+          "col": 4,
+          "offset": 207
+        },
+        "end": {
+          "line": 8,
+          "col": 16,
+          "offset": 219
+        }
+      }
+    },
+    {
+      "feature": "destroy",
+      "range": {
+        "start": {
+          "line": 10,
+          "col": 4,
+          "offset": 257
+        },
+        "end": {
+          "line": 10,
+          "col": 15,
+          "offset": 268
+        }
+      }
+    }
+  ]
+}

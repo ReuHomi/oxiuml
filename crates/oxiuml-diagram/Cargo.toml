@@ -1,0 +1,15 @@
+[package]
+name = "oxiuml-diagram"
+description = "Diagram elements, layout, interaction and history"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+oxiuml-syntax.workspace = true
+oxiuml-sync.workspace = true
+thiserror.workspace = true

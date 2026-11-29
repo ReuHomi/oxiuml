@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "sequence",
+  "participants": [
+    {
+      "name": "Alice",
+      "label": "Alice<br/>Johnson",
+      "type": "participant",
+      "declared": true,
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 20
+        },
+        "end": {
+          "line": 2,
+          "col": 42,
+          "offset": 58
+        }
+      }
+    },
+    {
+      "name": "John",
+      "label": "John",
+      "type": "participant",
+      "declared": false,
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 4,
+          "offset": 63
+        },
+        "end": {
+          "line": 3,
+          "col": 45,
+          "offset": 104
+        }
+      }
+    }
+  ],
+  "statements": [
+    {
+      "type": "message",
+      "from": "Alice",
+      "to": "John",
+      "lineType": "solid_open",
+      "text": "Hello John,<br/>how are you?",
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 4,
+          "offset": 63
+        },
+        "end": {
+          "line": 3,
+          "col": 45,
+          "offset": 104
+        }
+      }
+    },
+    {
+      "type": "note",
+      "placement": "over",
+      "participants": [
+        "Alice",
+        "John"
+      ],
+      "text": "A typical interaction<br/>But now in two lines",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 4,
+          "offset": 109
+        },
+        "end": {
+          "line": 4,
+          "col": 72,
+          "offset": 177
+        }
+      }
+    }
+  ],
+  "comments": [],
+  "unsupported": []
+}

@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "class",
+  "direction": null,
+  "classes": [
+    {
+      "name": "Animal Class!",
+      "label": "Animal Class!",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 2,
+            "col": 4,
+            "offset": 17
+          },
+          "end": {
+            "line": 2,
+            "col": 24,
+            "offset": 37
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 2,
+            "col": 4,
+            "offset": 17
+          },
+          "end": {
+            "line": 2,
+            "col": 24,
+            "offset": 37
+          }
+        }
+      },
+      "members": []
+    },
+    {
+      "name": "Car Class",
+      "label": "Car Class",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 3,
+            "col": 4,
+            "offset": 43
+          },
+          "end": {
+            "line": 3,
+            "col": 20,
+            "offset": 59
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 3,
+            "col": 4,
+            "offset": 43
+          },
+          "end": {
+            "line": 3,
+            "col": 20,
+            "offset": 59
+          }
+        }
+      },
+      "members": []
+    }
+  ],
+  "relations": [
+    {
+      "index": 0,
+      "from": "Animal Class!",
+      "to": "Car Class",
+      "fromEnd": "none",
+      "toEnd": "dependency",
+      "line": "solid",
+      "label": null,
+      "fromCardinality": null,
+      "toCardinality": null,
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 5,
+          "offset": 66
+        },
+        "end": {
+          "line": 4,
+          "col": 34,
+          "offset": 95
+        }
+      }
+    }
+  ],
+  "namespaces": [],
+  "styles": [],
+  "comments": [],
+  "unsupported": []
+}

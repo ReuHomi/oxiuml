@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "sequence",
+  "participants": [
+    {
+      "name": "Alice",
+      "label": "Alice",
+      "type": "participant",
+      "declared": true,
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 20
+        },
+        "end": {
+          "line": 2,
+          "col": 21,
+          "offset": 37
+        }
+      }
+    },
+    {
+      "name": "John",
+      "label": "John",
+      "type": "participant",
+      "declared": true,
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 4,
+          "offset": 42
+        },
+        "end": {
+          "line": 3,
+          "col": 20,
+          "offset": 58
+        }
+      }
+    }
+  ],
+  "statements": [
+    {
+      "type": "message",
+      "from": "Alice",
+      "to": "John",
+      "lineType": "solid",
+      "text": "Hello John, how are you?",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 4,
+          "offset": 284
+        },
+        "end": {
+          "line": 6,
+          "col": 42,
+          "offset": 322
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "John",
+      "to": "Alice",
+      "lineType": "dotted",
+      "text": "Great!",
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 4,
+          "offset": 327
+        },
+        "end": {
+          "line": 7,
+          "col": 25,
+          "offset": 348
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "Alice",
+      "to": "John",
+      "lineType": "solid_point",
+      "text": "See you later!",
+      "range": {
+        "start": {
+          "line": 8,
+          "col": 4,
+          "offset": 353
+        },
+        "end": {
+          "line": 8,
+          "col": 31,
+          "offset": 380
+        }
+      }
+    }
+  ],
+  "comments": [],
+  "unsupported": [
+    {
+      "feature": "links",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 4,
+          "offset": 63
+        },
+        "end": {
+          "line": 4,
+          "col": 111,
+          "offset": 170
+        }
+      }
+    },
+    {
+      "feature": "links",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 4,
+          "offset": 175
+        },
+        "end": {
+          "line": 5,
+          "col": 108,
+          "offset": 279
+        }
+      }
+    }
+  ]
+}

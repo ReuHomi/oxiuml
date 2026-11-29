@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "class",
+  "direction": null,
+  "classes": [
+    {
+      "name": "Shape",
+      "label": "Shape",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 2,
+            "col": 0,
+            "offset": 13
+          },
+          "end": {
+            "line": 2,
+            "col": 11,
+            "offset": 24
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 2,
+            "col": 0,
+            "offset": 13
+          },
+          "end": {
+            "line": 2,
+            "col": 11,
+            "offset": 24
+          }
+        }
+      },
+      "members": []
+    },
+    {
+      "name": "Shape2",
+      "label": "Shape2",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 4,
+            "col": 0,
+            "offset": 94
+          },
+          "end": {
+            "line": 4,
+            "col": 12,
+            "offset": 106
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 4,
+            "col": 0,
+            "offset": 94
+          },
+          "end": {
+            "line": 4,
+            "col": 12,
+            "offset": 106
+          }
+        }
+      },
+      "members": []
+    }
+  ],
+  "relations": [],
+  "namespaces": [],
+  "styles": [],
+  "comments": [],
+  "unsupported": [
+    {
+      "feature": "click",
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 0,
+          "offset": 25
+        },
+        "end": {
+          "line": 3,
+          "col": 68,
+          "offset": 93
+        }
+      }
+    },
+    {
+      "feature": "click",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 0,
+          "offset": 107
+        },
+        "end": {
+          "line": 5,
+          "col": 71,
+          "offset": 178
+        }
+      }
+    }
+  ]
+}

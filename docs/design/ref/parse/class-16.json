@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "class",
+  "direction": null,
+  "classes": [
+    {
+      "name": "foo",
+      "label": "foo",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    }
+  ],
+  "relations": [
+    {
+      "index": 0,
+      "from": "bar",
+      "to": "foo",
+      "fromEnd": "lollipop",
+      "toEnd": "none",
+      "line": "solid",
+      "label": null,
+      "fromCardinality": null,
+      "toCardinality": null,
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 2,
+          "offset": 15
+        },
+        "end": {
+          "line": 2,
+          "col": 14,
+          "offset": 27
+        }
+      }
+    }
+  ],
+  "namespaces": [],
+  "styles": [],
+  "comments": [],
+  "unsupported": []
+}

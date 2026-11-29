@@ -1,0 +1,265 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "class",
+  "direction": null,
+  "classes": [
+    {
+      "name": "Developer",
+      "label": "Developer",
+      "generic": null,
+      "annotations": [],
+      "namespace": "Company.Engineering.Backend",
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 3,
+            "col": 8,
+            "offset": 65
+          },
+          "end": {
+            "line": 3,
+            "col": 23,
+            "offset": 80
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 3,
+            "col": 8,
+            "offset": 65
+          },
+          "end": {
+            "line": 5,
+            "col": 9,
+            "offset": 117
+          }
+        }
+      },
+      "members": [
+        {
+          "kind": "method",
+          "visibility": "+",
+          "text": "+writeCode()",
+          "range": {
+            "start": {
+              "line": 4,
+              "col": 12,
+              "offset": 95
+            },
+            "end": {
+              "line": 4,
+              "col": 24,
+              "offset": 107
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Designer",
+      "label": "Designer",
+      "generic": null,
+      "annotations": [],
+      "namespace": "Company.Engineering.Frontend",
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 8,
+            "col": 8,
+            "offset": 177
+          },
+          "end": {
+            "line": 8,
+            "col": 22,
+            "offset": 191
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 8,
+            "col": 8,
+            "offset": 177
+          },
+          "end": {
+            "line": 10,
+            "col": 9,
+            "offset": 231
+          }
+        }
+      },
+      "members": [
+        {
+          "kind": "method",
+          "visibility": "+",
+          "text": "+createMockup()",
+          "range": {
+            "start": {
+              "line": 9,
+              "col": 12,
+              "offset": 206
+            },
+            "end": {
+              "line": 9,
+              "col": 27,
+              "offset": 221
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "TechLead",
+      "label": "TechLead",
+      "generic": null,
+      "annotations": [],
+      "namespace": "Company.Engineering",
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 13,
+            "col": 8,
+            "offset": 282
+          },
+          "end": {
+            "line": 13,
+            "col": 22,
+            "offset": 296
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 13,
+            "col": 8,
+            "offset": 282
+          },
+          "end": {
+            "line": 15,
+            "col": 9,
+            "offset": 334
+          }
+        }
+      },
+      "members": [
+        {
+          "kind": "method",
+          "visibility": "+",
+          "text": "+planSprint()",
+          "range": {
+            "start": {
+              "line": 14,
+              "col": 12,
+              "offset": 311
+            },
+            "end": {
+              "line": 14,
+              "col": 25,
+              "offset": 324
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "index": 0,
+      "from": "TechLead",
+      "to": "Developer",
+      "fromEnd": "none",
+      "toEnd": "dependency",
+      "line": "solid",
+      "label": "leads",
+      "fromCardinality": null,
+      "toCardinality": null,
+      "range": {
+        "start": {
+          "line": 17,
+          "col": 4,
+          "offset": 345
+        },
+        "end": {
+          "line": 17,
+          "col": 34,
+          "offset": 375
+        }
+      }
+    },
+    {
+      "index": 1,
+      "from": "TechLead",
+      "to": "Designer",
+      "fromEnd": "none",
+      "toEnd": "dependency",
+      "line": "solid",
+      "label": "leads",
+      "fromCardinality": null,
+      "toCardinality": null,
+      "range": {
+        "start": {
+          "line": 18,
+          "col": 4,
+          "offset": 380
+        },
+        "end": {
+          "line": 18,
+          "col": 33,
+          "offset": 409
+        }
+      }
+    }
+  ],
+  "namespaces": [
+    {
+      "name": "Company.Engineering.Backend",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 17
+        },
+        "end": {
+          "line": 6,
+          "col": 5,
+          "offset": 123
+        }
+      }
+    },
+    {
+      "name": "Company.Engineering.Frontend",
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 4,
+          "offset": 128
+        },
+        "end": {
+          "line": 11,
+          "col": 5,
+          "offset": 237
+        }
+      }
+    },
+    {
+      "name": "Company.Engineering",
+      "range": {
+        "start": {
+          "line": 12,
+          "col": 4,
+          "offset": 242
+        },
+        "end": {
+          "line": 16,
+          "col": 5,
+          "offset": 340
+        }
+      }
+    }
+  ],
+  "styles": [],
+  "comments": [],
+  "unsupported": []
+}

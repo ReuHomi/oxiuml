@@ -1,0 +1,265 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "class",
+  "direction": null,
+  "classes": [
+    {
+      "name": "Developer",
+      "label": "Developer",
+      "generic": null,
+      "annotations": [],
+      "namespace": "Company.Engineering.Backend",
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 8,
+            "col": 8,
+            "offset": 124
+          },
+          "end": {
+            "line": 8,
+            "col": 23,
+            "offset": 139
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 8,
+            "col": 8,
+            "offset": 124
+          },
+          "end": {
+            "line": 10,
+            "col": 9,
+            "offset": 176
+          }
+        }
+      },
+      "members": [
+        {
+          "kind": "method",
+          "visibility": "+",
+          "text": "+writeCode()",
+          "range": {
+            "start": {
+              "line": 9,
+              "col": 12,
+              "offset": 154
+            },
+            "end": {
+              "line": 9,
+              "col": 24,
+              "offset": 166
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Designer",
+      "label": "Designer",
+      "generic": null,
+      "annotations": [],
+      "namespace": "Company.Engineering.Frontend",
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 13,
+            "col": 8,
+            "offset": 236
+          },
+          "end": {
+            "line": 13,
+            "col": 22,
+            "offset": 250
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 13,
+            "col": 8,
+            "offset": 236
+          },
+          "end": {
+            "line": 15,
+            "col": 9,
+            "offset": 290
+          }
+        }
+      },
+      "members": [
+        {
+          "kind": "method",
+          "visibility": "+",
+          "text": "+createMockup()",
+          "range": {
+            "start": {
+              "line": 14,
+              "col": 12,
+              "offset": 265
+            },
+            "end": {
+              "line": 14,
+              "col": 27,
+              "offset": 280
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "CEO",
+      "label": "CEO",
+      "generic": null,
+      "annotations": [],
+      "namespace": "Company",
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 18,
+            "col": 8,
+            "offset": 329
+          },
+          "end": {
+            "line": 18,
+            "col": 17,
+            "offset": 338
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 18,
+            "col": 8,
+            "offset": 329
+          },
+          "end": {
+            "line": 20,
+            "col": 9,
+            "offset": 379
+          }
+        }
+      },
+      "members": [
+        {
+          "kind": "method",
+          "visibility": "+",
+          "text": "+makeDecisions()",
+          "range": {
+            "start": {
+              "line": 19,
+              "col": 12,
+              "offset": 353
+            },
+            "end": {
+              "line": 19,
+              "col": 28,
+              "offset": 369
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "index": 0,
+      "from": "CEO",
+      "to": "Developer",
+      "fromEnd": "none",
+      "toEnd": "dependency",
+      "line": "solid",
+      "label": "oversees",
+      "fromCardinality": null,
+      "toCardinality": null,
+      "range": {
+        "start": {
+          "line": 22,
+          "col": 4,
+          "offset": 390
+        },
+        "end": {
+          "line": 22,
+          "col": 32,
+          "offset": 418
+        }
+      }
+    },
+    {
+      "index": 1,
+      "from": "CEO",
+      "to": "Designer",
+      "fromEnd": "none",
+      "toEnd": "dependency",
+      "line": "solid",
+      "label": "oversees",
+      "fromCardinality": null,
+      "toCardinality": null,
+      "range": {
+        "start": {
+          "line": 23,
+          "col": 4,
+          "offset": 423
+        },
+        "end": {
+          "line": 23,
+          "col": 31,
+          "offset": 450
+        }
+      }
+    }
+  ],
+  "namespaces": [
+    {
+      "name": "Company.Engineering.Backend",
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 4,
+          "offset": 76
+        },
+        "end": {
+          "line": 11,
+          "col": 5,
+          "offset": 182
+        }
+      }
+    },
+    {
+      "name": "Company.Engineering.Frontend",
+      "range": {
+        "start": {
+          "line": 12,
+          "col": 4,
+          "offset": 187
+        },
+        "end": {
+          "line": 16,
+          "col": 5,
+          "offset": 296
+        }
+      }
+    },
+    {
+      "name": "Company",
+      "range": {
+        "start": {
+          "line": 17,
+          "col": 4,
+          "offset": 301
+        },
+        "end": {
+          "line": 21,
+          "col": 5,
+          "offset": 385
+        }
+      }
+    }
+  ],
+  "styles": [],
+  "comments": [],
+  "unsupported": []
+}

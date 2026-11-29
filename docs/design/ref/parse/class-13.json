@@ -1,0 +1,406 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "class",
+  "direction": null,
+  "classes": [
+    {
+      "name": "classA",
+      "label": "classA",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    },
+    {
+      "name": "classB",
+      "label": "classB",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    },
+    {
+      "name": "classC",
+      "label": "classC",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    },
+    {
+      "name": "classD",
+      "label": "classD",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    },
+    {
+      "name": "classE",
+      "label": "classE",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    },
+    {
+      "name": "classF",
+      "label": "classF",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    },
+    {
+      "name": "classG",
+      "label": "classG",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    },
+    {
+      "name": "classH",
+      "label": "classH",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    },
+    {
+      "name": "classI",
+      "label": "classI",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    },
+    {
+      "name": "classJ",
+      "label": "classJ",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    },
+    {
+      "name": "classK",
+      "label": "classK",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    },
+    {
+      "name": "classL",
+      "label": "classL",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    },
+    {
+      "name": "classM",
+      "label": "classM",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    },
+    {
+      "name": "classN",
+      "label": "classN",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    },
+    {
+      "name": "classO",
+      "label": "classO",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    },
+    {
+      "name": "classP",
+      "label": "classP",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    }
+  ],
+  "relations": [
+    {
+      "index": 0,
+      "from": "classA",
+      "to": "classB",
+      "fromEnd": "none",
+      "toEnd": "extension",
+      "line": "solid",
+      "label": "Inheritance",
+      "fromCardinality": null,
+      "toCardinality": null,
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 0,
+          "offset": 13
+        },
+        "end": {
+          "line": 2,
+          "col": 32,
+          "offset": 45
+        }
+      }
+    },
+    {
+      "index": 1,
+      "from": "classC",
+      "to": "classD",
+      "fromEnd": "none",
+      "toEnd": "composition",
+      "line": "solid",
+      "label": "Composition",
+      "fromCardinality": null,
+      "toCardinality": null,
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 0,
+          "offset": 46
+        },
+        "end": {
+          "line": 3,
+          "col": 31,
+          "offset": 77
+        }
+      }
+    },
+    {
+      "index": 2,
+      "from": "classE",
+      "to": "classF",
+      "fromEnd": "none",
+      "toEnd": "aggregation",
+      "line": "solid",
+      "label": "Aggregation",
+      "fromCardinality": null,
+      "toCardinality": null,
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 0,
+          "offset": 78
+        },
+        "end": {
+          "line": 4,
+          "col": 31,
+          "offset": 109
+        }
+      }
+    },
+    {
+      "index": 3,
+      "from": "classG",
+      "to": "classH",
+      "fromEnd": "none",
+      "toEnd": "dependency",
+      "line": "solid",
+      "label": "Association",
+      "fromCardinality": null,
+      "toCardinality": null,
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 0,
+          "offset": 110
+        },
+        "end": {
+          "line": 5,
+          "col": 31,
+          "offset": 141
+        }
+      }
+    },
+    {
+      "index": 4,
+      "from": "classI",
+      "to": "classJ",
+      "fromEnd": "none",
+      "toEnd": "none",
+      "line": "solid",
+      "label": "Link(Solid)",
+      "fromCardinality": null,
+      "toCardinality": null,
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 0,
+          "offset": 142
+        },
+        "end": {
+          "line": 6,
+          "col": 30,
+          "offset": 172
+        }
+      }
+    },
+    {
+      "index": 5,
+      "from": "classK",
+      "to": "classL",
+      "fromEnd": "none",
+      "toEnd": "dependency",
+      "line": "dotted",
+      "label": "Dependency",
+      "fromCardinality": null,
+      "toCardinality": null,
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 0,
+          "offset": 173
+        },
+        "end": {
+          "line": 7,
+          "col": 30,
+          "offset": 203
+        }
+      }
+    },
+    {
+      "index": 6,
+      "from": "classM",
+      "to": "classN",
+      "fromEnd": "none",
+      "toEnd": "extension",
+      "line": "dotted",
+      "label": "Realization",
+      "fromCardinality": null,
+      "toCardinality": null,
+      "range": {
+        "start": {
+          "line": 8,
+          "col": 0,
+          "offset": 204
+        },
+        "end": {
+          "line": 8,
+          "col": 32,
+          "offset": 236
+        }
+      }
+    },
+    {
+      "index": 7,
+      "from": "classO",
+      "to": "classP",
+      "fromEnd": "none",
+      "toEnd": "none",
+      "line": "dotted",
+      "label": "Link(Dashed)",
+      "fromCardinality": null,
+      "toCardinality": null,
+      "range": {
+        "start": {
+          "line": 9,
+          "col": 0,
+          "offset": 237
+        },
+        "end": {
+          "line": 9,
+          "col": 31,
+          "offset": 268
+        }
+      }
+    }
+  ],
+  "namespaces": [],
+  "styles": [],
+  "comments": [],
+  "unsupported": []
+}

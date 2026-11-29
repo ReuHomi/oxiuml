@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "class",
+  "direction": null,
+  "classes": [
+    {
+      "name": "Animal",
+      "label": "Animal",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 2,
+            "col": 2,
+            "offset": 15
+          },
+          "end": {
+            "line": 2,
+            "col": 14,
+            "offset": 27
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 2,
+            "col": 2,
+            "offset": 15
+          },
+          "end": {
+            "line": 2,
+            "col": 14,
+            "offset": 27
+          }
+        }
+      },
+      "members": []
+    },
+    {
+      "name": "Mineral",
+      "label": "Mineral",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 3,
+            "col": 2,
+            "offset": 30
+          },
+          "end": {
+            "line": 3,
+            "col": 15,
+            "offset": 43
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 3,
+            "col": 2,
+            "offset": 30
+          },
+          "end": {
+            "line": 3,
+            "col": 15,
+            "offset": 43
+          }
+        }
+      },
+      "members": []
+    }
+  ],
+  "relations": [],
+  "namespaces": [],
+  "styles": [
+    {
+      "kind": "style",
+      "targets": [
+        "Animal"
+      ],
+      "styleName": null,
+      "text": "style Animal fill:#f9f,stroke:#333,stroke-width:4px",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 2,
+          "offset": 46
+        },
+        "end": {
+          "line": 4,
+          "col": 53,
+          "offset": 97
+        }
+      }
+    },
+    {
+      "kind": "style",
+      "targets": [
+        "Mineral"
+      ],
+      "styleName": null,
+      "text": "style Mineral fill:#bbf,stroke:#f66,stroke-width:2px,color:#fff,stroke-dasharray: 5 5",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 2,
+          "offset": 100
+        },
+        "end": {
+          "line": 5,
+          "col": 87,
+          "offset": 185
+        }
+      }
+    }
+  ],
+  "comments": [],
+  "unsupported": []
+}

@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "sequence",
+  "participants": [
+    {
+      "name": "Alice",
+      "label": "Alice",
+      "type": "boundary",
+      "declared": true,
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 20
+        },
+        "end": {
+          "line": 2,
+          "col": 45,
+          "offset": 61
+        }
+      }
+    },
+    {
+      "name": "Bob",
+      "label": "Bob",
+      "type": "participant",
+      "declared": true,
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 4,
+          "offset": 66
+        },
+        "end": {
+          "line": 3,
+          "col": 19,
+          "offset": 81
+        }
+      }
+    }
+  ],
+  "statements": [
+    {
+      "type": "message",
+      "from": "Alice",
+      "to": "Bob",
+      "lineType": "solid",
+      "text": "Request from boundary",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 4,
+          "offset": 86
+        },
+        "end": {
+          "line": 4,
+          "col": 38,
+          "offset": 120
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "Bob",
+      "to": "Alice",
+      "lineType": "solid",
+      "text": "Response to boundary",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 4,
+          "offset": 125
+        },
+        "end": {
+          "line": 5,
+          "col": 37,
+          "offset": 158
+        }
+      }
+    }
+  ],
+  "comments": [],
+  "unsupported": []
+}

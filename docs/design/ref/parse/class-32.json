@@ -1,0 +1,214 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "class",
+  "direction": null,
+  "classes": [
+    {
+      "name": "Class01",
+      "label": "Class01",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 2,
+            "col": 4,
+            "offset": 17
+          },
+          "end": {
+            "line": 2,
+            "col": 17,
+            "offset": 30
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 2,
+            "col": 4,
+            "offset": 17
+          },
+          "end": {
+            "line": 2,
+            "col": 17,
+            "offset": 30
+          }
+        }
+      },
+      "members": []
+    },
+    {
+      "name": "Class02",
+      "label": "Class02",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 3,
+            "col": 4,
+            "offset": 35
+          },
+          "end": {
+            "line": 3,
+            "col": 17,
+            "offset": 48
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 3,
+            "col": 4,
+            "offset": 35
+          },
+          "end": {
+            "line": 3,
+            "col": 17,
+            "offset": 48
+          }
+        }
+      },
+      "members": []
+    },
+    {
+      "name": "Class03",
+      "label": "Class03",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 6,
+            "col": 4,
+            "offset": 171
+          },
+          "end": {
+            "line": 6,
+            "col": 17,
+            "offset": 184
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 6,
+            "col": 4,
+            "offset": 171
+          },
+          "end": {
+            "line": 6,
+            "col": 17,
+            "offset": 184
+          }
+        }
+      },
+      "members": []
+    },
+    {
+      "name": "Class04",
+      "label": "Class04",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 7,
+            "col": 4,
+            "offset": 189
+          },
+          "end": {
+            "line": 7,
+            "col": 17,
+            "offset": 202
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 7,
+            "col": 4,
+            "offset": 189
+          },
+          "end": {
+            "line": 7,
+            "col": 17,
+            "offset": 202
+          }
+        }
+      },
+      "members": []
+    }
+  ],
+  "relations": [],
+  "namespaces": [],
+  "styles": [],
+  "comments": [],
+  "unsupported": [
+    {
+      "feature": "click",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 4,
+          "offset": 53
+        },
+        "end": {
+          "line": 4,
+          "col": 58,
+          "offset": 107
+        }
+      }
+    },
+    {
+      "feature": "click",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 4,
+          "offset": 112
+        },
+        "end": {
+          "line": 5,
+          "col": 58,
+          "offset": 166
+        }
+      }
+    },
+    {
+      "feature": "click",
+      "range": {
+        "start": {
+          "line": 8,
+          "col": 4,
+          "offset": 207
+        },
+        "end": {
+          "line": 8,
+          "col": 60,
+          "offset": 263
+        }
+      }
+    },
+    {
+      "feature": "click",
+      "range": {
+        "start": {
+          "line": 9,
+          "col": 4,
+          "offset": 268
+        },
+        "end": {
+          "line": 9,
+          "col": 64,
+          "offset": 328
+        }
+      }
+    }
+  ]
+}

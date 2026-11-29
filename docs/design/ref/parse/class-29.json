@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "class",
+  "direction": null,
+  "classes": [
+    {
+      "name": "MyClass",
+      "label": "MyClass",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 4,
+            "col": 4,
+            "offset": 101
+          },
+          "end": {
+            "line": 4,
+            "col": 17,
+            "offset": 114
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 4,
+            "col": 4,
+            "offset": 101
+          },
+          "end": {
+            "line": 5,
+            "col": 5,
+            "offset": 121
+          }
+        }
+      },
+      "members": []
+    }
+  ],
+  "relations": [],
+  "namespaces": [],
+  "styles": [],
+  "comments": [],
+  "unsupported": [
+    {
+      "feature": "note",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 17
+        },
+        "end": {
+          "line": 2,
+          "col": 33,
+          "offset": 46
+        }
+      }
+    },
+    {
+      "feature": "note",
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 4,
+          "offset": 51
+        },
+        "end": {
+          "line": 3,
+          "col": 49,
+          "offset": 96
+        }
+      }
+    }
+  ]
+}

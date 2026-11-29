@@ -1,0 +1,253 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "class",
+  "direction": "RL",
+  "classes": [
+    {
+      "name": "Student",
+      "label": "Student",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 3,
+            "col": 2,
+            "offset": 30
+          },
+          "end": {
+            "line": 3,
+            "col": 15,
+            "offset": 43
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 3,
+            "col": 2,
+            "offset": 30
+          },
+          "end": {
+            "line": 5,
+            "col": 3,
+            "offset": 70
+          }
+        }
+      },
+      "members": [
+        {
+          "kind": "field",
+          "visibility": "-",
+          "text": "-idCard : IdCard",
+          "range": {
+            "start": {
+              "line": 4,
+              "col": 4,
+              "offset": 50
+            },
+            "end": {
+              "line": 4,
+              "col": 20,
+              "offset": 66
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "IdCard",
+      "label": "IdCard",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 6,
+            "col": 2,
+            "offset": 73
+          },
+          "end": {
+            "line": 6,
+            "col": 14,
+            "offset": 85
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 6,
+            "col": 2,
+            "offset": 73
+          },
+          "end": {
+            "line": 9,
+            "col": 3,
+            "offset": 123
+          }
+        }
+      },
+      "members": [
+        {
+          "kind": "field",
+          "visibility": "-",
+          "text": "-id : int",
+          "range": {
+            "start": {
+              "line": 7,
+              "col": 4,
+              "offset": 91
+            },
+            "end": {
+              "line": 7,
+              "col": 13,
+              "offset": 100
+            }
+          }
+        },
+        {
+          "kind": "field",
+          "visibility": "-",
+          "text": "-name : string",
+          "range": {
+            "start": {
+              "line": 8,
+              "col": 4,
+              "offset": 105
+            },
+            "end": {
+              "line": 8,
+              "col": 18,
+              "offset": 119
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bike",
+      "label": "Bike",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 10,
+            "col": 2,
+            "offset": 126
+          },
+          "end": {
+            "line": 10,
+            "col": 12,
+            "offset": 136
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 10,
+            "col": 2,
+            "offset": 126
+          },
+          "end": {
+            "line": 13,
+            "col": 3,
+            "offset": 174
+          }
+        }
+      },
+      "members": [
+        {
+          "kind": "field",
+          "visibility": "-",
+          "text": "-id : int",
+          "range": {
+            "start": {
+              "line": 11,
+              "col": 4,
+              "offset": 142
+            },
+            "end": {
+              "line": 11,
+              "col": 13,
+              "offset": 151
+            }
+          }
+        },
+        {
+          "kind": "field",
+          "visibility": "-",
+          "text": "-name : string",
+          "range": {
+            "start": {
+              "line": 12,
+              "col": 4,
+              "offset": 156
+            },
+            "end": {
+              "line": 12,
+              "col": 18,
+              "offset": 170
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "index": 0,
+      "from": "Student",
+      "to": "IdCard",
+      "fromEnd": "none",
+      "toEnd": "aggregation",
+      "line": "solid",
+      "label": "carries",
+      "fromCardinality": "1",
+      "toCardinality": "1",
+      "range": {
+        "start": {
+          "line": 14,
+          "col": 2,
+          "offset": 177
+        },
+        "end": {
+          "line": 14,
+          "col": 38,
+          "offset": 213
+        }
+      }
+    },
+    {
+      "index": 1,
+      "from": "Student",
+      "to": "Bike",
+      "fromEnd": "none",
+      "toEnd": "aggregation",
+      "line": "solid",
+      "label": "rides",
+      "fromCardinality": "1",
+      "toCardinality": "1",
+      "range": {
+        "start": {
+          "line": 15,
+          "col": 2,
+          "offset": 216
+        },
+        "end": {
+          "line": 15,
+          "col": 34,
+          "offset": 248
+        }
+      }
+    }
+  ],
+  "namespaces": [],
+  "styles": [],
+  "comments": [],
+  "unsupported": []
+}

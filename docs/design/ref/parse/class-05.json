@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "class",
+  "direction": null,
+  "classes": [
+    {
+      "name": "Animal",
+      "label": "Animal",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 2,
+            "col": 4,
+            "offset": 17
+          },
+          "end": {
+            "line": 2,
+            "col": 16,
+            "offset": 29
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 2,
+            "col": 4,
+            "offset": 17
+          },
+          "end": {
+            "line": 2,
+            "col": 16,
+            "offset": 29
+          }
+        }
+      },
+      "members": []
+    },
+    {
+      "name": "Vehicle",
+      "label": "Vehicle",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    },
+    {
+      "name": "Car",
+      "label": "Car",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": []
+    }
+  ],
+  "relations": [
+    {
+      "index": 0,
+      "from": "Vehicle",
+      "to": "Car",
+      "fromEnd": "extension",
+      "toEnd": "none",
+      "line": "solid",
+      "label": null,
+      "fromCardinality": null,
+      "toCardinality": null,
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 4,
+          "offset": 34
+        },
+        "end": {
+          "line": 3,
+          "col": 20,
+          "offset": 50
+        }
+      }
+    }
+  ],
+  "namespaces": [],
+  "styles": [],
+  "comments": [],
+  "unsupported": []
+}

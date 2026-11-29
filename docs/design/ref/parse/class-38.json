@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "class",
+  "direction": null,
+  "classes": [
+    {
+      "name": "Duck",
+      "label": "Duck",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 7,
+            "col": 2,
+            "offset": 76
+          },
+          "end": {
+            "line": 7,
+            "col": 12,
+            "offset": 86
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 7,
+            "col": 2,
+            "offset": 76
+          },
+          "end": {
+            "line": 7,
+            "col": 12,
+            "offset": 86
+          }
+        }
+      },
+      "members": []
+    }
+  ],
+  "relations": [],
+  "namespaces": [],
+  "styles": [],
+  "comments": [],
+  "unsupported": []
+}

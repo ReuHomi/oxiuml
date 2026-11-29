@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "sequence",
+  "participants": [
+    {
+      "name": "Alice",
+      "label": "Alice",
+      "type": "database",
+      "declared": true,
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 20
+        },
+        "end": {
+          "line": 2,
+          "col": 45,
+          "offset": 61
+        }
+      }
+    },
+    {
+      "name": "Bob",
+      "label": "Bob",
+      "type": "participant",
+      "declared": true,
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 4,
+          "offset": 66
+        },
+        "end": {
+          "line": 3,
+          "col": 19,
+          "offset": 81
+        }
+      }
+    }
+  ],
+  "statements": [
+    {
+      "type": "message",
+      "from": "Alice",
+      "to": "Bob",
+      "lineType": "solid",
+      "text": "DB query",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 4,
+          "offset": 86
+        },
+        "end": {
+          "line": 4,
+          "col": 25,
+          "offset": 107
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "Bob",
+      "to": "Alice",
+      "lineType": "solid",
+      "text": "DB result",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 4,
+          "offset": 112
+        },
+        "end": {
+          "line": 5,
+          "col": 26,
+          "offset": 134
+        }
+      }
+    }
+  ],
+  "comments": [],
+  "unsupported": []
+}

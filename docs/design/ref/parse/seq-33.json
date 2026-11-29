@@ -1,0 +1,343 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "sequence",
+  "participants": [
+    {
+      "name": "Alice",
+      "label": "Alice",
+      "type": "participant",
+      "declared": true,
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 20
+        },
+        "end": {
+          "line": 2,
+          "col": 21,
+          "offset": 37
+        }
+      }
+    },
+    {
+      "name": "John",
+      "label": "John",
+      "type": "participant",
+      "declared": true,
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 4,
+          "offset": 42
+        },
+        "end": {
+          "line": 3,
+          "col": 20,
+          "offset": 58
+        }
+      }
+    }
+  ],
+  "statements": [
+    {
+      "type": "blockStart",
+      "block": "rect",
+      "text": "rgb(191, 223, 255)",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 4,
+          "offset": 64
+        },
+        "end": {
+          "line": 5,
+          "col": 27,
+          "offset": 87
+        }
+      }
+    },
+    {
+      "type": "note",
+      "placement": "rightOf",
+      "participants": [
+        "Alice"
+      ],
+      "text": "Alice calls John.",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 4,
+          "offset": 92
+        },
+        "end": {
+          "line": 6,
+          "col": 42,
+          "offset": 130
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "Alice",
+      "to": "John",
+      "lineType": "solid",
+      "text": "Hello John, how are you?",
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 4,
+          "offset": 135
+        },
+        "end": {
+          "line": 7,
+          "col": 43,
+          "offset": 174
+        }
+      }
+    },
+    {
+      "type": "activate",
+      "participant": "John",
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 4,
+          "offset": 135
+        },
+        "end": {
+          "line": 7,
+          "col": 43,
+          "offset": 174
+        }
+      }
+    },
+    {
+      "type": "blockStart",
+      "block": "rect",
+      "text": "rgb(200, 150, 255)",
+      "range": {
+        "start": {
+          "line": 8,
+          "col": 4,
+          "offset": 179
+        },
+        "end": {
+          "line": 8,
+          "col": 27,
+          "offset": 202
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "Alice",
+      "to": "John",
+      "lineType": "solid",
+      "text": "John, can you hear me?",
+      "range": {
+        "start": {
+          "line": 9,
+          "col": 4,
+          "offset": 207
+        },
+        "end": {
+          "line": 9,
+          "col": 41,
+          "offset": 244
+        }
+      }
+    },
+    {
+      "type": "activate",
+      "participant": "John",
+      "range": {
+        "start": {
+          "line": 9,
+          "col": 4,
+          "offset": 207
+        },
+        "end": {
+          "line": 9,
+          "col": 41,
+          "offset": 244
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "John",
+      "to": "Alice",
+      "lineType": "dotted",
+      "text": "Hi Alice, I can hear you!",
+      "range": {
+        "start": {
+          "line": 10,
+          "col": 4,
+          "offset": 249
+        },
+        "end": {
+          "line": 10,
+          "col": 45,
+          "offset": 290
+        }
+      }
+    },
+    {
+      "type": "deactivate",
+      "participant": "John",
+      "range": {
+        "start": {
+          "line": 10,
+          "col": 4,
+          "offset": 249
+        },
+        "end": {
+          "line": 10,
+          "col": 45,
+          "offset": 290
+        }
+      }
+    },
+    {
+      "type": "blockEnd",
+      "block": "rect",
+      "range": {
+        "start": {
+          "line": 11,
+          "col": 4,
+          "offset": 295
+        },
+        "end": {
+          "line": 11,
+          "col": 7,
+          "offset": 298
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "John",
+      "to": "Alice",
+      "lineType": "dotted",
+      "text": "I feel great!",
+      "range": {
+        "start": {
+          "line": 12,
+          "col": 4,
+          "offset": 303
+        },
+        "end": {
+          "line": 12,
+          "col": 33,
+          "offset": 332
+        }
+      }
+    },
+    {
+      "type": "deactivate",
+      "participant": "John",
+      "range": {
+        "start": {
+          "line": 12,
+          "col": 4,
+          "offset": 303
+        },
+        "end": {
+          "line": 12,
+          "col": 33,
+          "offset": 332
+        }
+      }
+    },
+    {
+      "type": "blockEnd",
+      "block": "rect",
+      "range": {
+        "start": {
+          "line": 13,
+          "col": 4,
+          "offset": 337
+        },
+        "end": {
+          "line": 13,
+          "col": 7,
+          "offset": 340
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "Alice",
+      "to": "John",
+      "lineType": "solid",
+      "text": "Did you want to go to the game tonight?",
+      "range": {
+        "start": {
+          "line": 14,
+          "col": 4,
+          "offset": 345
+        },
+        "end": {
+          "line": 14,
+          "col": 60,
+          "offset": 401
+        }
+      }
+    },
+    {
+      "type": "activate",
+      "participant": "John",
+      "range": {
+        "start": {
+          "line": 14,
+          "col": 4,
+          "offset": 345
+        },
+        "end": {
+          "line": 14,
+          "col": 60,
+          "offset": 401
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "John",
+      "to": "Alice",
+      "lineType": "dotted",
+      "text": "Yeah! See you there.",
+      "range": {
+        "start": {
+          "line": 15,
+          "col": 4,
+          "offset": 406
+        },
+        "end": {
+          "line": 15,
+          "col": 42,
+          "offset": 444
+        }
+      }
+    },
+    {
+      "type": "deactivate",
+      "participant": "John",
+      "range": {
+        "start": {
+          "line": 15,
+          "col": 4,
+          "offset": 406
+        },
+        "end": {
+          "line": 15,
+          "col": 42,
+          "offset": 444
+        }
+      }
+    }
+  ],
+  "comments": [],
+  "unsupported": []
+}

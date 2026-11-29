@@ -1,0 +1,20 @@
+[package]
+name = "oxiuml"
+description = "Draw UML with Mermaid code, refine it by hand"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = ["gui"]
+gui = []
+
+[dependencies]
+oxiuml-syntax.workspace = true
+oxiuml-sync.workspace = true
+oxiuml-diagram.workspace = true
+oxiuml-render.workspace = true

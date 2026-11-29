@@ -1,0 +1,266 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "sequence",
+  "participants": [
+    {
+      "name": "Customer",
+      "label": "Customer",
+      "type": "actor",
+      "declared": true,
+      "range": {
+        "start": {
+          "line": 8,
+          "col": 2,
+          "offset": 80
+        },
+        "end": {
+          "line": 8,
+          "col": 16,
+          "offset": 94
+        }
+      }
+    },
+    {
+      "name": "Web",
+      "label": "Web app",
+      "type": "participant",
+      "declared": true,
+      "range": {
+        "start": {
+          "line": 9,
+          "col": 2,
+          "offset": 97
+        },
+        "end": {
+          "line": 9,
+          "col": 28,
+          "offset": 123
+        }
+      }
+    },
+    {
+      "name": "API",
+      "label": "API gateway",
+      "type": "participant",
+      "declared": true,
+      "range": {
+        "start": {
+          "line": 10,
+          "col": 2,
+          "offset": 126
+        },
+        "end": {
+          "line": 10,
+          "col": 32,
+          "offset": 156
+        }
+      }
+    },
+    {
+      "name": "Bank",
+      "label": "Bank",
+      "type": "participant",
+      "declared": true,
+      "range": {
+        "start": {
+          "line": 11,
+          "col": 2,
+          "offset": 159
+        },
+        "end": {
+          "line": 11,
+          "col": 18,
+          "offset": 175
+        }
+      }
+    }
+  ],
+  "statements": [
+    {
+      "type": "message",
+      "from": "Customer",
+      "to": "Web",
+      "lineType": "solid",
+      "text": "Place order",
+      "range": {
+        "start": {
+          "line": 12,
+          "col": 2,
+          "offset": 178
+        },
+        "end": {
+          "line": 12,
+          "col": 29,
+          "offset": 205
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "Web",
+      "to": "API",
+      "lineType": "solid",
+      "text": "POST /orders",
+      "range": {
+        "start": {
+          "line": 13,
+          "col": 2,
+          "offset": 208
+        },
+        "end": {
+          "line": 13,
+          "col": 25,
+          "offset": 231
+        }
+      }
+    },
+    {
+      "type": "activate",
+      "participant": "API",
+      "range": {
+        "start": {
+          "line": 14,
+          "col": 2,
+          "offset": 234
+        },
+        "end": {
+          "line": 14,
+          "col": 14,
+          "offset": 246
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "API",
+      "to": "Bank",
+      "lineType": "solid",
+      "text": "Authorise payment",
+      "range": {
+        "start": {
+          "line": 15,
+          "col": 2,
+          "offset": 249
+        },
+        "end": {
+          "line": 15,
+          "col": 31,
+          "offset": 278
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "Bank",
+      "to": "API",
+      "lineType": "dotted",
+      "text": "Approved",
+      "range": {
+        "start": {
+          "line": 16,
+          "col": 2,
+          "offset": 281
+        },
+        "end": {
+          "line": 16,
+          "col": 23,
+          "offset": 302
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "API",
+      "to": "Web",
+      "lineType": "dotted",
+      "text": "201 Created",
+      "range": {
+        "start": {
+          "line": 17,
+          "col": 2,
+          "offset": 305
+        },
+        "end": {
+          "line": 17,
+          "col": 25,
+          "offset": 328
+        }
+      }
+    },
+    {
+      "type": "deactivate",
+      "participant": "API",
+      "range": {
+        "start": {
+          "line": 18,
+          "col": 2,
+          "offset": 331
+        },
+        "end": {
+          "line": 18,
+          "col": 16,
+          "offset": 345
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "Web",
+      "to": "Customer",
+      "lineType": "dotted",
+      "text": "Order confirmed",
+      "range": {
+        "start": {
+          "line": 19,
+          "col": 2,
+          "offset": 348
+        },
+        "end": {
+          "line": 19,
+          "col": 34,
+          "offset": 380
+        }
+      }
+    },
+    {
+      "type": "note",
+      "placement": "over",
+      "participants": [
+        "Customer",
+        "Bank"
+      ],
+      "text": "One order, one transaction",
+      "range": {
+        "start": {
+          "line": 20,
+          "col": 2,
+          "offset": 383
+        },
+        "end": {
+          "line": 20,
+          "col": 53,
+          "offset": 434
+        }
+      }
+    }
+  ],
+  "comments": [],
+  "unsupported": [
+    {
+      "feature": "autonumber",
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 2,
+          "offset": 67
+        },
+        "end": {
+          "line": 7,
+          "col": 12,
+          "offset": 77
+        }
+      }
+    }
+  ]
+}

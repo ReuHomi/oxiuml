@@ -1,0 +1,90 @@
+java.version=23.0.2
+os=Windows 11 10.0
+== SansSerif style=0 fontName=SansSerif.plain psName=SansSerif.plain
+  font2D=sun.font.CompositeFont
+  slot[0] Arial 
+  slot[1] Malgun Gothic 
+  slot[2] Wingdings 
+  slot[3] Symbol 
+  slot[4] Segoe UI Symbol 
+  slot[5] Arial 
+  slot[6] Arial 
+  slot[7] SimSun 
+  slot[8] Arial 
+  slot[9] MS Gothic 
+  slot[10] MingLiU-ExtB 
+  slot[11] SimSun-ExtB 
+  slot[12] Sylfaen 
+  slot[13] Arial 
+  slot[14] Arial 
+  slot[15] Arial 
+  slot[16] Arial 
+  slot[17] Arial 
+  slot[18] Arial 
+  slot[19] Arial 
+  slot[20] Arial 
+  slot[21] Arial 
+  slot[22] Arial 
+  slot[23] Arial 
+  slot[24] Arial 
+  slot[25] Mongolian Baiti 
+  slot[26] Myanmar Text 
+== SansSerif style=1 fontName=SansSerif.bold psName=SansSerif.bold
+  font2D=sun.font.CompositeFont
+  slot[0] Arial Bold 
+  slot[1] Malgun Gothic Bold 
+  slot[2] Wingdings 
+  slot[3] Symbol 
+  slot[4] Segoe UI Symbol 
+  slot[5] Arial 
+  slot[6] Arial 
+  slot[7] SimSun 
+  slot[8] Arial 
+  slot[9] MS Gothic 
+  slot[10] Malgun Gothic 
+  slot[11] PMingLiU-ExtB 
+  slot[12] SimSun-ExtB 
+  slot[13] Sylfaen 
+  slot[14] Arial 
+  slot[15] Arial 
+  slot[16] Arial 
+  slot[17] Arial 
+  slot[18] Arial 
+  slot[19] Arial 
+  slot[20] Arial 
+  slot[21] Arial 
+  slot[22] Arial 
+  slot[23] Arial 
+  slot[24] Arial 
+  slot[25] Arial 
+  slot[26] Mongolian Baiti 
+  slot[27] Myanmar Text 
+== SansSerif style=2 fontName=SansSerif.italic psName=SansSerif.italic
+  font2D=sun.font.CompositeFont
+  slot[0] Arial Italic 
+  slot[1] Malgun Gothic 
+  slot[2] Wingdings 
+  slot[3] Symbol 
+  slot[4] Segoe UI Symbol 
+  slot[5] Arial 
+  slot[6] Arial 
+  slot[7] SimSun 
+  slot[8] Arial 
+  slot[9] MS Gothic 
+  slot[10] PMingLiU-ExtB 
+  slot[11] SimSun-ExtB 
+  slot[12] Sylfaen 
+  slot[13] Arial 
+  slot[14] Arial 
+  slot[15] Arial 
+  slot[16] Arial 
+  slot[17] Arial 
+  slot[18] Arial 
+  slot[19] Arial 
+  slot[20] Arial 
+  slot[21] Arial 
+  slot[22] Arial 
+  slot[23] Arial 
+  slot[24] Arial 
+  slot[25] Mongolian Baiti 
+  slot[26] Myanmar Text 

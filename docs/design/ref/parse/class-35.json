@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "class",
+  "direction": null,
+  "classes": [
+    {
+      "name": "Animal",
+      "label": "Animal",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 2,
+            "col": 4,
+            "offset": 17
+          },
+          "end": {
+            "line": 2,
+            "col": 16,
+            "offset": 29
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 2,
+            "col": 4,
+            "offset": 17
+          },
+          "end": {
+            "line": 5,
+            "col": 5,
+            "offset": 91
+          }
+        }
+      },
+      "members": [
+        {
+          "kind": "field",
+          "visibility": "-",
+          "text": "-int sizeInFeet",
+          "range": {
+            "start": {
+              "line": 3,
+              "col": 8,
+              "offset": 52
+            },
+            "end": {
+              "line": 3,
+              "col": 23,
+              "offset": 67
+            }
+          }
+        },
+        {
+          "kind": "method",
+          "visibility": "-",
+          "text": "-canEat()",
+          "range": {
+            "start": {
+              "line": 4,
+              "col": 8,
+              "offset": 76
+            },
+            "end": {
+              "line": 4,
+              "col": 17,
+              "offset": 85
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "relations": [],
+  "namespaces": [],
+  "styles": [
+    {
+      "kind": "cssClass",
+      "targets": [
+        "Animal"
+      ],
+      "styleName": "someclass",
+      "text": ":::someclass",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 16,
+          "offset": 29
+        },
+        "end": {
+          "line": 2,
+          "col": 28,
+          "offset": 41
+        }
+      }
+    },
+    {
+      "kind": "classDef",
+      "targets": [
+        "someclass"
+      ],
+      "styleName": null,
+      "text": "classDef someclass fill:#f96",
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 4,
+          "offset": 96
+        },
+        "end": {
+          "line": 6,
+          "col": 32,
+          "offset": 124
+        }
+      }
+    }
+  ],
+  "comments": [],
+  "unsupported": []
+}

@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "sequence",
+  "participants": [
+    {
+      "name": "Alice",
+      "label": "Alice",
+      "type": "entity",
+      "declared": true,
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 4,
+          "offset": 20
+        },
+        "end": {
+          "line": 2,
+          "col": 43,
+          "offset": 59
+        }
+      }
+    },
+    {
+      "name": "Bob",
+      "label": "Bob",
+      "type": "participant",
+      "declared": true,
+      "range": {
+        "start": {
+          "line": 3,
+          "col": 4,
+          "offset": 64
+        },
+        "end": {
+          "line": 3,
+          "col": 19,
+          "offset": 79
+        }
+      }
+    }
+  ],
+  "statements": [
+    {
+      "type": "message",
+      "from": "Alice",
+      "to": "Bob",
+      "lineType": "solid",
+      "text": "Entity request",
+      "range": {
+        "start": {
+          "line": 4,
+          "col": 4,
+          "offset": 84
+        },
+        "end": {
+          "line": 4,
+          "col": 31,
+          "offset": 111
+        }
+      }
+    },
+    {
+      "type": "message",
+      "from": "Bob",
+      "to": "Alice",
+      "lineType": "solid",
+      "text": "Entity response",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 4,
+          "offset": 116
+        },
+        "end": {
+          "line": 5,
+          "col": 32,
+          "offset": 144
+        }
+      }
+    }
+  ],
+  "comments": [],
+  "unsupported": []
+}

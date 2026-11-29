@@ -1,0 +1,423 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "class",
+  "direction": null,
+  "classes": [
+    {
+      "name": "Animal",
+      "label": "Animal",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": false,
+      "range": {
+        "head": null,
+        "statement": null
+      },
+      "members": [
+        {
+          "kind": "field",
+          "visibility": "+",
+          "text": "+int age",
+          "range": {
+            "start": {
+              "line": 10,
+              "col": 4,
+              "offset": 220
+            },
+            "end": {
+              "line": 10,
+              "col": 21,
+              "offset": 237
+            }
+          }
+        },
+        {
+          "kind": "field",
+          "visibility": "+",
+          "text": "+String gender",
+          "range": {
+            "start": {
+              "line": 11,
+              "col": 4,
+              "offset": 242
+            },
+            "end": {
+              "line": 11,
+              "col": 27,
+              "offset": 265
+            }
+          }
+        },
+        {
+          "kind": "method",
+          "visibility": "+",
+          "text": "+isMammal()",
+          "range": {
+            "start": {
+              "line": 12,
+              "col": 4,
+              "offset": 270
+            },
+            "end": {
+              "line": 12,
+              "col": 23,
+              "offset": 289
+            }
+          }
+        },
+        {
+          "kind": "method",
+          "visibility": "+",
+          "text": "+mate()",
+          "range": {
+            "start": {
+              "line": 13,
+              "col": 4,
+              "offset": 294
+            },
+            "end": {
+              "line": 13,
+              "col": 19,
+              "offset": 309
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Duck",
+      "label": "Duck",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 14,
+            "col": 4,
+            "offset": 314
+          },
+          "end": {
+            "line": 14,
+            "col": 14,
+            "offset": 324
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 14,
+            "col": 4,
+            "offset": 314
+          },
+          "end": {
+            "line": 18,
+            "col": 5,
+            "offset": 390
+          }
+        }
+      },
+      "members": [
+        {
+          "kind": "field",
+          "visibility": "+",
+          "text": "+String beakColor",
+          "range": {
+            "start": {
+              "line": 15,
+              "col": 8,
+              "offset": 334
+            },
+            "end": {
+              "line": 15,
+              "col": 25,
+              "offset": 351
+            }
+          }
+        },
+        {
+          "kind": "method",
+          "visibility": "+",
+          "text": "+swim()",
+          "range": {
+            "start": {
+              "line": 16,
+              "col": 8,
+              "offset": 360
+            },
+            "end": {
+              "line": 16,
+              "col": 15,
+              "offset": 367
+            }
+          }
+        },
+        {
+          "kind": "method",
+          "visibility": "+",
+          "text": "+quack()",
+          "range": {
+            "start": {
+              "line": 17,
+              "col": 8,
+              "offset": 376
+            },
+            "end": {
+              "line": 17,
+              "col": 16,
+              "offset": 384
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Fish",
+      "label": "Fish",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 19,
+            "col": 4,
+            "offset": 395
+          },
+          "end": {
+            "line": 19,
+            "col": 14,
+            "offset": 405
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 19,
+            "col": 4,
+            "offset": 395
+          },
+          "end": {
+            "line": 22,
+            "col": 5,
+            "offset": 454
+          }
+        }
+      },
+      "members": [
+        {
+          "kind": "field",
+          "visibility": "-",
+          "text": "-int sizeInFeet",
+          "range": {
+            "start": {
+              "line": 20,
+              "col": 8,
+              "offset": 415
+            },
+            "end": {
+              "line": 20,
+              "col": 23,
+              "offset": 430
+            }
+          }
+        },
+        {
+          "kind": "method",
+          "visibility": "-",
+          "text": "-canEat()",
+          "range": {
+            "start": {
+              "line": 21,
+              "col": 8,
+              "offset": 439
+            },
+            "end": {
+              "line": 21,
+              "col": 17,
+              "offset": 448
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Zebra",
+      "label": "Zebra",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 23,
+            "col": 4,
+            "offset": 459
+          },
+          "end": {
+            "line": 23,
+            "col": 15,
+            "offset": 470
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 23,
+            "col": 4,
+            "offset": 459
+          },
+          "end": {
+            "line": 26,
+            "col": 5,
+            "offset": 514
+          }
+        }
+      },
+      "members": [
+        {
+          "kind": "field",
+          "visibility": "+",
+          "text": "+bool is_wild",
+          "range": {
+            "start": {
+              "line": 24,
+              "col": 8,
+              "offset": 480
+            },
+            "end": {
+              "line": 24,
+              "col": 21,
+              "offset": 493
+            }
+          }
+        },
+        {
+          "kind": "method",
+          "visibility": "+",
+          "text": "+run()",
+          "range": {
+            "start": {
+              "line": 25,
+              "col": 8,
+              "offset": 502
+            },
+            "end": {
+              "line": 25,
+              "col": 14,
+              "offset": 508
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "index": 0,
+      "from": "Animal",
+      "to": "Duck",
+      "fromEnd": "extension",
+      "toEnd": "none",
+      "line": "solid",
+      "label": null,
+      "fromCardinality": null,
+      "toCardinality": null,
+      "range": {
+        "start": {
+          "line": 6,
+          "col": 4,
+          "offset": 79
+        },
+        "end": {
+          "line": 6,
+          "col": 20,
+          "offset": 95
+        }
+      }
+    },
+    {
+      "index": 1,
+      "from": "Animal",
+      "to": "Fish",
+      "fromEnd": "extension",
+      "toEnd": "none",
+      "line": "solid",
+      "label": null,
+      "fromCardinality": null,
+      "toCardinality": null,
+      "range": {
+        "start": {
+          "line": 8,
+          "col": 4,
+          "offset": 177
+        },
+        "end": {
+          "line": 8,
+          "col": 20,
+          "offset": 193
+        }
+      }
+    },
+    {
+      "index": 2,
+      "from": "Animal",
+      "to": "Zebra",
+      "fromEnd": "extension",
+      "toEnd": "none",
+      "line": "solid",
+      "label": null,
+      "fromCardinality": null,
+      "toCardinality": null,
+      "range": {
+        "start": {
+          "line": 9,
+          "col": 4,
+          "offset": 198
+        },
+        "end": {
+          "line": 9,
+          "col": 21,
+          "offset": 215
+        }
+      }
+    }
+  ],
+  "namespaces": [],
+  "styles": [],
+  "comments": [],
+  "unsupported": [
+    {
+      "feature": "note",
+      "range": {
+        "start": {
+          "line": 5,
+          "col": 4,
+          "offset": 47
+        },
+        "end": {
+          "line": 5,
+          "col": 31,
+          "offset": 74
+        }
+      }
+    },
+    {
+      "feature": "note",
+      "range": {
+        "start": {
+          "line": 7,
+          "col": 4,
+          "offset": 100
+        },
+        "end": {
+          "line": 7,
+          "col": 76,
+          "offset": 172
+        }
+      }
+    }
+  ]
+}

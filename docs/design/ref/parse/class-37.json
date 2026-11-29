@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "ok": true,
+  "kind": "class",
+  "direction": null,
+  "classes": [
+    {
+      "name": "Animal",
+      "label": "Animal",
+      "generic": null,
+      "annotations": [],
+      "namespace": null,
+      "declared": true,
+      "range": {
+        "head": {
+          "start": {
+            "line": 2,
+            "col": 4,
+            "offset": 17
+          },
+          "end": {
+            "line": 2,
+            "col": 16,
+            "offset": 29
+          }
+        },
+        "statement": {
+          "start": {
+            "line": 2,
+            "col": 4,
+            "offset": 17
+          },
+          "end": {
+            "line": 2,
+            "col": 29,
+            "offset": 42
+          }
+        }
+      },
+      "members": []
+    }
+  ],
+  "relations": [],
+  "namespaces": [],
+  "styles": [
+    {
+      "kind": "cssClass",
+      "targets": [
+        "Animal"
+      ],
+      "styleName": "styleClass",
+      "text": ":::styleClass",
+      "range": {
+        "start": {
+          "line": 2,
+          "col": 16,
+          "offset": 29
+        },
+        "end": {
+          "line": 2,
+          "col": 29,
+          "offset": 42
+        }
+      }
+    }
+  ],
+  "comments": [],
+  "unsupported": []
+}

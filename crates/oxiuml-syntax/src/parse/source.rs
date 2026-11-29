@@ -25,10 +25,14 @@ impl Lexeme<'_> {
     }
 
     pub fn trim(self) -> Self {
-        let start = self.text.len() - self.text.trim_start().len();
+        self.trim_matches(char::is_whitespace)
+    }
+
+    fn trim_matches(self, space: fn(char) -> bool) -> Self {
+        let start = self.text.len() - self.text.trim_start_matches(space).len();
         let rest = self.split(start).1;
         Self {
-            text: rest.text.trim_end(),
+            text: rest.text.trim_end_matches(space),
             ..rest
         }
     }
@@ -101,7 +105,9 @@ impl<'a> Source<'a> {
     pub fn comments(&self) -> Vec<Comment> {
         self.lines
             .iter()
-            .map(|s| s.trim())
+            // Match ECMAScript `\s` and trim(), not Unicode White_Space (which
+            // includes U+0085 instead of U+FEFF).
+            .map(|s| s.trim_matches(|c| c == '\u{feff}' || (c != '\u{85}' && c.is_whitespace())))
             .filter(|s| s.text.starts_with("%%") && !s.text.starts_with("%%{"))
             .map(|s| Comment {
                 text: s.text.into(),

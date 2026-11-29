@@ -29,6 +29,8 @@ merman-model = { version = "=0.11.0", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
+proptest = "1"
+quick-xml = "0.39"
 
 [profile.release]
 lto = true

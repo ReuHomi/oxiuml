@@ -134,6 +134,34 @@ fn exhausted_private_use_markers_are_a_typed_error() {
 }
 
 #[test]
+fn comments_use_ecmascript_edge_space_and_utf16_spans() {
+    let input = "classDiagram\n\u{feff}\u{a0}\u{2007}\t%% 🚀 note\u{202f}\u{3000}\u{feff}\n\u{feff}%%{init: {}}%%\n\u{85}%% not a bridge comment\n\u{1680}%% keep\u{200a}\n";
+    let source = SourceText::new(input);
+    let parsed = parse(input);
+    assert_eq!(parsed.comments.len(), 2);
+    let first = &parsed.comments[0];
+    assert_eq!(first.text, "%% 🚀 note");
+    assert_eq!(source.slice(first.span), Some(first.text.as_str()));
+    assert_eq!(
+        (
+            first.span.start.line,
+            first.span.start.col,
+            first.span.start.offset
+        ),
+        (2, 4, Utf16Offset(17))
+    );
+    assert_eq!(
+        (
+            first.span.end.line,
+            first.span.end.col,
+            first.span.end.offset
+        ),
+        (2, 14, Utf16Offset(27))
+    );
+    assert_eq!(source.slice(parsed.comments[1].span), Some("%% keep"));
+}
+
+#[test]
 fn crlf_is_rejected_without_losing_comments() {
     let parsed = parse("classDiagram\r\n  %% keep\r\n  class A\r\n");
     assert_eq!(parsed.comments[0].text, "%% keep");

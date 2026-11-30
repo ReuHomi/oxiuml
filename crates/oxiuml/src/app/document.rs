@@ -129,22 +129,25 @@ impl Document {
         if result.id != self.id || result.generation != self.generation {
             return;
         }
-        if let Some(parsed) = &result.parsed {
-            let Ok(diagram) = &parsed.diagram else {
-                self.status = Notice::Parse(result.parsed.expect("a parsed error"));
+        match result.parsed {
+            Some(parsed) if parsed.diagram.is_err() => {
+                self.status = Notice::Parse(parsed);
                 self.finish_replay();
                 return;
-            };
-            self.layout = oxiuml_diagram::layout(
-                diagram,
-                &oxiuml_sync::read(parsed),
-                self.previous
-                    .as_ref()
-                    .or_else(|| self.canvas.previous_layout()),
-                measure,
-            );
-        } else {
-            self.layout = Layout::default();
+            }
+            Some(ref parsed) => {
+                if let Ok(diagram) = &parsed.diagram {
+                    self.layout = oxiuml_diagram::layout(
+                        diagram,
+                        &oxiuml_sync::read(parsed),
+                        self.previous
+                            .as_ref()
+                            .or_else(|| self.canvas.previous_layout()),
+                        measure,
+                    );
+                }
+            }
+            None => self.layout = Layout::default(),
         }
         self.previous = None;
         self.valid_generation = result.generation;

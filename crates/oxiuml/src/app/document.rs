@@ -1,3 +1,5 @@
+mod tracking;
+
 use std::{borrow::Cow, path::PathBuf, time::Instant};
 
 use oxiuml_diagram::{
@@ -51,11 +53,11 @@ pub(super) struct Document {
     pub status: Notice,
     pub gesture: super::canvas::GestureState,
     pub cursor: Option<[usize; 2]>,
+    pub inline: Option<super::canvas::InlineEdit>,
     generation: Generation,
     valid_generation: Generation,
     pending: Option<Instant>,
     previous: Option<Layout>,
-    refresh_only: bool,
     replay: Vec<(Command, Direction)>,
 }
 
@@ -76,10 +78,10 @@ impl Document {
             status: Notice::Idle,
             gesture: super::canvas::GestureState::default(),
             cursor: None,
+            inline: None,
             generation: Generation(u64::from(pending.is_some())),
             valid_generation: Generation::default(),
             previous: None,
-            refresh_only: false,
             replay: Vec::new(),
         }
     }
@@ -88,17 +90,20 @@ impl Document {
         self.code != self.saved_code || self.canvas.has_canvas_only_edits()
     }
 
-    pub fn title(&self) -> String {
-        let name = self
-            .file
+    pub fn filename(&self) -> Option<Cow<'_, str>> {
+        self.file
             .as_deref()
             .and_then(std::path::Path::file_name)
-            .map_or_else(|| Cow::Borrowed("new"), std::ffi::OsStr::to_string_lossy);
+            .map(std::ffi::OsStr::to_string_lossy)
+    }
+
+    pub fn title(&self) -> String {
+        let name = self.filename().unwrap_or(Cow::Borrowed("new"));
         format!("{name}{}", if self.dirty() { " *" } else { "" })
     }
 
     fn changed(&mut self) {
-        self.refresh_only = false;
+        self.inline = None;
         self.generation.0 += 1;
         self.pending = Some(Instant::now() + DEBOUNCE);
         self.status = Notice::Idle;
@@ -130,13 +135,6 @@ impl Document {
                 self.finish_replay();
                 return;
             };
-            if self.refresh_only {
-                self.parsed = result.parsed;
-                self.valid_generation = result.generation;
-                self.refresh_only = false;
-                self.finish_replay();
-                return;
-            }
             self.layout = oxiuml_diagram::layout(
                 diagram,
                 &oxiuml_sync::read(parsed),
@@ -231,18 +229,24 @@ impl Document {
             return;
         }
         let edit = difference(before, &self.code);
-        if let Ok(group) = TextEditGroup::new(before, vec![edit]) {
+        let edits = self
+            .track_source_edit(before, &edit)
+            .unwrap_or_else(|| vec![edit]);
+        if let Ok(group) = TextEditGroup::new(before, edits) {
             self.finish_replay();
             self.history.push([Change::Code(group)]);
             self.changed();
         }
     }
 
+    pub fn current_parse(&self) -> Option<&Parsed> {
+        self.parsed
+            .as_ref()
+            .filter(|_| self.generation == self.valid_generation)
+    }
+
     pub fn current_directives(&self) -> Option<Directives> {
-        (self.valid_generation == self.generation)
-            .then_some(self.parsed.as_ref())
-            .flatten()
-            .map(oxiuml_sync::read)
+        self.current_parse().map(oxiuml_sync::read)
     }
 
     pub fn replay(&mut self, direction: Direction) {
@@ -279,14 +283,14 @@ impl Document {
     }
 
     // A source-backed commit never uses model spans from an older source version.
-    pub fn commit(&mut self, before: Canvas, gesture: &Commit) {
+    pub fn commit(&mut self, before: &Canvas, gesture: &Commit) {
         let plan = self
             .parsed
             .as_ref()
             .and_then(|p| p.diagram.as_ref().ok().map(|d| (p, d)))
             .map(|(parsed, diagram)| {
                 commit(
-                    &before,
+                    before,
                     &self.canvas,
                     diagram,
                     &oxiuml_sync::read(parsed),
@@ -298,20 +302,26 @@ impl Document {
             match self.writeback(&plan.changes, Some(before.displayed().clone())) {
                 Ok(code) => changes.extend(code.map(Change::Code)),
                 Err(error) => {
-                    self.canvas = before;
+                    // The source can be invalid or newer than the last draw. Keep
+                    // the visible edit, but warn on close until it can be saved.
                     self.status = Notice::Writeback(error.to_string());
+                    self.history.push([Change::Canvas(Command::between(
+                        before,
+                        &self.canvas,
+                        &self.canvas.canvas_only_edits(),
+                    ))]);
                     return;
                 }
             }
             plan.accept(&mut self.canvas);
             changes.push(Change::Canvas(Command::between(
-                &before,
+                before,
                 &self.canvas,
                 &plan.canvas_only,
             )));
         } else {
             changes.push(Change::Canvas(Command::between(
-                &before,
+                before,
                 &self.canvas,
                 &self.canvas.canvas_only_edits(),
             )));
@@ -355,6 +365,15 @@ impl Document {
         let mut group = TextEditGroup::new(&self.code, edits.clone())?;
         let mut updated = self.code.clone();
         group.apply(&mut updated, Direction::Redo)?;
+        if changes
+            .iter()
+            .any(|change| matches!(change, oxiuml_sync::Change::TextEdited(_)))
+        {
+            anyhow::ensure!(
+                oxiuml_syntax::parse(&updated).diagram.is_ok(),
+                "The canvas text is not valid Mermaid."
+            );
+        }
         anyhow::ensure!(
             updated.len() <= MAX_BYTES,
             "{}",
@@ -373,61 +392,81 @@ impl Document {
         Ok(Some(group))
     }
 
-    pub fn save(&mut self, path: &std::path::Path) -> std::io::Result<()> {
-        let mut code = self.code.clone();
-        let mut edits = Vec::new();
-        let mut group = None;
-        if let Some(parsed) = self
+    pub fn save(
+        &mut self,
+        path: &std::path::Path,
+        measure: &impl TextMeasure,
+    ) -> std::io::Result<()> {
+        use std::io::Error;
+
+        let edits = if let Some((parsed, model)) = self
             .parsed
             .as_ref()
             .filter(|_| self.generation == self.valid_generation)
+            .and_then(|parsed| parsed.diagram.as_ref().ok().map(|model| (parsed, model)))
         {
-            let changes: Vec<_> = oxiuml_diagram::apply::box_positions(self.canvas.displayed())
-                .into_iter()
-                .map(|(name, p)| {
-                    oxiuml_sync::Change::Moved(name, oxiuml_sync::DirectivePoint { x: p.x, y: p.y })
-                })
-                .collect();
-            edits = oxiuml_sync::write(&SourceText::new(&code), parsed, &changes)
-                .map_err(std::io::Error::other)?;
-            if !edits.is_empty() {
-                let history =
-                    TextEditGroup::new(&code, edits.clone()).map_err(std::io::Error::other)?;
-                history
-                    .apply(&mut code, Direction::Redo)
-                    .map_err(std::io::Error::other)?;
-                group = Some(history);
-            }
+            let changes = oxiuml_diagram::commit::pin_canvas(
+                self.canvas.displayed(),
+                &self.layout,
+                model,
+                &oxiuml_sync::read(parsed),
+                measure,
+            );
+            oxiuml_sync::write(&SourceText::new(&self.code), parsed, &changes)
+                .map_err(Error::other)?
+        } else {
+            // The visible diagram is for older (or invalid) source. Never pin its geometry.
+            Vec::new()
+        };
+        let mut pasted = self.code.clone();
+        for edit in &edits {
+            edit.apply(&mut pasted).map_err(Error::other)?;
         }
-        super::files::save(path, &code)?;
-        if let Some(group) = group {
+        // The exact candidate must fit and be written before document state changes.
+        super::files::save(path, &pasted)?;
+        if !edits.is_empty() {
+            let group = TextEditGroup::new(&self.code, edits.clone()).map_err(Error::other)?;
             let mut current = self.code.clone();
             for edit in &edits {
                 self.map_cursor(&current, edit);
-                edit.apply(&mut current).map_err(std::io::Error::other)?;
+                edit.apply(&mut current).map_err(Error::other)?;
             }
-            self.code = code;
+            self.code = pasted;
             self.history.push([Change::Code(group)]);
-            self.changed();
-            self.refresh_only = true;
+            // Re-index spans without applying a layout. Bump the generation so
+            // queued results for the pre-save source cannot redraw the canvas.
+            let parsed = oxiuml_syntax::parse(&self.code);
+            if let Ok(model) = &parsed.diagram {
+                let reopened =
+                    oxiuml_diagram::layout(model, &oxiuml_sync::read(&parsed), None, measure);
+                self.canvas.remember_saved(&reopened);
+            }
+            self.generation.0 += 1;
+            self.valid_generation = self.generation;
+            self.pending = None;
+            self.parsed = Some(parsed);
         }
         self.saved_code.clone_from(&self.code);
         Ok(())
     }
 
     fn map_cursor(&mut self, text: &str, edit: &TextEdit) {
-        let Some(indices) = &mut self.cursor else {
-            return;
-        };
-        let start = text[..edit.range.start].chars().count();
-        let removed = text[edit.range.clone()].chars().count();
-        let inserted = edit.text.chars().count();
-        for index in indices {
-            if *index >= start + removed {
-                *index = *index - removed + inserted;
-            } else if *index > start {
-                *index = start + (*index - start).min(inserted);
-            }
+        map_cursor(&mut self.cursor, text, edit);
+    }
+}
+
+fn map_cursor(cursor: &mut Option<[usize; 2]>, text: &str, edit: &TextEdit) {
+    let Some(indices) = cursor else {
+        return;
+    };
+    let start = text[..edit.range.start].chars().count();
+    let removed = text[edit.range.clone()].chars().count();
+    let inserted = edit.text.chars().count();
+    for index in indices {
+        if *index >= start + removed {
+            *index = *index - removed + inserted;
+        } else if *index > start {
+            *index = start + (*index - start).min(inserted);
         }
     }
 }
@@ -457,6 +496,8 @@ mod tests {
     use super::*;
     use oxiuml_diagram::{FixedMeasure, geom::Vector, interact::Effect};
     use oxiuml_syntax::{NodeName, parse};
+
+    mod save;
 
     fn result(id: u64, generation: u64, code: &str) -> worker::Result {
         worker::Result {
@@ -523,7 +564,7 @@ mod tests {
             keys: vec![oxiuml_diagram::ElementKey::Class(NodeName::from("A"))],
             delta: Vector::new(10, 20),
         });
-        doc.commit(before, &Commit::default());
+        doc.commit(&before, &Commit::default());
         assert!(doc.code.contains("%% @layout A 30 40"));
         assert_eq!(doc.cursor, Some([doc.code.chars().count(); 2]));
         doc.replay(Direction::Undo);

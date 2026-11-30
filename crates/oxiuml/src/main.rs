@@ -6,7 +6,9 @@ mod app;
 mod cli;
 mod commands;
 mod diagnostics;
+mod export;
 mod i18n;
+mod storage;
 
 use std::{
     io::{self, Write},
@@ -59,7 +61,9 @@ fn parse_cli() -> Result<Cli, clap::Error> {
 fn report_failure(failure: Failure<'_>, lang: Lang) -> ExitCode {
     let status = failure.exit_code();
     let message = match failure {
-        Failure::NotImplemented(command) => Msg::NotImplemented(command).text(lang),
+        Failure::OutputExtension => Msg::OutputExtension.text(lang),
+        Failure::ExportScale => Msg::ExportScale.text(lang),
+        Failure::CannotWriteStdin => Msg::CannotWriteStdin.text(lang),
         Failure::FilesWithCommand => Msg::FilesWithCommand.text(lang),
         #[cfg(feature = "gui")]
         Failure::Gui(reason) => Msg::GuiStart(&reason).text(lang),

@@ -3,7 +3,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use oxiuml_render::{ContentRect, RenderMeasure, Theme};
+use oxiuml_render::RenderMeasure;
 use rfd::{FileDialog, MessageButtons, MessageDialog, MessageDialogResult, MessageLevel};
 
 use super::{App, document::Notice, files};
@@ -39,15 +39,25 @@ impl App {
                 ));
             }
             let path = files::existing(path)?;
-            if let Some(i) = self
-                .docs
-                .iter()
-                .position(|doc| doc.file.as_ref() == Some(&path))
-            {
+            if let Some(i) = self.docs.iter().position(|doc| {
+                doc.file
+                    .as_ref()
+                    .is_some_and(|old| files::same_file(old, &path))
+            }) {
                 self.active = i;
             } else {
                 let code = files::read(&path)?;
-                self.add_document(code, Some(path.clone()));
+                let current = &self.docs[self.active];
+                if current.file.is_none()
+                    && current.code.trim().is_empty()
+                    && current.canvas.displayed().elements().is_empty()
+                {
+                    self.next_doc_id += 1;
+                    self.docs[self.active] =
+                        super::Document::new(self.next_doc_id, code, Some(path.clone()));
+                } else {
+                    self.add_document(code, Some(path.clone()));
+                }
             }
             self.settings.record_open(path.clone());
             self.persist();
@@ -56,8 +66,8 @@ impl App {
         self.file_result(FileOperation::Open, path, result);
     }
 
-    pub(super) fn save_file(&mut self, save_as: bool) {
-        let current = self.docs[self.active].file.clone();
+    pub(super) fn save_file(&mut self, index: usize, save_as: bool) -> bool {
+        let current = self.docs[index].file.clone();
         let path = if let Some(path) = &current
             && !save_as
         {
@@ -75,37 +85,38 @@ impl App {
                 .add_filter(Label::AllFiles.text(self.lang), &["*"])
                 .save_file()
             else {
-                return;
+                return false;
             };
             if !files::is_mmd(&path) {
                 path.set_extension("mmd");
                 if current.as_ref() != Some(&path) && !self.confirm_changed_target(&path) {
-                    return;
+                    return false;
                 }
             }
             path
         };
-        // Saving should record fixed positions without redrawing. Stage the generated
-        // comments first; only push them to the editor after the atomic save succeeds.
-        let result = self.save_to(&path);
-        self.file_result(FileOperation::Save, &path, result);
+        let result = self.save_to(index, &path);
+        let saved = result.is_ok();
+        self.file_result_at(index, FileOperation::Save, &path, result);
+        saved
     }
 
-    fn save_to(&mut self, path: &Path) -> io::Result<PathBuf> {
+    fn save_to(&mut self, index: usize, path: &Path) -> io::Result<PathBuf> {
         let path = std::path::absolute(path)?;
-        let doc = &mut self.docs[self.active];
-        doc.save(&path)?;
+        let doc = &mut self.docs[index];
+        doc.save(&path, &RenderMeasure::new(&self.fonts))?;
         doc.file = Some(path.clone());
         self.settings.open_file_home = path.parent().map(Path::to_owned);
         self.persist();
         Ok(path)
     }
 
-    pub(super) fn export_file(&mut self) {
+    pub(super) fn export_file(&mut self, requested: Option<crate::export::Format>) {
+        use crate::export::{self, Format};
+
         let doc = &self.docs[self.active];
         if doc.canvas.displayed().elements().is_empty() {
-            let message = Msg::Gui(Label::EmptyExport);
-            self.show_error(&message);
+            self.show_error(&Msg::Gui(Label::EmptyExport));
             return;
         }
         let stem = doc
@@ -114,85 +125,73 @@ impl App {
             .and_then(Path::file_stem)
             .and_then(std::ffi::OsStr::to_str)
             .unwrap_or("diagram");
-        let Some(mut path) = self
+        let default = requested.unwrap_or(Format::Png);
+        let mut dialog = self
             .dialog(Label::ExportTitle)
-            .set_file_name(format!("{stem}.png"))
-            .add_filter(Label::PngFilter.text(self.lang), &["png"])
-            .add_filter(Label::JpgFilter.text(self.lang), &["jpg", "jpeg"])
+            .set_file_name(format!("{stem}.{}", default.extensions()[0]));
+        let formats = [Format::Png, Format::Jpg, Format::Svg, Format::Pdf];
+        for format in formats
+            .into_iter()
+            .filter(|f| requested.is_none_or(|r| r == *f))
+        {
+            dialog = dialog.add_filter(format.filter().text(self.lang), format.extensions());
+        }
+        let Some(mut path) = dialog
             .add_filter(Label::AllFiles.text(self.lang), &["*"])
             .save_file()
         else {
             return;
         };
-        if path.extension().is_none() {
-            path.set_extension("png");
+        let typed = Format::of(&path);
+        let format = requested.or(typed).unwrap_or(default);
+        if typed != Some(format) && (requested.is_some() || path.extension().is_none()) {
+            path.set_extension(format.extensions()[0]);
             if !self.confirm_changed_target(&path) {
                 return;
             }
         }
-        let result = self.export_to(&path);
+        let result = (|| {
+            let path = std::path::absolute(&path)?;
+            if Format::of(&path).is_none() {
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidInput,
+                    Msg::OutputExtension.text(self.lang),
+                ));
+            }
+            export::export(
+                doc.canvas.displayed().elements(),
+                format,
+                1.0,
+                &self.fonts,
+                &path,
+            )
+            .map_err(|error| {
+                if error.kind() == io::ErrorKind::FileTooLarge {
+                    io::Error::other(Label::TooLargeImage.text(self.lang))
+                } else {
+                    error
+                }
+            })?;
+            Ok(path)
+        })();
+        if let Ok(path) = &result {
+            self.settings.open_file_home = path.parent().map(Path::to_owned);
+            self.persist();
+        }
         self.file_result(FileOperation::Export, &path, result);
     }
 
-    fn export_to(&mut self, path: &Path) -> io::Result<PathBuf> {
-        let path = std::path::absolute(path)?;
-        let jpg = path
-            .extension()
-            .is_some_and(|ext| ext.eq_ignore_ascii_case("jpg") || ext.eq_ignore_ascii_case("jpeg"));
-        if !jpg
-            && !path
-                .extension()
-                .is_some_and(|ext| ext.eq_ignore_ascii_case("png"))
-        {
-            return Err(io::Error::new(
-                io::ErrorKind::InvalidInput,
-                Label::RasterOnly.text(self.lang),
-            ));
-        }
-        let elements = self.docs[self.active].canvas.displayed().elements();
-        if elements.is_empty() {
-            return Err(io::Error::other(Label::EmptyExport.text(self.lang)));
-        }
-        let [left, top, right, bottom] = elements.iter().fold(
-            [f64::INFINITY, f64::INFINITY, -20.0, -20.0],
-            |[left, top, right, bottom], element| {
-                let bounds = element.bounds;
-                let x = f64::from(bounds.origin.x);
-                let y = f64::from(bounds.origin.y);
-                [
-                    left.min(x),
-                    top.min(y),
-                    right.max(x + f64::from(bounds.size.width)),
-                    bottom.max(y + f64::from(bounds.size.height)),
-                ]
-            },
-        );
-        let width = right - left;
-        let height = bottom - top;
-        if (width + 40.0) * (height + 40.0) > 80_000_000.0 {
-            return Err(io::Error::other(Label::TooLargeImage.text(self.lang)));
-        }
-        let measure = RenderMeasure::new(&self.fonts);
-        let display = oxiuml_render::draw_layout(elements, &Theme::light(), &measure);
-        let image = oxiuml_render::rasterize(
-            &display,
-            ContentRect::new(left, top, width, height),
-            1.0,
-            &self.fonts,
-        )
-        .map_err(io::Error::other)?;
-        if jpg {
-            image.write_jpg(&path)
-        } else {
-            image.write_png(&path)
-        }
-        .map_err(io::Error::other)?;
-        self.settings.open_file_home = path.parent().map(Path::to_owned);
-        self.persist();
-        Ok(path)
+    fn file_result(&mut self, operation: FileOperation, path: &Path, result: io::Result<PathBuf>) {
+        self.file_result_at(self.active, operation, path, result);
     }
 
-    fn file_result(&mut self, operation: FileOperation, path: &Path, result: io::Result<PathBuf>) {
+    fn file_result_at(
+        &mut self,
+        index: usize,
+        operation: FileOperation,
+        path: &Path,
+        result: io::Result<PathBuf>,
+    ) {
         let (path, error) = match result {
             Ok(path) => (path, None),
             Err(error) => (
@@ -213,7 +212,7 @@ impl App {
         if failed {
             self.show_error(&message);
         }
-        self.docs[self.active].status = Notice::File(message);
+        self.docs[index].status = Notice::File(message);
     }
 
     // A native save dialog confirms its own target, not a filename changed afterward.

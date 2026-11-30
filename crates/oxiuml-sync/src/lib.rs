@@ -3,9 +3,11 @@
 
 mod grammar;
 mod reader;
+mod text;
 mod types;
 mod writer;
 
 pub use reader::{read, renames};
+pub use text::{EditableText, TextSlot, editable_text};
 pub use types::*;
 pub use writer::write;

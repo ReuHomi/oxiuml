@@ -9,7 +9,7 @@ use image::{ImageFormat, RgbImage};
 use thiserror::Error;
 use tiny_skia::{Color, Pixmap, Rect as SkiaRect};
 
-use crate::{DisplayList, Fonts, Point, Shape};
+use crate::{ContentRect, DisplayList, Fonts, Point, Shape};
 
 const EXPORT_PADDING: f64 = 20.0;
 
@@ -19,31 +19,6 @@ const EXPORT_PADDING: f64 = 20.0;
 )]
 pub(super) fn f32_from_f64(value: f64) -> f32 {
     value as f32
-}
-
-/// The content bounds to export, before the standard 20 px border.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct ContentRect {
-    /// Left edge in document coordinates.
-    pub x: f64,
-    /// Top edge in document coordinates.
-    pub y: f64,
-    /// Content width in document coordinates.
-    pub width: f64,
-    /// Content height in document coordinates.
-    pub height: f64,
-}
-
-impl ContentRect {
-    /// Create content bounds from an origin and size.
-    pub const fn new(x: f64, y: f64, width: f64, height: f64) -> Self {
-        Self {
-            x,
-            y,
-            width,
-            height,
-        }
-    }
 }
 
 /// A rendering or image-export failure.

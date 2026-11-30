@@ -168,6 +168,21 @@ impl Canvas {
             .collect()
     }
 
+    /// Rebase persisted aspects after a successful save, without changing the
+    /// displayed elements. Unsupported edits remain dirty.
+    pub fn remember_saved(&mut self, reopened: &Layout) {
+        self.displayed.fixed.clone_from(&reopened.fixed);
+        for edit in self.canvas_only_edits() {
+            let Some((saved, shown)) = reopened.get(&edit.key).zip(self.displayed.get(&edit.key))
+            else {
+                continue;
+            };
+            if same(saved, shown, edit.aspect) {
+                self.accept(&edit.key, edit.aspect);
+            }
+        }
+    }
+
     pub(crate) fn can_restore(&self, key: &ElementKey) -> bool {
         manual(key) || self.drawn.get(key).is_some()
     }

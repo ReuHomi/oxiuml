@@ -229,14 +229,14 @@ impl App {
                     dominant: keys.last().cloned(),
                     keys,
                 };
-                doc.commit(before, &Commit::default());
+                doc.commit(&before, &Commit::default());
             }
             Action::Delete => {
                 let before = doc.canvas.clone();
                 for key in &keys {
                     doc.canvas.remove(key);
                 }
-                doc.commit(before, &Commit::default());
+                doc.commit(&before, &Commit::default());
             }
             Action::SelectAll => {
                 doc.canvas.selection.keys = doc
@@ -294,7 +294,7 @@ impl App {
                         delta,
                     });
                 }
-                doc.commit(before, &Commit::default());
+                doc.commit(&before, &Commit::default());
             }
             Action::Group
             | Action::Ungroup
@@ -332,7 +332,7 @@ impl App {
                         doc.canvas.insert(element);
                     }
                 }
-                doc.commit(before, &Commit::default());
+                doc.commit(&before, &Commit::default());
             }
             _ => {}
         }

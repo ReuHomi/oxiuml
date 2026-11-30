@@ -7,7 +7,7 @@ use clap::CommandFactory;
 use clap::{Parser, Subcommand};
 
 use crate::{
-    commands::{check, parse},
+    commands::{check, draw, parse},
     i18n::Lang,
 };
 
@@ -59,7 +59,7 @@ enum Action {
         #[arg(long)]
         pretty: bool,
     },
-    /// Export a diagram (not implemented yet).
+    /// Export a diagram. Use -o - to write SVG to standard output.
     Render {
         /// Mermaid file, or '-' for standard input.
         file: PathBuf,
@@ -70,7 +70,7 @@ enum Action {
         #[arg(long, value_name = "N")]
         scale: Option<f64>,
     },
-    /// Print the element list (not implemented yet).
+    /// Print the element list as JSON.
     Layout {
         /// Mermaid file, or '-' for standard input.
         file: PathBuf,
@@ -82,8 +82,9 @@ enum Action {
 
 /// Failures other than a successfully reported set of parser diagnostics.
 pub(crate) enum Failure<'a> {
-    /// The selected command is reserved for a future release.
-    NotImplemented(&'static str),
+    OutputExtension,
+    ExportScale,
+    CannotWriteStdin,
     /// GUI file arguments were combined with a subcommand.
     FilesWithCommand,
     #[cfg(feature = "gui")]
@@ -104,7 +105,10 @@ impl Failure<'_> {
     #[must_use]
     pub(crate) fn exit_code(&self) -> ExitCode {
         match self {
-            Self::NotImplemented(_) | Self::FilesWithCommand => ExitCode::from(2),
+            Self::OutputExtension
+            | Self::ExportScale
+            | Self::CannotWriteStdin
+            | Self::FilesWithCommand => ExitCode::from(2),
             #[cfg(feature = "gui")]
             Self::Gui(_) => ExitCode::from(3),
             Self::ReadInput { .. } | Self::WriteOutput(_) | Self::JsonOutput(_) => {
@@ -144,8 +148,14 @@ impl Cli {
             Some(Action::Parse { file, pretty }) => {
                 parse::run(file, self.lang, self.quiet, *pretty)
             }
-            Some(Action::Render { .. }) => Err(Failure::NotImplemented("render")),
-            Some(Action::Layout { .. }) => Err(Failure::NotImplemented("layout")),
+            Some(Action::Render {
+                file,
+                output,
+                scale,
+            }) => draw::render(file, output, scale.unwrap_or(1.0), self.lang, self.quiet),
+            Some(Action::Layout { file, write }) => {
+                draw::layout(file, *write, self.lang, self.quiet)
+            }
             None => {
                 #[cfg(not(feature = "gui"))]
                 Self::command().print_help().map_err(Failure::WriteOutput)?;

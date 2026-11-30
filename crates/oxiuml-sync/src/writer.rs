@@ -1,4 +1,5 @@
 mod layout;
+mod references;
 mod styles;
 mod tracking;
 
@@ -219,12 +220,24 @@ pub fn write(
                 if edit.text.contains('\r') {
                     return Err(SyncError::LineEndings);
                 }
-                apply_group(&mut current, vec![edit.clone()], &mut output)?;
-                if before != output.len() {
-                    let new = parse(&current);
+                let mut candidate = current.clone();
+                edit.apply(&mut candidate)?;
+                if candidate != current {
+                    let mut new = parse(&candidate);
+                    let renamed = crate::renames(syntax, &new);
+                    let mut group = vec![edit.clone()];
+                    if let Some(from) = references::rename_token(&document, edit)
+                        && let Some((_, to)) = renamed.iter().find(|(old, _)| old == &from)
+                    {
+                        group.extend(references::edits(&document, &from, to));
+                    }
+                    let extended = group.len() > 1;
+                    apply_group(&mut current, group, &mut output)?;
+                    if extended {
+                        new = parse(&current);
+                    }
                     let indexed = SourceText::new(&current);
                     let updated = Document::new(&indexed, &new);
-                    let renamed = crate::renames(syntax, &new);
                     let mut group = tracking::migrate(&updated, Some(syntax), &renamed)?;
                     group.extend(tracking::move_attached(&document, &updated));
                     apply_group(&mut current, group, &mut output)?;

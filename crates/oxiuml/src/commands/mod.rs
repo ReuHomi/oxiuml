@@ -1,6 +1,7 @@
 //! Headless CLI commands and their shared text I/O.
 
 pub(crate) mod check;
+pub(crate) mod draw;
 pub(crate) mod parse;
 
 use std::{
@@ -16,7 +17,7 @@ use crate::{cli::Failure, diagnostics, i18n::Lang};
 
 /// Read a UTF-8 file or stdin. Normalize CRLF as when opening an editor document.
 fn read_source(file: &Path) -> Result<String, Failure<'_>> {
-    let mut source = if file == OsStr::new("-") {
+    let source = if file == OsStr::new("-") {
         let mut source = String::new();
         io::stdin()
             .lock()
@@ -26,10 +27,7 @@ fn read_source(file: &Path) -> Result<String, Failure<'_>> {
         fs::read_to_string(file)
     }
     .map_err(|source| Failure::ReadInput { file, source })?;
-    if source.contains("\r\n") {
-        source = source.replace("\r\n", "\n");
-    }
-    Ok(source)
+    Ok(crate::storage::normalize(&source))
 }
 
 /// Write localized diagnostics in CLI form, using 1:1 when no range is known.

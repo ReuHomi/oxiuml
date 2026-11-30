@@ -1,6 +1,7 @@
 # 05. Architecture
 
 - Status: Approved for implementation (2026-11-29).
+- Last updated: 2026-11-30.
 - Language: ASD-STE100 (Simplified Technical English).
 - Product name: `oxiuml` (decided 2026-11-30).
 - Related documents: 00 (product), 01 (UI shell), 02 (rendering), 03 (interaction), 04 (pipeline), 06 (verification), 07 (roadmap).
@@ -136,7 +137,7 @@ Global options: --lang <en|ko>, --quiet, --version, --help
 | Use owned data in the document. Refer to elements with keys or indices. | Do not use `Rc<RefCell<_>>` graphs, global state, or callbacks for data flow. |
 | Use iterators and `checked_`/`saturating_` arithmetic for sizes. | Do not use unchecked integer arithmetic on user values (#105 B8). |
 | Mark pure functions with `#[must_use]` where a caller can forget the result. | |
-| Use `#![forbid(unsafe_code)]` in every crate. | |
+| Use `#![forbid(unsafe_code)]` in every library crate. The `oxiuml` binary uses `deny` and allows one function: the Windows `AttachConsole` call in `console.rs`. | |
 
 Workspace lints: `clippy::all` and `clippy::pedantic` at warn level, `unsafe_code` forbidden, `missing_docs` at warn level for public items of the library crates. CI runs `cargo fmt --check`, `cargo clippy -D warnings`, and `cargo test` on Windows, macOS, and Linux.
 
@@ -149,6 +150,8 @@ Workspace lints: `clippy::all` and `clippy::pedantic` at warn level, `unsafe_cod
 | thiserror | Library errors | library crates |
 | tiny-skia, image (png, jpeg) | Raster export | render (feature `raster`) |
 | krilla | PDF export | render (feature `pdf`) |
+| winresource | Windows executable resources | oxiuml (build dependency) |
+| windows-sys | AttachConsole for CLI output | oxiuml (Windows only) |
 | ab_glyph | Glyph outlines and advances | render |
 | eframe / egui 0.37 (glow) | GUI | oxiuml (feature `gui`, default) |
 | rfd | Native file dialogs | oxiuml |
@@ -157,6 +160,7 @@ Workspace lints: `clippy::all` and `clippy::pedantic` at warn level, `unsafe_cod
 | anyhow | Binary errors | oxiuml |
 | quick-xml | Read reference `.uxf` files | dev-dependency only |
 | proptest | Property tests (round trips) | dev-dependency only |
+| criterion | Benchmarks | dev-dependency only |
 
 Add a dependency only when a phase needs it. Write the reason in the pull request.
 

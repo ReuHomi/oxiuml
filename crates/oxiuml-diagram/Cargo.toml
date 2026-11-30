@@ -9,7 +9,13 @@ license.workspace = true
 [lints]
 workspace = true
 
+[features]
+umlet-text = []
+
 [dependencies]
 oxiuml-syntax.workspace = true
 oxiuml-sync.workspace = true
-thiserror.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+quick-xml.workspace = true

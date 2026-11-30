@@ -102,7 +102,6 @@ pub(crate) enum Failure<'a> {
 
 impl Failure<'_> {
     /// Exit code for the failure, independent of localization.
-    #[must_use]
     pub(crate) fn exit_code(&self) -> ExitCode {
         match self {
             Self::OutputExtension
@@ -128,7 +127,6 @@ pub(crate) enum Outcome {
 
 impl Outcome {
     /// Exit code for this outcome.
-    #[must_use]
     pub(crate) fn exit_code(self) -> ExitCode {
         match self {
             Self::Ok => ExitCode::SUCCESS,

@@ -44,7 +44,17 @@ pub(crate) fn run(files: &[PathBuf], override_lang: Option<Lang>) -> Result<(), 
     let settings = path
         .as_deref()
         .map_or_else(Settings::default, Settings::load);
+    let icon = image::load_from_memory(include_bytes!("../../assets/icon.png"))
+        .map_err(|error| error.to_string())?
+        .into_rgba8();
+    let (icon_width, icon_height) = icon.dimensions();
+    let icon = egui::IconData {
+        rgba: icon.into_raw(),
+        width: icon_width,
+        height: icon_height,
+    };
     let viewport = ViewportBuilder::default()
+        .with_icon(std::sync::Arc::new(icon))
         .with_inner_size(settings.program_size)
         .with_position(settings.program_location)
         .with_maximized(settings.start_maximized)
@@ -301,6 +311,7 @@ impl App {
 
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
+        crate::startup::first_frame();
         let ctx = ui.ctx().clone();
         let ime_frame = self.capture_ime(&ctx);
         self.intercept_close(&ctx);

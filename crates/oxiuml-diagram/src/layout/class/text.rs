@@ -74,12 +74,18 @@ pub(super) fn class_panel(class: &Class) -> Panel {
             ..Format::default()
         },
     });
-    if !class.members.is_empty() {
+    // Mermaid also lists an in-body `<<interface>>` line as a member. The
+    // original drew it twice (title and member list); draw it once.
+    let members: Vec<_> = class
+        .members
+        .iter()
+        .filter(|m| !is_annotation_line(&m.text, &class.annotations))
+        .collect();
+    if !members.is_empty() {
         for kind in [MemberKind::Field, MemberKind::Method] {
             panel.lines.push(Line::Separator(LineStyle::Solid));
             panel.lines.extend(
-                class
-                    .members
+                members
                     .iter()
                     .filter(|m| m.kind == kind)
                     .map(|m| member(&m.text)),
@@ -87,6 +93,14 @@ pub(super) fn class_panel(class: &Class) -> Panel {
         }
     }
     panel
+}
+
+/// True when `text` is `<<name>>` and `name` is one of the class annotations.
+fn is_annotation_line(text: &str, annotations: &[String]) -> bool {
+    text.trim()
+        .strip_prefix("<<")
+        .and_then(|rest| rest.strip_suffix(">>"))
+        .is_some_and(|name| annotations.iter().any(|a| a == name.trim()))
 }
 
 fn end_mark(end: RelationEnd) -> ArrowEnd {
@@ -125,5 +139,19 @@ pub(super) fn relation_panel(r: &Relation) -> Panel {
             .map(Line::plain)
             .collect(),
         ..Panel::for_kind(ElementKind::Relation)
+    }
+}
+
+#[cfg(test)]
+mod annotation_tests {
+    use super::is_annotation_line;
+
+    #[test]
+    fn in_body_annotation_is_not_a_member() {
+        let annotations = vec!["interface".to_owned()];
+        assert!(is_annotation_line("<<interface>>", &annotations));
+        assert!(is_annotation_line("  << interface >>  ", &annotations));
+        assert!(!is_annotation_line("<<service>>", &annotations));
+        assert!(!is_annotation_line("+search() void", &annotations));
     }
 }

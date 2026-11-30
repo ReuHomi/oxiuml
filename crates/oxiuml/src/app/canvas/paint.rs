@@ -81,14 +81,14 @@ pub(super) fn diagram(
     }
 }
 
-struct Transform {
+pub(super) struct Transform {
     bounds: Rect,
     doc_origin: ShapePoint,
-    zoom: f32,
+    pub(super) zoom: f32,
 }
 
 impl Transform {
-    fn new(viewport: Pos2, view: View, element: &Element) -> Self {
+    pub(super) fn new(viewport: Pos2, view: View, element: &Element) -> Self {
         let bounds = element.bounds;
         let at = view.to_screen(bounds.origin);
         let extent =
@@ -103,7 +103,7 @@ impl Transform {
         }
     }
 
-    fn absolute(&self, p: ShapePoint, offset: f32) -> Pos2 {
+    pub(super) fn absolute(&self, p: ShapePoint, offset: f32) -> Pos2 {
         self.local(p.x - self.doc_origin.x, p.y - self.doc_origin.y, offset)
     }
 

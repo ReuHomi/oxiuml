@@ -168,27 +168,109 @@ fn dash_reads_stdin_and_normalizes_windows_line_endings() {
 }
 
 #[test]
-fn placeholders_accept_the_documented_options_and_are_localized() {
-    for args in [
-        ["render", "-", "-o", "out.svg", "--scale", "2"].as_slice(),
-        ["layout", "-", "--write"].as_slice(),
+fn render_writes_scaled_png_jpg_and_svg() {
+    let temp = tempfile::tempdir().unwrap();
+    let file = fixture_dir().join("01-class-basic.mmd");
+    let mut widths = Vec::new();
+    for (extension, scale, signature) in [
+        ("png", "1", b"\x89PNG\r\n\x1a\n".as_slice()),
+        ("PNG", "2", b"\x89PNG\r\n\x1a\n".as_slice()),
+        ("JPEG", "1", b"\xff\xd8\xff".as_slice()),
     ] {
-        for lang in ["en", "ko"] {
-            let output = cli().args(args).args(["--lang", lang]).output().unwrap();
-            assert_eq!(output.status.code(), Some(2));
-            assert_eq!(output.stdout.as_slice(), b"");
-            let command = args[0];
-            let expected = if lang == "ko" {
-                format!("'{command}' 명령은 아직 구현되지 않았습니다.")
-            } else {
-                format!("'{command}' is not implemented yet.")
-            };
-            assert_eq!(
-                String::from_utf8(output.stderr).unwrap().trim_end(),
-                expected
-            );
+        let target = temp.path().join(format!("result-{scale}.{extension}"));
+        let output = cli()
+            .arg("render")
+            .arg(&file)
+            .arg("-o")
+            .arg(&target)
+            .args(["--scale", scale])
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let bytes = fs::read(target).unwrap();
+        assert!(bytes.starts_with(signature));
+        if extension.eq_ignore_ascii_case("png") {
+            widths.push(u32::from_be_bytes(bytes[16..20].try_into().unwrap()));
         }
     }
+    assert!(widths[0] > 50);
+    assert_eq!(widths[1], widths[0] * 2);
+    let output = with_stdin(&["render", "-", "-o", "-"], b"classDiagram\nclass A\n");
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(String::from_utf8(output.stdout).unwrap().contains("<svg"));
+}
+
+#[test]
+fn render_pdf_writes_a_pdf_document() {
+    let temp = tempfile::tempdir().unwrap();
+    let file = fixture_dir().join("01-class-basic.mmd");
+    let target = temp.path().join("result.PDF");
+    let output = cli()
+        .arg("render")
+        .arg(file)
+        .arg("-o")
+        .arg(&target)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(fs::read(target).unwrap().starts_with(b"%PDF-"));
+}
+
+#[test]
+fn layout_prints_elements_and_writes_positions_idempotently() {
+    let temp = tempfile::tempdir().unwrap();
+    let file = temp.path().join("sequence.mmd");
+    let source = "sequenceDiagram\nparticipant A\nparticipant B\nA->>B: Ping\n";
+    fs::write(&file, source).unwrap();
+    let run = |write| cli().arg("layout").arg(&file).args(write).output().unwrap();
+    let read = run(None);
+    assert!(
+        read.status.success(),
+        "{}",
+        String::from_utf8_lossy(&read.stderr)
+    );
+    let elements: Value = serde_json::from_slice(&read.stdout).unwrap();
+    assert!(elements.as_array().unwrap().len() >= 3);
+    assert_eq!(fs::read_to_string(&file).unwrap(), source);
+    let write = run(Some("--write"));
+    assert!(
+        write.status.success(),
+        "{}",
+        String::from_utf8_lossy(&write.stderr)
+    );
+    assert_eq!(write.stdout, read.stdout);
+    let saved = fs::read_to_string(&file).unwrap();
+    assert!(saved.contains("%% @layout A ") && saved.contains("%% @layout B "));
+    assert_eq!(run(Some("--write")).stdout, read.stdout);
+    assert_eq!(fs::read_to_string(&file).unwrap(), saved);
+}
+
+#[test]
+fn render_reports_usage_diagnostics_and_io_statuses() {
+    let invalid = with_stdin(&["render", "-", "-o", "-", "--scale", "0"], b"");
+    assert_eq!(invalid.status.code(), Some(2));
+    let syntax = with_stdin(&["render", "-", "-o", "-"], b"flowchart TD\n");
+    assert_eq!(syntax.status.code(), Some(1));
+    assert_eq!(syntax.stdout, b"");
+    let missing = cli()
+        .arg("render")
+        .arg(fixture_dir().join("absent.mmd"))
+        .args(["-o", "-"])
+        .output()
+        .unwrap();
+    assert_eq!(missing.status.code(), Some(3));
 }
 
 #[test]

@@ -25,12 +25,16 @@ pub(crate) enum Msg<'a> {
     /// The editor's status line when no diagnostic is active.
     #[allow(dead_code, reason = "Reserved for the GUI status line")]
     Status(Status<'a>),
-    /// A recognized CLI subcommand that is not available yet.
-    NotImplemented(&'a str),
+    OutputExtension,
+    ExportScale,
+    CannotWriteStdin,
     /// GUI file arguments cannot be combined with a subcommand.
     FilesWithCommand,
     /// Failure to read the specified file or stdin (`-`).
-    ReadInput { file: &'a str, reason: &'a str },
+    ReadInput {
+        file: &'a str,
+        reason: &'a str,
+    },
     /// Failure to produce CLI output.
     WriteOutput(&'a str),
     #[cfg(feature = "gui")]
@@ -134,11 +138,21 @@ impl Msg<'_> {
             (Self::GuiStart(reason), Lang::Ko) => {
                 format!("oxiuml을 시작하지 못했습니다: {reason}").into()
             }
-            (Self::NotImplemented(command), Lang::En) => {
-                format!("'{command}' is not implemented yet.").into()
+            (Self::OutputExtension, Lang::En) => {
+                "Use a PNG, JPG, SVG, or PDF file extension.".into()
             }
-            (Self::NotImplemented(command), Lang::Ko) => {
-                format!("'{command}' 명령은 아직 구현되지 않았습니다.").into()
+            (Self::OutputExtension, Lang::Ko) => {
+                "PNG, JPG, SVG 또는 PDF 파일 확장자를 사용하세요.".into()
+            }
+            (Self::ExportScale, Lang::En) => {
+                "Export scale must be a positive finite number.".into()
+            }
+            (Self::ExportScale, Lang::Ko) => "내보내기 배율은 양의 유한한 수여야 합니다.".into(),
+            (Self::CannotWriteStdin, Lang::En) => {
+                "--write requires a file, not standard input.".into()
+            }
+            (Self::CannotWriteStdin, Lang::Ko) => {
+                "--write에는 표준 입력 대신 파일이 필요합니다.".into()
             }
             (Self::FilesWithCommand, Lang::En) => "Put file arguments after the subcommand.".into(),
             (Self::FilesWithCommand, Lang::Ko) => "파일 인수는 하위 명령 뒤에 입력하세요.".into(),

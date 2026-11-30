@@ -1,8 +1,10 @@
 mod actions;
 mod paint;
 mod scroll;
+mod text;
 
 pub(super) use actions::Alignment;
+pub(super) use text::InlineEdit;
 
 use eframe::egui::{self, Event, Pos2, Rect, Ui, Vec2};
 use oxiuml_diagram::{
@@ -43,14 +45,26 @@ impl App {
         };
         let popup_open =
             egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&response));
+        if ui.is_enabled() && !self.composing && !popup_open {
+            text::start(
+                &mut self.docs[self.active],
+                &response,
+                &theme,
+                RenderMeasure::new(&self.fonts),
+            );
+        }
         let events = ui.input(|i| i.events.clone());
-        if !self.composing && !popup_open {
+        if ui.is_enabled()
+            && self.docs[self.active].inline.is_none()
+            && !self.composing
+            && !popup_open
+        {
             for event in &events {
                 self.canvas_event(ui.ctx(), &response, event);
             }
         }
         let mut action = None;
-        if !self.composing {
+        if ui.is_enabled() && !self.composing && self.docs[self.active].inline.is_none() {
             response.context_menu(|ui| {
                 action = self.canvas_context_menu(ui);
             });
@@ -60,29 +74,15 @@ impl App {
         }
 
         let doc = &mut self.docs[self.active];
-        bars.show(ui, rect, &mut doc.view, !self.composing && !popup_open);
+        bars.show(
+            ui,
+            rect,
+            &mut doc.view,
+            ui.is_enabled() && doc.inline.is_none() && !self.composing && !popup_open,
+        );
         painter.rect_filled(rect, 0.0, paint::color(theme.active_canvas));
         if doc.canvas.displayed().elements().is_empty() {
-            let body = [
-                Label::Startup1,
-                Label::Startup2,
-                Label::Startup3,
-                Label::Startup4,
-                Label::Startup5,
-            ]
-            .map(|label| label.text(lang))
-            .join("\n");
-            let galley = painter.layout(
-                body,
-                egui::FontId::proportional(14.0),
-                paint::color(theme.foreground),
-                (rect.width() - 30.0).max(15.0),
-            );
-            painter.galley(
-                egui::pos2(rect.center().x - galley.size().x / 2.0, rect.top() + 25.0),
-                galley,
-                paint::color(theme.foreground),
-            );
+            startup(&painter, rect, &theme, lang);
         } else {
             paint::diagram(
                 &painter,
@@ -113,6 +113,9 @@ impl App {
             && let Some(cursor) = doc.gesture.cursor
         {
             ui.ctx().set_cursor_icon(cursor_icon(cursor));
+        }
+        if ui.is_enabled() {
+            text::show(doc, ui);
         }
     }
 
@@ -258,6 +261,29 @@ impl App {
     }
 }
 
+fn startup(painter: &egui::Painter, rect: Rect, theme: &Theme, lang: Lang) {
+    let body = [
+        Label::Startup1,
+        Label::Startup2,
+        Label::Startup3,
+        Label::Startup4,
+        Label::Startup5,
+    ]
+    .map(|label| label.text(lang))
+    .join("\n");
+    let galley = painter.layout(
+        body,
+        egui::FontId::proportional(14.0),
+        paint::color(theme.foreground),
+        (rect.width() - 30.0).max(15.0),
+    );
+    painter.galley(
+        egui::pos2(rect.center().x - galley.size().x / 2.0, rect.top() + 25.0),
+        galley,
+        paint::color(theme.foreground),
+    );
+}
+
 impl Document {
     pub(super) fn input(&mut self, event: InputEvent, size: Vec2) -> Option<Action> {
         let (gesture, effects) = interact::handle(
@@ -281,7 +307,7 @@ impl Document {
                 Effect::Shortcut(shortcut) => action = Some(Action::from(shortcut)),
                 Effect::Commit { edit } => {
                     if let Some(before) = self.gesture.before.take() {
-                        self.commit(before, &edit);
+                        self.commit(&before, &edit);
                     }
                 }
                 select @ Effect::Select(_) => self.canvas.edit(&select),

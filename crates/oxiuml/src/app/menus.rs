@@ -12,7 +12,10 @@ use super::{
     App,
     canvas::{self, Alignment},
 };
-use crate::i18n::{Label, Lang};
+use crate::{
+    export::Format,
+    i18n::{Label, Lang},
+};
 
 pub(super) enum Action {
     New,
@@ -21,6 +24,8 @@ pub(super) enum Action {
     Save,
     SaveAs,
     Export,
+    ExportDialog,
+    ExportAs(Format),
     Close,
     Exit,
     Undo,
@@ -173,6 +178,27 @@ impl App {
                 item(ui, text(Label::Close), Action::Close, true, &mut action);
                 self.recent_menu(ui, &mut action);
                 ui.separator();
+                let elements = !doc.canvas.displayed().elements().is_empty();
+                item(
+                    ui,
+                    text(Label::ExportMore),
+                    Action::ExportDialog,
+                    elements,
+                    &mut action,
+                );
+                ui.add_enabled_ui(elements, |ui| {
+                    ui.menu_button(text(Label::ExportAs), |ui| {
+                        for (label, format) in [
+                            ("JPG...", Format::Jpg),
+                            ("PDF...", Format::Pdf),
+                            ("PNG...", Format::Png),
+                            ("SVG...", Format::Svg),
+                        ] {
+                            item(ui, label, Action::ExportAs(format), true, &mut action);
+                        }
+                    });
+                });
+                ui.separator();
                 item(ui, text(Label::Exit), Action::Exit, true, &mut action);
             });
             ui.menu_button(text(Label::Edit), |ui| {
@@ -303,11 +329,13 @@ impl App {
             Action::New => self.add_document(String::new(), None),
             Action::Open => self.open_dialog(),
             Action::Recent(path) => self.open_file(&path),
-            Action::Save => self.save_file(false),
-            Action::SaveAs => self.save_file(true),
-            Action::Export => self.export_file(),
-            Action::Close => self.close_tab(self.active),
-            Action::Exit => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
+            Action::Save | Action::SaveAs => {
+                self.save_file(self.active, matches!(action, Action::SaveAs));
+            }
+            Action::Export | Action::ExportDialog => self.export_file(None),
+            Action::ExportAs(format) => self.export_file(Some(format)),
+            Action::Close => self.request_close_tab(self.active, ctx),
+            Action::Exit => self.request_close_window(ctx),
             Action::Undo => doc.replay(Direction::Undo),
             Action::Redo => doc.replay(Direction::Redo),
             Action::ZoomIn | Action::ZoomOut | Action::ZoomReset => {

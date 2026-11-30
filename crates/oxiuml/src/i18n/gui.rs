@@ -12,7 +12,13 @@ pub(crate) enum Label {
     Save,
     SaveAs,
     Export,
+    ExportMore,
+    ExportAs,
     Close,
+    ConfirmSave,
+    DiscardSource,
+    Cancel,
+    DiscardCanvas,
     Exit,
     Recent,
     Undo,
@@ -58,12 +64,13 @@ pub(crate) enum Label {
     MermaidFilter,
     PngFilter,
     JpgFilter,
+    SvgFilter,
+    PdfFilter,
     AllFiles,
     AccessError,
     ReplaceFile,
     EmptyExport,
     MmdOnly,
-    RasterOnly,
     SizeLimit,
     SizeCapped,
     InsufficientSpacing,
@@ -88,8 +95,14 @@ impl Label {
             Self::Open => ("Open...", "열기..."),
             Self::Save => ("Save as MMD", "MMD로 저장"),
             Self::SaveAs => ("Save MMD as...", "MMD로 다른 이름으로 저장..."),
-            Self::Export => ("Export PNG or JPG...", "PNG·JPG로 내보내기..."),
+            Self::Export => ("Export PNG, JPG, SVG, or PDF...", "PNG·JPG로 내보내기..."),
+            Self::ExportMore => ("Export...", "Export..."),
+            Self::ExportAs => ("Export as...", "Export as..."),
             Self::Close => ("Close", "Close"),
+            Self::ConfirmSave => ("Save", "저장"),
+            Self::DiscardSource => ("Don't Save", "저장 안 함"),
+            Self::Cancel => ("Cancel", "취소"),
+            Self::DiscardCanvas => ("Close Without Saving", "저장하지 않고 닫기"),
             Self::Exit => ("Exit", "Exit"),
             Self::Recent => ("Recent files", "Recent files"),
             Self::Undo => ("Undo", "실행 취소"),
@@ -138,6 +151,8 @@ impl Label {
             Self::MermaidFilter => ("Mermaid code (*.mmd)", "Mermaid 코드 (*.mmd)"),
             Self::PngFilter => ("PNG image (*.png)", "PNG 그림 (*.png)"),
             Self::JpgFilter => ("JPG image (*.jpg)", "JPG 그림 (*.jpg)"),
+            Self::SvgFilter => ("SVG image (*.svg)", "SVG 그림 (*.svg)"),
+            Self::PdfFilter => ("PDF document (*.pdf)", "PDF 문서 (*.pdf)"),
             Self::AllFiles => ("All files", "모든 파일"),
             Self::AccessError => ("File error", "파일 오류"),
             Self::ReplaceFile => (
@@ -149,10 +164,6 @@ impl Label {
                 "내보낼 그림이 없습니다. 먼저 코드를 입력해 그림을 그려 주세요.",
             ),
             Self::MmdOnly => ("Only .mmd files are supported.", ".mmd 파일만 지원합니다."),
-            Self::RasterOnly => (
-                "Use the .png, .jpg, or .jpeg extension.",
-                ".png, .jpg, .jpeg 확장자를 사용하세요.",
-            ),
             Self::SizeLimit => (
                 "The Mermaid source exceeds 5 MiB.",
                 "Mermaid 코드가 5 MiB를 초과합니다.",
@@ -193,6 +204,42 @@ impl Label {
         match lang {
             Lang::En => en,
             Lang::Ko => ko,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
+pub(crate) enum CloseQuestion {
+    Source,
+    Canvas,
+}
+
+impl CloseQuestion {
+    pub(crate) fn message(self, name: Option<&str>, lang: Lang) -> String {
+        match (self, name, lang) {
+            (Self::Source, Some(name), Lang::En) => format!("Save the changes to {name}?"),
+            (Self::Source, Some(name), Lang::Ko) => {
+                format!("변경 내용을 {name}에 저장하시겠습니까?")
+            }
+            (Self::Source, None, Lang::En) => {
+                "This new diagram has no saved file.\nSave the changes?".into()
+            }
+            (Self::Source, None, Lang::Ko) => {
+                "아직 파일로 저장하지 않은 새 다이어그램입니다.\n변경 내용을 저장하시겠습니까?"
+                    .into()
+            }
+            (Self::Canvas, name, Lang::En) => {
+                let name = name.unwrap_or("this new diagram");
+                format!(
+                    "There are direct canvas edits in {name}.\n(For example, box colors or sizes, added or deleted elements, or line shapes.)\n\nAn .mmd file stores only the Mermaid code. You lose these edits if you close the diagram.\n\nTo keep a copy of the current diagram, select Cancel.\nUse File > Export (Ctrl+E) to save the diagram to a file."
+                )
+            }
+            (Self::Canvas, name, Lang::Ko) => {
+                let name = name.unwrap_or("이 새 다이어그램");
+                format!(
+                    "{name}에 캔버스에서 직접 바꾼 내용이 있습니다.\n(상자의 색·크기, 직접 추가하거나 지운 요소, 선 모양 등)\n\n.mmd 파일에는 Mermaid 코드만 저장되므로 이 내용은 닫으면 사라집니다.\n\n지금 보이는 그림이 필요하면 [취소]를 누른 뒤\nFile > PNG·JPG로 내보내기(Ctrl+E)로 그림 파일을 저장하세요."
+                )
+            }
         }
     }
 }

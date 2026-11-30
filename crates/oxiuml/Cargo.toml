@@ -11,17 +11,18 @@ workspace = true
 
 [features]
 default = ["gui"]
-gui = ["dep:eframe", "dep:rfd", "dep:directories", "dep:toml", "dep:tempfile", "dep:oxiuml-diagram", "dep:oxiuml-sync", "dep:oxiuml-render"]
+gui = ["dep:eframe", "dep:rfd", "dep:directories", "dep:toml", "dep:getrandom"]
 
 [dependencies]
 eframe = { workspace = true, optional = true }
 rfd = { workspace = true, optional = true }
 directories = { workspace = true, optional = true }
 toml = { workspace = true, optional = true }
-tempfile = { workspace = true, optional = true }
-oxiuml-diagram = { workspace = true, optional = true }
-oxiuml-sync = { workspace = true, optional = true }
-oxiuml-render = { workspace = true, optional = true, features = ["raster"] }
+getrandom = { version = "0.4", optional = true }
+tempfile.workspace = true
+oxiuml-diagram.workspace = true
+oxiuml-sync.workspace = true
+oxiuml-render = { workspace = true, features = ["raster", "svg", "pdf"] }
 anyhow.workspace = true
 clap.workspace = true
 oxiuml-syntax.workspace = true

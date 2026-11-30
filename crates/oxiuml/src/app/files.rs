@@ -1,21 +1,14 @@
 use std::{
     fs::{self, File},
-    io::{self, Read, Write},
+    io::{self, Read},
     path::Path,
 };
 
-pub(super) const MAX_BYTES: usize = 5 * 1024 * 1024;
+pub(super) use crate::storage::{MAX_BYTES, normalize, replace, save_source as save};
 
 pub(super) fn is_mmd(path: &Path) -> bool {
     path.extension()
         .is_some_and(|extension| extension.eq_ignore_ascii_case("mmd"))
-}
-
-pub(super) fn normalize(code: &str) -> String {
-    code.strip_prefix('\u{feff}')
-        .unwrap_or(code)
-        .replace("\r\n", "\n")
-        .replace('\r', "\n")
 }
 
 pub(super) fn read(path: &Path) -> io::Result<String> {
@@ -31,24 +24,12 @@ pub(super) fn read(path: &Path) -> io::Result<String> {
     Ok(normalize(&data))
 }
 
-pub(super) fn save(path: &Path, code: &str) -> io::Result<()> {
-    let code = normalize(code);
-    if code.len() > MAX_BYTES {
-        return Err(io::Error::from(io::ErrorKind::FileTooLarge));
-    }
-    replace(path, code.as_bytes())
-}
-
-pub(super) fn replace(path: &Path, bytes: &[u8]) -> io::Result<()> {
-    let directory = path
-        .parent()
-        .filter(|p| !p.as_os_str().is_empty())
-        .unwrap_or_else(|| Path::new("."));
-    let mut file = tempfile::NamedTempFile::new_in(directory)?;
-    file.write_all(bytes)?;
-    file.as_file().sync_all()?;
-    file.persist(path).map_err(|error| error.error)?;
-    Ok(())
+pub(super) fn same_file(a: &Path, b: &Path) -> bool {
+    a == b
+        || fs::canonicalize(a)
+            .ok()
+            .zip(fs::canonicalize(b).ok())
+            .is_some_and(|(a, b)| a == b)
 }
 
 pub(super) fn existing(path: &Path) -> io::Result<std::path::PathBuf> {

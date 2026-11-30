@@ -15,7 +15,10 @@ use crate::{
     interact::{Commit, Effect},
 };
 
+mod pin;
 mod styles;
+
+pub use pin::{pin_boxes, pin_canvas};
 
 /// A planned writeback for one completed gesture or canvas command.
 #[derive(Clone, Debug, Default, PartialEq)]

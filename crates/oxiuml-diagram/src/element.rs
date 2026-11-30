@@ -179,3 +179,56 @@ mod tests {
         assert!(layout.get(&ElementKey::Manual(2)).is_none());
     }
 }
+
+impl std::fmt::Display for ElementKey {
+    /// Writes the key in the form of the original program, for example
+    /// `class:Animal`, `relation:<id>`, `participant:A` or `message:4`.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Class(name) => write!(f, "class:{name}"),
+            Self::Relation(id) => write!(f, "relation:{id}"),
+            Self::UnpinnedRelation(index) => write!(f, "relation#{index}"),
+            Self::Participant(name) => write!(f, "participant:{name}"),
+            Self::Lifeline(name) => write!(f, "lifeline:{name}"),
+            Self::Message(StatementId(i)) => write!(f, "message:{i}"),
+            Self::Activation(StatementId(i)) => write!(f, "activation:{i}"),
+            Self::Frame(StatementId(i)) => write!(f, "frame:{i}"),
+            Self::Divider(StatementId(i)) => write!(f, "divider:{i}"),
+            Self::Note(StatementId(i)) => write!(f, "note:{i}"),
+            Self::Manual(id) => write!(f, "manual:{id}"),
+        }
+    }
+}
+
+impl std::fmt::Display for ElementKind {
+    /// Writes the `UMLet` element identifier, as in `.uxf` files.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Self::Class => "UMLClass",
+            Self::Generic => "UMLGeneric",
+            Self::Frame => "UMLFrame",
+            Self::Note => "UMLNote",
+            Self::Relation => "Relation",
+        })
+    }
+}
+
+#[cfg(test)]
+mod display_tests {
+    use super::{ElementKey, ElementKind, StatementId};
+    use oxiuml_syntax::NodeName;
+
+    #[test]
+    fn keys_and_kinds_use_the_original_spelling() {
+        assert_eq!(
+            ElementKey::Class(NodeName::from("Animal")).to_string(),
+            "class:Animal"
+        );
+        assert_eq!(ElementKey::Message(StatementId(4)).to_string(), "message:4");
+        assert_eq!(
+            ElementKey::Lifeline(NodeName::from("A")).to_string(),
+            "lifeline:A"
+        );
+        assert_eq!(ElementKind::Generic.to_string(), "UMLGeneric");
+    }
+}

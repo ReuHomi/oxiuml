@@ -194,7 +194,7 @@ pub fn read(parsed: &Parsed) -> Directives {
     result
 }
 
-fn declarations(parsed: &Parsed) -> Vec<(Span, &NodeName)> {
+pub(crate) fn declarations(parsed: &Parsed) -> Vec<(Span, &NodeName)> {
     match &parsed.diagram {
         Ok(Diagram::Class(class)) => class
             .classes
@@ -222,11 +222,17 @@ pub fn renames(old: &Parsed, new: &Parsed) -> Vec<(NodeName, NodeName)> {
         return Vec::new();
     }
     let before = declarations(old);
-    declarations(new)
-        .into_iter()
+    let after = declarations(new);
+    after
+        .iter()
         .filter_map(|(span, name)| {
-            let (_, previous) = before.iter().find(|(prior, _)| *prior == span)?;
-            (*previous != name).then(|| ((*previous).clone(), name.clone()))
+            // A replacement may change the declaration's length. Its starting
+            // line and column still identify the slot, even when earlier lines grow.
+            let (_, previous) = before.iter().find(|(prior, _)| {
+                prior.start.line == span.start.line && prior.start.col == span.start.col
+            })?;
+            (!before.iter().any(|(_, n)| n == name) && !after.iter().any(|(_, n)| n == previous))
+                .then(|| ((*previous).clone(), (*name).clone()))
         })
         .collect()
 }

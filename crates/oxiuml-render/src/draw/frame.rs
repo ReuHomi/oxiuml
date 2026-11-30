@@ -18,6 +18,25 @@ use super::{
 };
 
 pub(super) fn draw(element: &Element, theme: &Theme, measure: RenderMeasure<'_>) -> DisplayList {
+    let parts = draw_parts(element, theme, measure);
+    let mut output = DisplayList::new();
+    append(&mut output, &parts.outline);
+    append(&mut output, &parts.title);
+    append(&mut output, &parts.body);
+    output
+}
+
+pub(super) struct FrameParts {
+    pub(super) outline: DisplayList,
+    pub(super) title: DisplayList,
+    pub(super) body: DisplayList,
+}
+
+pub(super) fn draw_parts(
+    element: &Element,
+    theme: &Theme,
+    measure: RenderMeasure<'_>,
+) -> FrameParts {
     let panel = &element.panel;
     let size = font_size(panel);
     let ink_height = line_height(measure, size);
@@ -29,16 +48,28 @@ pub(super) fn draw(element: &Element, theme: &Theme, measure: RenderMeasure<'_>)
     let title = &panel.lines[..title_end];
     let title_height = title_height(title, ink_height);
     let tab_right = max_title_width(title, measure, size) + 0.6 * title_height;
-    let mut output = DisplayList::new();
-    draw_outline(element, theme, title_height, tab_right, &mut output);
+    let mut outline = DisplayList::new();
+    draw_outline(element, theme, title_height, tab_right, &mut outline);
     let text = FrameText {
         measure,
         size,
         ink_height,
     };
-    draw_title(element, theme, text, title, &mut output);
-    draw_body(element, theme, text, title_end, title_height, &mut output);
-    output
+    let mut title_shapes = DisplayList::new();
+    draw_title(element, theme, text, title, &mut title_shapes);
+    let mut body = DisplayList::new();
+    draw_body(element, theme, text, title_end, title_height, &mut body);
+    FrameParts {
+        outline,
+        title: title_shapes,
+        body,
+    }
+}
+
+fn append(output: &mut DisplayList, part: &DisplayList) {
+    for shape in part.shapes() {
+        output.push(shape.clone());
+    }
 }
 
 #[derive(Clone, Copy)]

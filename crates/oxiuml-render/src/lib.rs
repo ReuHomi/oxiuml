@@ -4,15 +4,22 @@
 
 #![forbid(unsafe_code)]
 
+mod content;
 mod display;
 mod draw;
 mod fonts;
 mod measure;
 mod metrics;
 
+#[cfg(feature = "pdf")]
+mod pdf;
+#[cfg(feature = "svg")]
+mod svg;
+
 #[cfg(feature = "raster")]
 mod raster;
 
+pub use content::ContentRect;
 pub use display::{
     DashPattern, DisplayList, LineCap, LineJoin, Paint, PathSegment, Point, Rect, Rgba, Shape,
     Stroke,
@@ -54,4 +61,10 @@ impl Default for FontSpec {
 }
 
 #[cfg(feature = "raster")]
-pub use raster::{ContentRect, RasterError, RasterImage, rasterize};
+pub use raster::{RasterError, RasterImage, rasterize};
+
+#[cfg(feature = "svg")]
+pub use svg::export_svg;
+
+#[cfg(feature = "pdf")]
+pub use pdf::{PdfError, export_pdf};

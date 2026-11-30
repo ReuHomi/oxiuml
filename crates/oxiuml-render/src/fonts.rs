@@ -115,6 +115,17 @@ impl Fonts {
         }
         self.primary(bold, italic)
     }
+
+    pub(crate) fn file_for_char(&self, character: char, bold: bool, italic: bool) -> (&Path, bool) {
+        for family in &self.families {
+            let (face, synthetic_oblique) = family.style_face(bold, italic);
+            if face.font.glyph_id(character).0 != 0 {
+                return (&face.path, synthetic_oblique);
+            }
+        }
+        let (face, synthetic_oblique) = self.families[0].style_face(bold, italic);
+        (&face.path, synthetic_oblique)
+    }
 }
 
 impl FontFamily {

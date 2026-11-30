@@ -6,6 +6,9 @@ Drawing, text measurement and export for oxiuml.
 - `Metrics` and `RenderMeasure` give unhinted advances. They match all 926 rows of the original measurement table within 0.000006 px.
 - `draw` / `draw_layout` turn `oxiuml_diagram::Element` values into a renderer-neutral `DisplayList` by the rules in `docs/design/02-rendering.md`.
 - `rasterize` (feature `raster`) draws a display list with tiny-skia under the Java2D conventions of the original program and exports PNG and JPG.
+- `export_svg` (feature `svg`) writes a white-backed, scaled SVG with XML-safe text and explicit system font fallbacks.
+- `export_pdf` (feature `pdf`) writes vector geometry and embeds/subsets the loaded system fonts; PDF uses 0.75 pt per document pixel.
+- `ContentRect` is shared by all export back ends and describes content bounds before the standard 20 px padding.
 
 ## Reference comparison
 

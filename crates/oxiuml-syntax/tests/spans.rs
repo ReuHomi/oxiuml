@@ -43,10 +43,7 @@ fn reported_spans(parsed: &Parsed) -> Vec<Span> {
 #[test]
 fn all_fixture_spans_select_original_trimmed_utf16() {
     let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    for directory in [
-        "docs/design/ref/parse",
-        "_ref/easy-uml/docs/contracts/examples",
-    ] {
+    for directory in ["docs/design/ref/parse", "docs/design/ref/contracts"] {
         for path in fs::read_dir(base.join(directory))
             .unwrap()
             .map(|e| e.unwrap().path())

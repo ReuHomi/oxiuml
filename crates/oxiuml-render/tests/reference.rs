@@ -1,6 +1,7 @@
-#![cfg(feature = "raster")]
-
 //! Integration tests that compare `UMLet` fixture exports to source PNGs.
+//!
+//! The original reference images use the Windows fonts Arial and Malgun Gothic.
+#![cfg(all(windows, feature = "raster"))]
 
 use std::{error::Error, fmt::Write as _, fs, path::PathBuf};
 

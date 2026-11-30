@@ -16,8 +16,8 @@ use oxiuml_syntax::{
 
 fn fixture(number: u8) -> &'static str {
     match number {
-        6 => include_str!("../../../_ref/easy-uml/docs/contracts/examples/06-seq-basic.mmd"),
-        7 => include_str!("../../../_ref/easy-uml/docs/contracts/examples/07-seq-blocks.mmd"),
+        6 => include_str!("../../../docs/design/ref/contracts/06-seq-basic.mmd"),
+        7 => include_str!("../../../docs/design/ref/contracts/07-seq-blocks.mmd"),
         _ => unreachable!(),
     }
 }

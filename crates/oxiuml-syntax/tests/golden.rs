@@ -7,8 +7,7 @@ use std::{fs, path::Path};
 
 #[test]
 fn schema_1_goldens() {
-    let dir =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../_ref/easy-uml/docs/contracts/examples");
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/design/ref/contracts");
     let mut inputs: Vec<_> = fs::read_dir(&dir)
         .unwrap_or_else(|err| panic!("{}: {err}", dir.display()))
         .map(|entry| entry.unwrap().path())

@@ -179,13 +179,10 @@ fn windows_reference_layouts_match() {
     fixtures.sort();
     for path in fixtures {
         let stem = path.file_stem().unwrap().to_str().unwrap();
-        let source = [
-            "_ref/easy-uml/docs/contracts/examples",
-            "tools/refcapture/extra",
-        ]
-        .iter()
-        .map(|dir| root.join(dir).join(format!("{stem}.mmd")))
-        .find(|p| p.is_file());
+        let source = ["docs/design/ref/contracts", "tools/refcapture/extra"]
+            .iter()
+            .map(|dir| root.join(dir).join(format!("{stem}.mmd")))
+            .find(|p| p.is_file());
         let Some(source) = source else {
             continue;
         };

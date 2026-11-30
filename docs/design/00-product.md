@@ -9,7 +9,7 @@
 
 The application replaces the original with one Rust executable. It has the same purpose as the original in the presentation:
 
-> Draw UML diagrams from code. Adjust the diagrams on the canvas. Professor Choi Dong-bin uses the diagrams in research papers.
+> Draw UML diagrams from code. Adjust the diagrams on the canvas. The original users put the diagrams into research papers.
 
 - Mermaid lets the user write a complete diagram quickly. The user cannot move its elements by hand. One line edit can change the full layout.
 - UMLet lets the user edit elements by hand. The user must create each element separately.

@@ -1,4 +1,4 @@
-# oxiuml
+# oxiuml (easy-uml-rs-rewrite)
 
 Draw UML with Mermaid code. Refine it by hand. Keep both in one file.
 

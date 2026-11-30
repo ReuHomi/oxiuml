@@ -1,4 +1,4 @@
-# oxiuml
+# oxiuml (easy-uml-rs-rewrite)
 
 Mermaid 코드로 UML을 그리고, 손으로 다듬고, 한 파일에 함께 저장합니다.
 

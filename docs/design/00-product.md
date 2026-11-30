@@ -2,7 +2,7 @@
 
 - Status: Draft (for review).
 - Original baseline: `ReuHomi/easy-uml` at `main` commit `5a3f233` (2026-11-28), slides v4 and script v3 (presentation: 2026-11-30).
-- Product name: Not decided. This document uses the work name **oxiuml**.
+- Product name: **oxiuml** (decided 2026-11-30).
 - The [architecture](<05-architecture.md>) takes precedence if the specifications disagree.
 
 ## 1. Product definition
@@ -89,7 +89,7 @@ All original requirements apply.
 
 | Item | Decision |
 | --- | --- |
-| Name | The final name is not decided. The work name is **oxiuml** (oxide + UML). Replace the work name in all crates and configuration references when the final name is available. |
+| Name | **oxiuml** (oxide + UML). Decided on 2026-11-30. |
 | UI shell style | Use the standard egui look. Keep the code editor on the left, the canvas on the right, the tabs, and the status line. Keep the applicable menu items, shortcuts, and Korean text. Match the original diagram appearance on the canvas. |
 | `.uxf` | Do not include it as an application feature. It is a UMLet XML format for UMLet, Umletino, and the UMLet VS Code extension. Save the diagram in one `.mmd` file. Only tests read reference `.uxf` files. |
 | File open when the application is open | Open the files in tabs in the existing window, as in the original. |

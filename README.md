@@ -1,72 +1,111 @@
-# easy-uml-rs (oxiuml)
+# oxiuml
 
-A Rust rewrite of [easy-uml](https://github.com/ReuHomi/easy-uml), a Mermaid class and sequence diagram editor with a UMLet-style canvas. **oxiuml** is the working name; the final name is undecided.
+Draw UML with Mermaid code. Refine it by hand. Keep both in one file.
 
-**Status: alpha.** All planned features work on Windows. macOS and Linux builds pass CI but have no manual check yet. The product name is not final.
+[![CI](https://github.com/ReuHomi/oxiuml/actions/workflows/ci.yml/badge.svg)](https://github.com/ReuHomi/oxiuml/actions/workflows/ci.yml)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
+
+[한국어](README.ko.md)
+
+![oxiuml: Mermaid code on the left, the diagram on the right](docs/images/screenshot.png)
 
 ## Features
 
-- Write Mermaid `classDiagram` or `sequenceDiagram` code on the left. The diagram appears on the right after 0.3 s.
-- Drag boxes, resize them, bend lines, change colors and font sizes. Attached lines follow the boxes. Each canvas edit becomes one line in the code (`%% @layout`, `@size`, `@font`, `@route`, `@style`, or a Mermaid `style` statement).
-- Double-click a class name, member or participant label to edit it on the canvas. A rename moves the related layout lines.
-- Save one `.mmd` file. It opens again with the same picture.
-- Export PNG, JPG, SVG or PDF.
-- English and Korean UI (Settings > Language). English is the default.
-- One executable. No Java, no Node.js, no network.
-
-The diagram drawing matches the original easy-uml program: the layout of all 12 reference diagrams matches element by element, and the drawings pass a pixel comparison with the original PNG files. See [Verification](<docs/design/06-verification.md>).
+- Class and sequence diagrams from Mermaid code. The diagram is drawn again 0.3 s after you stop typing.
+- Lines stay attached when you drag boxes.
+- Every canvas edit becomes one line of code: position, size, font size, color, and line bends.
+- Edit class names, members and participant labels directly on the canvas. A rename keeps the layout.
+- One undo history for the code and the canvas.
+- Export PNG, JPG, SVG and PDF.
+- English and Korean user interface.
+- One executable. No Java, no Node.js, no network access.
 
 ## Install
 
-Download a package from the GitHub Releases page, extract it, and run `oxiuml`. See [Install](<docs/install.md>).
+Download a package from the Releases page, extract it, and run `oxiuml`. See [docs/install.md](docs/install.md).
 
-| | Original easy-uml (Windows ZIP) | oxiuml |
-| --- | ---: | ---: |
-| Download size | 143 MB | 5.4 MB |
-| Startup to first frame | not measured (JVM + Node) | 281 ms |
-| Parse and lay out 50 classes | 3 s limit in its tests | 1.9 ms |
+|                                  | easy-uml (Java + Node.js) |  oxiuml |
+| -------------------------------- | ------------------------: | ------: |
+| Windows download                 |                    143 MB |  5.4 MB |
+| Start to first frame             |                         — |  281 ms |
+| Parse and lay out 50 classes     |      3 s limit in tests   |  1.9 ms |
 
-Details: [Performance](<docs/performance.md>).
+Measurement details: [docs/performance.md](docs/performance.md).
 
-## Build
+To build from source:
 
 ```sh
 cargo build --release
 ```
 
-The executable is `target/release/oxiuml` (or `oxiuml.exe`). To make a release package, run `scripts/package.ps1` on Windows or `scripts/package.sh` on macOS and Linux.
-## Command line
+## Usage
 
-The same executable has a command line interface ([specification](<docs/design/05-architecture.md#6-command-line-interface>)):
+Write Mermaid code in the left pane. The diagram appears on the right. Edit the diagram with the mouse; the code follows.
 
-```text
-oxiuml [FILES]...                         Open the GUI. Open FILES as tabs.
-oxiuml check <FILE>                       Parse. Print diagnostics. Exit code 0 or 1.
-oxiuml parse <FILE> [--pretty]            Print the model as JSON (schema 1).
-oxiuml render <FILE> -o <OUT> [--scale N] Export. The extension of OUT selects PNG, JPG, SVG, or PDF.
-oxiuml layout <FILE> [--write]            Print the element list. With --write, add @layout for all boxes.
-Global options: --lang <en|ko>, --quiet, --version, --help
+| On the canvas                         | Line added or changed in the code   |
+| ------------------------------------- | ----------------------------------- |
+| Drag a box                            | `%% @layout Name x y`               |
+| Resize a box                          | `%% @size Name width height`        |
+| Change the font size (right-click)    | `%% @font Name 18`                  |
+| Change a class color (right-click)    | `style Name fill:#…,stroke:#…`      |
+| Change a sequence element color       | `%% @style …`                       |
+| Bend a line or move its end           | `%% @route …`                       |
+| "Reset to Automatic Route" (right-click a line) | the `@route` line is removed |
+| Double-click a name or member         | the text in the code changes        |
+
+Shortcuts (Cmd on macOS): `Ctrl+N` new, `Ctrl+O` open, `Ctrl+S` save, `Ctrl+Shift+S` save as, `Ctrl+E` export, `Ctrl+W` close, `Ctrl+Z` undo, `Ctrl+Y` redo, `Ctrl+F` search, `Ctrl`+mouse wheel zoom. Hold `Shift` while dragging to move a box without its lines.
+
+Language: **Settings > Language**, or `--lang ko` on the command line.
+
+## File format
+
+A diagram is one UTF-8 `.mmd` file with Mermaid code. Manual changes are stored as Mermaid comments (`%%`) or standard `style` statements:
+
+```mermaid
+classDiagram
+  %% @layout Animal 20 20
+  %% @size Animal 160 80
+  %% @route Animal Dog extension none solid 0 bottom:54 190,120 top:41
+  Animal <|-- Dog
+  style Animal fill:#ffeecc
 ```
 
-Use `-` as `FILE` to read stdin. Where `-o` applies, `-o -` writes to stdout (SVG and JSON only). Diagnostics go to stderr as `FILE:LINE:COLUMN: message`. Exit codes: `0` success, `1` diagnostics, `2` usage error, `3` I/O error.
+Other Mermaid tools ignore the `%%` lines and show the same diagram without the manual layout. The grammar of each line is in [docs/design/contracts-ext.md](docs/design/contracts-ext.md).
 
-## Workspace layout
+## What it draws
 
-| Path | Role |
-| --- | --- |
-| `crates/oxiuml-syntax` | Mermaid parser and typed model with source spans |
-| `crates/oxiuml-sync` | Comment directives and source edits |
-| `crates/oxiuml-diagram` | Layout, interaction, and document history |
-| `crates/oxiuml-render` | Drawing, text measurement, and export |
-| `crates/oxiuml` | GUI, CLI, files, settings, and translations |
-| [Design specifications](<docs/design/>) | Architecture and product specifications |
-| [Reference data](<docs/design/ref/>) | Output from the original program for tests |
+| Class diagrams | Sequence diagrams |
+| -------------- | ----------------- |
+| Classes, fields, methods, generics, annotations, static and abstract members | Participants, actors, aliases |
+| Inheritance, realization, composition, aggregation, association, dependency, lollipop interfaces | All 10 message arrow types |
+| Multiplicities and labels | Activation bars |
+| Colors from `style`, `classDef`, `cssClass` and `:::` | `loop`, `alt`/`else`, `opt`, `par`/`and`, `critical`/`option`, `break` |
+| `direction TB`, `BT`, `LR`, `RL` | Notes (left of, right of, over) |
+
+Not drawn: namespace frames, `autonumber`, `box`, `create`/`destroy`, `rect` colors, links and click events. Other diagram types are not supported.
+
+## Command line
+
+The same executable has a command line interface:
+
+```sh
+oxiuml diagram.mmd                      # open in the GUI
+oxiuml check diagram.mmd                # report syntax errors (exit code 1 if any)
+oxiuml render diagram.mmd -o out.pdf    # export PNG, JPG, SVG or PDF (by extension)
+oxiuml parse diagram.mmd --pretty       # print the model as JSON
+oxiuml layout diagram.mmd --write       # pin all boxes with @layout lines
+```
+
+Use `-` as the file name to read standard input. Global options: `--lang <en|ko>`, `--quiet`, `--version`, `--help`.
 
 ## License and credits
 
-This project is licensed under **GPL-3.0-or-later**.
+oxiuml is licensed under the GNU General Public License v3.0 or later. See [LICENSE](LICENSE).
 
-- [easy-uml](https://github.com/ReuHomi/easy-uml), by Dankook University's 2026-2 Software Engineering Team 3, is the original application.
-- [UMLet](https://www.umlet.com/) (GPL-3) is the basis of the original canvas and its diagram conventions.
-- [merman](https://crates.io/crates/merman-core) (MIT or Apache-2.0) provides the Rust implementation of Mermaid semantics.
-- [Mermaid](https://mermaid.js.org/) defines the diagram language.
+oxiuml is a Rust rewrite of [easy-uml](https://github.com/ReuHomi/easy-uml), a team project. The rewrite makes the program lighter and removes most of its dependencies (Java, Node.js and the UMLet code base). It is a personal toy project, made for fun and to explore Rust. It has no relation to the easy-uml team or to any school.
+
+- [easy-uml](https://github.com/ReuHomi/easy-uml): the original application and its diagram conventions.
+- [UMLet](https://www.umlet.com/) (GPL-3.0): the drawing style of the diagram elements.
+- [merman](https://crates.io/crates/merman-core) (MIT or Apache-2.0): Mermaid semantics in Rust.
+- [Mermaid](https://mermaid.js.org/): the diagram language.
+- [egui](https://github.com/emilk/egui), [tiny-skia](https://github.com/linebender/tiny-skia), [krilla](https://github.com/LaurenzV/krilla) and the other crates in `Cargo.lock`.

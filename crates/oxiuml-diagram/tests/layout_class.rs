@@ -13,20 +13,14 @@ use oxiuml_diagram::{
 use oxiuml_sync::{Directives, relation_ids};
 use oxiuml_syntax::{ClassDiagram, Diagram, RelationEnd, parse};
 
-const BASIC: &str =
-    include_str!("../../../_ref/easy-uml/docs/contracts/examples/01-class-basic.mmd");
-const RELATIONS: &str =
-    include_str!("../../../_ref/easy-uml/docs/contracts/examples/02-class-relations.mmd");
-const DUPLICATE: &str =
-    include_str!("../../../_ref/easy-uml/docs/contracts/examples/03-class-duplicate.mmd");
-const EXTRAS: &str =
-    include_str!("../../../_ref/easy-uml/docs/contracts/examples/04-class-extras.mmd");
-const NAMESPACE: &str =
-    include_str!("../../../_ref/easy-uml/docs/contracts/examples/05-class-namespace.mmd");
-const LOLLIPOP: &str =
-    include_str!("../../../_ref/easy-uml/docs/contracts/examples/10-class-lollipop.mmd");
+const BASIC: &str = include_str!("../../../docs/design/ref/contracts/01-class-basic.mmd");
+const RELATIONS: &str = include_str!("../../../docs/design/ref/contracts/02-class-relations.mmd");
+const DUPLICATE: &str = include_str!("../../../docs/design/ref/contracts/03-class-duplicate.mmd");
+const EXTRAS: &str = include_str!("../../../docs/design/ref/contracts/04-class-extras.mmd");
+const NAMESPACE: &str = include_str!("../../../docs/design/ref/contracts/05-class-namespace.mmd");
+const LOLLIPOP: &str = include_str!("../../../docs/design/ref/contracts/10-class-lollipop.mmd");
 const INLINE_STYLE: &str =
-    include_str!("../../../_ref/easy-uml/docs/contracts/examples/11-class-inline-style.mmd");
+    include_str!("../../../docs/design/ref/contracts/11-class-inline-style.mmd");
 const FIXTURES: [&str; 7] = [
     BASIC,
     RELATIONS,

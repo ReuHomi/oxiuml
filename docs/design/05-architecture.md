@@ -2,7 +2,7 @@
 
 - Status: Approved for implementation (2026-11-29).
 - Language: ASD-STE100 (Simplified Technical English).
-- Product name: not decided. This document uses the work name `oxiuml`. A single search-and-replace changes it later.
+- Product name: `oxiuml` (decided 2026-11-30).
 - Related documents: 00 (product), 01 (UI shell), 02 (rendering), 03 (interaction), 04 (pipeline), 06 (verification), 07 (roadmap).
 
 ## 1. Principles
@@ -173,4 +173,4 @@ Add a dependency only when a phase needs it. Write the reason in the pull reques
 | Single instance | A second start opens its files as tabs in the first window. |
 | UI language | English and Korean. Default English. Setting in the settings file and in the GUI. |
 | Documentation and pull requests | English. Specifications use ASD-STE100. |
-| Product name | Not decided. Work name `oxiuml`. |
+| Product name | `oxiuml` (decided 2026-11-30). |

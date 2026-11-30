@@ -1,0 +1,31 @@
+classDiagram
+  class Library {
+    +String name
+    +addBook(Book b) void
+    +findByAuthor(String a) List~Book~
+  }
+  class Book {
+    +String title
+    +String isbn
+  }
+  class Author {
+    +String name
+  }
+  class Member {
+    +String id
+    +borrow(Book b) Loan
+  }
+  class Loan {
+    +Date due
+    +isLate() bool
+  }
+  class Searchable {
+    <<interface>>
+    +search(String q) List~Book~
+  }
+  Library o-- Book
+  Book "*" --> "1..*" Author : written by
+  Member "1" --> "*" Loan : has
+  Loan --> Book
+  Searchable <|.. Library
+  style Library fill:#e8f0fe,stroke:#2f5fa7

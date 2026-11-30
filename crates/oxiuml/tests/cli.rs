@@ -18,7 +18,7 @@ fn cli() -> Command {
 fn fixture_dir() -> &'static Path {
     Path::new(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../_ref/easy-uml/docs/contracts/examples"
+        "/../../docs/design/ref/contracts"
     ))
 }
 

@@ -35,7 +35,7 @@ fn language_codes_are_exact_and_default_to_english() {
 #[test]
 fn class_error_uses_preceding_text_and_one_based_column() {
     let source = SourceText::new(include_str!(
-        "../../../../_ref/easy-uml/docs/contracts/examples/08-error-class.mmd"
+        "../../../../docs/design/ref/contracts/08-error-class.mmd"
     ));
     let errors = oxiuml_syntax::parse(source.as_str()).diagram.unwrap_err();
     let error = &errors[0];

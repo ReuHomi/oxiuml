@@ -1,13 +1,17 @@
 //! oxiuml: command line interface and GUI.
-#![forbid(unsafe_code)]
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
+#![deny(unsafe_code)]
 
 #[cfg(feature = "gui")]
 mod app;
 mod cli;
 mod commands;
+mod console;
 mod diagnostics;
 mod export;
 mod i18n;
+#[cfg(feature = "gui")]
+mod startup;
 mod storage;
 
 use std::{
@@ -24,6 +28,9 @@ use cli::{Cli, Failure};
 use i18n::{Lang, Msg};
 
 fn main() -> ExitCode {
+    #[cfg(feature = "gui")]
+    startup::begin();
+    console::attach_parent_if_cli(&std::env::args_os().collect::<Vec<_>>());
     let cli = match parse_cli() {
         Ok(cli) => cli,
         Err(error) => {

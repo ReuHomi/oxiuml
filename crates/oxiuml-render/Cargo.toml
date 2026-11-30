@@ -5,6 +5,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+repository.workspace = true
 
 [lints]
 workspace = true
@@ -26,3 +27,16 @@ krilla = { version = "=0.8.2", default-features = false, features = ["simple-tex
 [dev-dependencies]
 quick-xml.workspace = true
 oxiuml-diagram = { workspace = true, features = ["umlet-text"] }
+criterion.workspace = true
+oxiuml-syntax.workspace = true
+oxiuml-sync.workspace = true
+tempfile.workspace = true
+
+[[bench]]
+name = "draw"
+harness = false
+
+[[bench]]
+name = "export"
+harness = false
+required-features = ["raster"]

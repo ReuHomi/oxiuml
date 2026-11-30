@@ -7,10 +7,8 @@ use oxiuml_diagram::{
 };
 use oxiuml_syntax::{Diagram, Statement};
 
-const BASIC: &str =
-    include_str!("../../../../_ref/easy-uml/docs/contracts/examples/06-seq-basic.mmd");
-const BLOCKS: &str =
-    include_str!("../../../../_ref/easy-uml/docs/contracts/examples/07-seq-blocks.mmd");
+const BASIC: &str = include_str!("../../../../docs/design/ref/contracts/06-seq-basic.mmd");
+const BLOCKS: &str = include_str!("../../../../docs/design/ref/contracts/07-seq-blocks.mmd");
 
 fn absolute(element: &Element, i: usize) -> RelPoint {
     RelPoint::new(

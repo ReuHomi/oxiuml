@@ -221,9 +221,9 @@ fn font_roots() -> Vec<PathBuf> {
             PathBuf::from("/usr/share/fonts"),
             PathBuf::from("/usr/local/share/fonts"),
         ]);
-        if let Some(home) = std::env::var_os("HOME") {
-            roots.push(PathBuf::from(home).join(".local/share/fonts"));
-            roots.push(PathBuf::from(home).join(".fonts"));
+        if let Some(home) = std::env::var_os("HOME").map(PathBuf::from) {
+            roots.push(home.join(".local/share/fonts"));
+            roots.push(home.join(".fonts"));
         }
         if let Some(data) = std::env::var_os("XDG_DATA_HOME") {
             roots.push(PathBuf::from(data).join("fonts"));

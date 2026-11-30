@@ -33,7 +33,7 @@
 | P6 | Done. | GUI, English and Korean UI, CLI `check` and `parse`. Manual check of the Korean IME is open. |
 | P7 | Done. | PNG, JPG, SVG and PDF export; files, single instance, CLI `render` and `layout`. |
 | P7a | Done. | Directive extensions, rename migration, canvas text editing, one history per document. |
-| P8 | Partly done. | CI on Windows, macOS and Linux; release packaging (Windows ZIP 5.4 MB); performance in `docs/performance.md`. Open: macOS package check, manual comparison with the original program, the 21 `TO VERIFY` items. |
+| P8 | Partly done. | CI on Windows, macOS and Linux; release packaging; performance in `docs/performance.md`; release v0.1.0 (Windows, macOS and Linux packages) on 2026-11-30. Open: macOS and Linux package checks on real machines, manual comparison with the original program, the 21 `TO VERIFY` items. |
 
 The workspace has 201 tests. Strict clippy is clean.
 P1, P2, and P4 can overlap. Use reference data for P2 and directive fixtures for P4 while the parser is in development. Use P0 and P2 for P3. Use P2 for P5.

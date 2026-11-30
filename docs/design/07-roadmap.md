@@ -20,6 +20,22 @@
 | P7a | Fix the original limits in [Product §5](<00-product.md#5-limits-and-defects-of-the-original-and-their-fixes>). This includes new directives, rename detection, canvas text edits, and one history per document. | Sol / Luna | The examples in [Directive extensions](<contracts-ext.md>) pass round-trip tests. The application reads original `.mmd` files. |
 | P8 | Package for Windows and macOS. Do the manual checks and measure performance. | Lead | See [Verification §4 and §5](<06-verification.md#4-performance-criteria>). |
 
+## Status (2026-11-30)
+
+| Phase | Status | Evidence |
+| --- | --- | --- |
+| P0 | Done (Windows). macOS is open. | `ref/measure/`: 926 of 926 rows match within 0.000006 px. |
+| P1 | Done. | 11 contract pairs and 76 bridge references match exactly. |
+| P2 | Done. | All 12 reference PNG files pass the comparison in `crates/oxiuml-render/README.md`. |
+| P3 | Done. | All 12 reference `.uxf` files match element by element (119 elements). |
+| P4 | Done. | 106 of 117 original sync tests ported; the other 11 moved to P5. |
+| P5 | Done. | 67 of 70 requested tests ported; the other 3 moved to P7. |
+| P6 | Done. | GUI, English and Korean UI, CLI `check` and `parse`. Manual check of the Korean IME is open. |
+| P7 | Done. | PNG, JPG, SVG and PDF export; files, single instance, CLI `render` and `layout`. |
+| P7a | Done. | Directive extensions, rename migration, canvas text editing, one history per document. |
+| P8 | Partly done. | CI on Windows, macOS and Linux; release packaging (Windows ZIP 5.4 MB); performance in `docs/performance.md`. Open: macOS package check, manual comparison with the original program, the 21 `TO VERIFY` items. |
+
+The workspace has 201 tests. Strict clippy is clean.
 P1, P2, and P4 can overlap. Use reference data for P2 and directive fixtures for P4 while the parser is in development. Use P0 and P2 for P3. Use P2 for P5.
 
 The tests in each phase use the original reference data. If the original baseline changes, make new reference data and review the differences.

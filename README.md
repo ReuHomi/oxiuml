@@ -2,26 +2,42 @@
 
 A Rust rewrite of [easy-uml](https://github.com/ReuHomi/easy-uml), a Mermaid class and sequence diagram editor with a UMLet-style canvas. **oxiuml** is the working name; the final name is undecided.
 
-**Status: pre-alpha.** Design and implementation are in progress. The commands and features below describe the planned application, not a released build.
+**Status: alpha.** All planned features work on Windows. macOS and Linux builds pass CI but have no manual check yet. The product name is not final.
 
-## Planned features
+## Features
 
-- Write Mermaid in the left pane and refine the diagram on the right. Attached lines follow the nodes you move.
-- Keep source and canvas in sync. A single `.mmd` file holds both the diagram and manual layout changes.
-- Edit offline in one native executable. The egui shell offers native file dialogs and English and Korean UI text, with English as the default.
-- Export PNG, JPG, SVG, or PDF. Check, parse, render, and lay out diagrams from the command line.
+- Write Mermaid `classDiagram` or `sequenceDiagram` code on the left. The diagram appears on the right after 0.3 s.
+- Drag boxes, resize them, bend lines, change colors and font sizes. Attached lines follow the boxes. Each canvas edit becomes one line in the code (`%% @layout`, `@size`, `@font`, `@route`, `@style`, or a Mermaid `style` statement).
+- Double-click a class name, member or participant label to edit it on the canvas. A rename moves the related layout lines.
+- Save one `.mmd` file. It opens again with the same picture.
+- Export PNG, JPG, SVG or PDF.
+- English and Korean UI (Settings > Language). English is the default.
+- One executable. No Java, no Node.js, no network.
+
+The diagram drawing matches the original easy-uml program: the layout of all 12 reference diagrams matches element by element, and the drawings pass a pixel comparison with the original PNG files. See [Verification](<docs/design/06-verification.md>).
+
+## Install
+
+Download a package from the GitHub Releases page, extract it, and run `oxiuml`. See [Install](<docs/install.md>).
+
+| | Original easy-uml (Windows ZIP) | oxiuml |
+| --- | ---: | ---: |
+| Download size | 143 MB | 5.4 MB |
+| Startup to first frame | not measured (JVM + Node) | 281 ms |
+| Parse and lay out 50 classes | 3 s limit in its tests | 1.9 ms |
+
+Details: [Performance](<docs/performance.md>).
 
 ## Build
-
-From the workspace root, use the Rust toolchain and Cargo:
 
 ```sh
 cargo build --release
 ```
 
+The executable is `target/release/oxiuml` (or `oxiuml.exe`). To make a release package, run `scripts/package.ps1` on Windows or `scripts/package.sh` on macOS and Linux.
 ## Command line
 
-From the [architecture specification](<docs/design/05-architecture.md#6-command-line-interface>):
+The same executable has a command line interface ([specification](<docs/design/05-architecture.md#6-command-line-interface>)):
 
 ```text
 oxiuml [FILES]...                         Open the GUI. Open FILES as tabs.
@@ -45,7 +61,6 @@ Use `-` as `FILE` to read stdin. Where `-o` applies, `-o -` writes to stdout (SV
 | `crates/oxiuml` | GUI, CLI, files, settings, and translations |
 | [Design specifications](<docs/design/>) | Architecture and product specifications |
 | [Reference data](<docs/design/ref/>) | Output from the original program for tests |
-| [Original easy-uml](<_ref/easy-uml/>) | Read-only reference source |
 
 ## License and credits
 

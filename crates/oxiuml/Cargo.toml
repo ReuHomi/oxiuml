@@ -11,11 +11,25 @@ workspace = true
 
 [features]
 default = ["gui"]
-gui = []
+gui = ["dep:eframe", "dep:rfd", "dep:directories", "dep:toml", "dep:tempfile", "dep:oxiuml-diagram", "dep:oxiuml-sync", "dep:oxiuml-render"]
 
 [dependencies]
+eframe = { workspace = true, optional = true }
+rfd = { workspace = true, optional = true }
+directories = { workspace = true, optional = true }
+toml = { workspace = true, optional = true }
+tempfile = { workspace = true, optional = true }
+oxiuml-diagram = { workspace = true, optional = true }
+oxiuml-sync = { workspace = true, optional = true }
+oxiuml-render = { workspace = true, optional = true, features = ["raster"] }
 anyhow.workspace = true
 clap.workspace = true
 oxiuml-syntax.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+
+[dev-dependencies]
+oxiuml-diagram = { workspace = true, features = ["umlet-text"] }
+oxiuml-render.workspace = true
+oxiuml-sync.workspace = true
+quick-xml.workspace = true

@@ -101,7 +101,6 @@ impl UmletColor {
         }
     }
 
-    #[cfg(feature = "umlet-text")]
     pub(super) fn from_name(name: &str) -> Option<Self> {
         [
             Self::Red,
@@ -120,5 +119,45 @@ impl UmletColor {
         ]
         .into_iter()
         .find(|color| name.eq_ignore_ascii_case(color.name()))
+    }
+}
+
+impl Color {
+    pub(crate) fn from_umlet(raw: &str) -> Option<Self> {
+        if raw.eq_ignore_ascii_case("transparent") || raw.eq_ignore_ascii_case("none") {
+            return Some(Self::Transparent);
+        }
+        let named = match raw {
+            "darkgray" => "dark_gray",
+            "lightgray" => "light_gray",
+            _ => raw,
+        };
+        if let Some(color) = UmletColor::from_name(named) {
+            return Some(Self::Named(color));
+        }
+        // Java Integer.decode permits a sign before the radix prefix and uses octal
+        // for a leading 0. Keep its signed range and take the low 24 RGB bits.
+        let (negative, digits) = raw.strip_prefix('-').map_or_else(
+            || (false, raw.strip_prefix('+').unwrap_or(raw)),
+            |digits| (true, digits),
+        );
+        let (radix, digits) = if let Some(hex) = digits
+            .strip_prefix('#')
+            .or_else(|| digits.strip_prefix("0x"))
+            .or_else(|| digits.strip_prefix("0X"))
+        {
+            (16, hex)
+        } else if digits.len() > 1 && digits.starts_with('0') {
+            (8, &digits[1..])
+        } else {
+            (10, digits)
+        };
+        if digits.starts_with(['-', '+']) {
+            return None;
+        }
+        let magnitude = i64::from_str_radix(digits, radix).ok()?;
+        let integer = i32::try_from(if negative { -magnitude } else { magnitude }).ok()?;
+        let [_, r, g, b] = integer.to_be_bytes();
+        Some(Self::Rgb { r, g, b })
     }
 }

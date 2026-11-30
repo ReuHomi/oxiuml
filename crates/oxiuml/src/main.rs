@@ -1,6 +1,8 @@
 //! oxiuml: command line interface and GUI.
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "gui")]
+mod app;
 mod cli;
 mod commands;
 mod diagnostics;
@@ -11,13 +13,16 @@ use std::{
     process::ExitCode,
 };
 
+#[cfg(not(feature = "gui"))]
 use clap::Parser;
+#[cfg(feature = "gui")]
+use clap::{CommandFactory, FromArgMatches, parser::ValueSource};
 
 use cli::{Cli, Failure};
 use i18n::{Lang, Msg};
 
 fn main() -> ExitCode {
-    let cli = match Cli::try_parse() {
+    let cli = match parse_cli() {
         Ok(cli) => cli,
         Err(error) => {
             if let Err(source) = error.print() {
@@ -36,12 +41,28 @@ fn main() -> ExitCode {
     }
 }
 
+#[cfg(feature = "gui")]
+fn parse_cli() -> Result<Cli, clap::Error> {
+    let mut matches = Cli::command().try_get_matches()?;
+    let explicit = matches.value_source("lang") != Some(ValueSource::DefaultValue);
+    let mut cli = Cli::from_arg_matches_mut(&mut matches)?;
+    cli.gui_language = explicit.then_some(cli.lang);
+    Ok(cli)
+}
+
+#[cfg(not(feature = "gui"))]
+fn parse_cli() -> Result<Cli, clap::Error> {
+    Cli::try_parse()
+}
+
 /// Handle a failure at the process boundary, preserving its exit code and cause.
 fn report_failure(failure: Failure<'_>, lang: Lang) -> ExitCode {
     let status = failure.exit_code();
     let message = match failure {
         Failure::NotImplemented(command) => Msg::NotImplemented(command).text(lang),
         Failure::FilesWithCommand => Msg::FilesWithCommand.text(lang),
+        #[cfg(feature = "gui")]
+        Failure::Gui(reason) => Msg::GuiStart(&reason).text(lang),
         Failure::ReadInput { file, source } => Msg::ReadInput {
             file: &file.to_string_lossy(),
             reason: &format!("{:#}", anyhow::Error::new(source)),

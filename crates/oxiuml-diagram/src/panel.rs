@@ -3,6 +3,7 @@
 use crate::element::ElementKind;
 
 mod color;
+pub(crate) mod sequence_text;
 pub use color::{Color, UmletColor};
 
 #[cfg(feature = "umlet-text")]
@@ -21,6 +22,8 @@ pub struct Panel {
     pub font_size: Option<FontSize>,
     /// Element stacking layer. Higher values paint in front.
     pub layer: i32,
+    /// Whether edge dragging can manually resize this element.
+    pub resize: ResizeMode,
     /// Shared selection and movement group, if any.
     pub group: Option<GroupName>,
     /// Body stroke style (and default separator style for a bare `-`).
@@ -37,6 +40,32 @@ pub struct Panel {
     pub halign: Option<HorizontalAlign>,
     /// Vertical override; `None` lets the element choose its own alignment.
     pub valign: Option<VerticalAlign>,
+    /// Reference serialization conventions; does not affect drawing or text interpretation.
+    pub umlet_dialect: UmletDialect,
+}
+
+/// Resize policy for an element body.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum ResizeMode {
+    /// Resize from an edge or corner.
+    #[default]
+    Manual,
+    /// The element cannot be resized.
+    Fixed,
+    /// Its content determines the size.
+    Automatic,
+}
+
+/// Original converter's `UMLet` escape and setting order conventions.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum UmletDialect {
+    /// General-purpose typed panel serialization.
+    #[default]
+    Canonical,
+    /// Original sequence converter's text guards and setting order.
+    Sequence,
+    /// Sequence actor: the first line is the generated `<<actor>>` stereotype.
+    Actor,
 }
 
 impl Panel {

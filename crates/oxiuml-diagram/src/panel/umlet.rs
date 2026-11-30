@@ -3,7 +3,7 @@ use std::fmt::{self, Display, Formatter};
 use crate::element::ElementKind;
 
 use super::{
-    ArrowEnd, Color, FontSize, GroupName, HorizontalAlign, Line, LineStyle, Panel, UmletColor,
+    ArrowEnd, Color, FontSize, GroupName, HorizontalAlign, Line, LineStyle, Panel, UmletDialect,
     VerticalAlign,
 };
 
@@ -59,6 +59,7 @@ impl Panel {
     #[must_use]
     pub fn to_umlet(&self, kind: ElementKind) -> String {
         let relation = kind == ElementKind::Relation;
+        let sequence = self.umlet_dialect != UmletDialect::Canonical;
         let mut raw = Vec::new();
         if relation {
             let start = end_token(self.start, &START_MARKS);
@@ -70,8 +71,15 @@ impl Panel {
                 }
             }
         }
-        for line in &self.lines {
+        for (index, line) in self.lines.iter().enumerate() {
+            if index == 0 && self.umlet_dialect == UmletDialect::Actor {
+                raw.push("<<actor>>".into());
+                continue;
+            }
             raw.push(match line {
+                Line::Text { text, format } if sequence && *format == super::Format::default() => {
+                    super::sequence_text::legacy_line(text)
+                }
                 Line::Text { text, format } => text::write_line(text, *format, relation),
                 Line::Separator(style) => format!("-{}", stroke_token(*style)),
             });
@@ -79,17 +87,26 @@ impl Panel {
         if !relation && self.line != LineStyle::Solid {
             push_setting(&mut raw, "lt", stroke_token(self.line));
         }
-        if let Some(color) = self.bg {
-            push_setting(&mut raw, "bg", color);
+        let font = self.font_size.map(FontSize::get);
+        let layer = (self.layer != i32::from(relation)).then_some(self.layer);
+        if sequence {
+            push_optional(&mut raw, "fontsize", font);
         }
-        if let Some(color) = self.fg {
-            push_setting(&mut raw, "fg", color);
-        }
-        if let Some(size) = self.font_size {
-            push_setting(&mut raw, "fontsize", size.get());
-        }
-        if self.layer != i32::from(relation) {
-            push_setting(&mut raw, "layer", self.layer);
+        push_optional(&mut raw, "bg", self.bg);
+        if sequence
+            && matches!(
+                kind,
+                ElementKind::Note | ElementKind::Frame | ElementKind::Generic
+            )
+        {
+            push_optional(&mut raw, "layer", layer);
+            push_optional(&mut raw, "fg", self.fg);
+        } else {
+            push_optional(&mut raw, "fg", self.fg);
+            if !sequence {
+                push_optional(&mut raw, "fontsize", font);
+            }
+            push_optional(&mut raw, "layer", layer);
         }
         if let Some(align) = self.halign {
             push_setting(
@@ -195,6 +212,12 @@ impl Panel {
     }
 }
 
+fn push_optional(lines: &mut Vec<String>, key: &str, value: Option<impl Display>) {
+    if let Some(value) = value {
+        push_setting(lines, key, value);
+    }
+}
+
 fn push_setting(lines: &mut Vec<String>, key: &str, value: impl Display) {
     lines.push(format!("{key}={value}"));
 }
@@ -275,36 +298,7 @@ fn relation_stroke(raw: &str) -> Option<(ArrowEnd, LineStyle, ArrowEnd)> {
 }
 
 fn parse_color(raw: &str) -> Option<Color> {
-    if raw.eq_ignore_ascii_case("transparent") || raw.eq_ignore_ascii_case("none") {
-        return Some(Color::Transparent);
-    }
-    if let Some(color) = UmletColor::from_name(raw) {
-        return Some(Color::Named(color));
-    }
-    // Java Integer.decode permits a sign before the radix prefix and uses octal
-    // for a leading 0. Keep its signed range and take the low 24 RGB bits.
-    let (negative, digits) = raw.strip_prefix('-').map_or_else(
-        || (false, raw.strip_prefix('+').unwrap_or(raw)),
-        |digits| (true, digits),
-    );
-    let (radix, digits) = if let Some(hex) = digits
-        .strip_prefix('#')
-        .or_else(|| digits.strip_prefix("0x"))
-        .or_else(|| digits.strip_prefix("0X"))
-    {
-        (16, hex)
-    } else if digits.len() > 1 && digits.starts_with('0') {
-        (8, &digits[1..])
-    } else {
-        (10, digits)
-    };
-    if digits.starts_with(['-', '+']) {
-        return None;
-    }
-    let magnitude = i64::from_str_radix(digits, radix).ok()?;
-    let integer = i32::try_from(if negative { -magnitude } else { magnitude }).ok()?;
-    let [_, r, g, b] = integer.to_be_bytes();
-    Some(Color::Rgb { r, g, b })
+    Color::from_umlet(raw)
 }
 
 impl Display for Color {

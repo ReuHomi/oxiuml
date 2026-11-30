@@ -294,6 +294,8 @@ proptest! {
             start: if relation { start } else { ArrowEnd::None },
             end: if relation { end } else { ArrowEnd::None },
             m1: if relation { m1 } else { None }, m2: if relation { m2 } else { None },
+            umlet_dialect: oxiuml_diagram::panel::UmletDialect::Canonical,
+            resize: oxiuml_diagram::panel::ResizeMode::Manual,
         };
         let encoded = panel.to_umlet(kind);
         prop_assert_eq!(Panel::parse_umlet(kind, &encoded), panel, "encoded={:?}", encoded);

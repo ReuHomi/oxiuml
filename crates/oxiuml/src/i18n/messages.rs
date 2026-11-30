@@ -33,6 +33,16 @@ pub(crate) enum Msg<'a> {
     ReadInput { file: &'a str, reason: &'a str },
     /// Failure to produce CLI output.
     WriteOutput(&'a str),
+    #[cfg(feature = "gui")]
+    Gui(super::Label),
+    #[cfg(feature = "gui")]
+    File {
+        operation: super::gui::FileOperation,
+        path: String,
+        error: Option<String>,
+    },
+    #[cfg(feature = "gui")]
+    GuiStart(&'a str),
 }
 
 /// Non-syntax parser details. Unlike syntax errors, these get a line-only prefix.
@@ -107,6 +117,23 @@ impl Msg<'_> {
                 }
             }
             (Self::Status(status), lang) => status.text(lang),
+            #[cfg(feature = "gui")]
+            (Self::Gui(label), lang) => label.text(lang).into(),
+            #[cfg(feature = "gui")]
+            (
+                Self::File {
+                    operation,
+                    path,
+                    error,
+                },
+                lang,
+            ) => operation.message(path, error.as_deref(), lang).into(),
+            #[cfg(feature = "gui")]
+            (Self::GuiStart(reason), Lang::En) => format!("Cannot start oxiuml: {reason}").into(),
+            #[cfg(feature = "gui")]
+            (Self::GuiStart(reason), Lang::Ko) => {
+                format!("oxiuml을 시작하지 못했습니다: {reason}").into()
+            }
             (Self::NotImplemented(command), Lang::En) => {
                 format!("'{command}' is not implemented yet.").into()
             }

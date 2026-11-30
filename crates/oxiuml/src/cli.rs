@@ -2,14 +2,16 @@
 
 use std::{io, path::PathBuf, process::ExitCode};
 
-use clap::{CommandFactory, Parser, Subcommand};
+#[cfg(not(feature = "gui"))]
+use clap::CommandFactory;
+use clap::{Parser, Subcommand};
 
 use crate::{
     commands::{check, parse},
     i18n::Lang,
 };
 
-/// Command line for the UML application. GUI startup is not wired up yet.
+/// Command line for the UML application.
 #[derive(Parser)]
 #[command(
     version,
@@ -29,10 +31,13 @@ pub(crate) struct Cli {
         value_name = "en|ko"
     )]
     pub(crate) lang: Lang,
+    #[cfg(feature = "gui")]
+    #[arg(skip)]
+    pub(crate) gui_language: Option<Lang>,
     /// Suppress human-readable parser diagnostics, but keep JSON and exit codes.
     #[arg(long, global = true)]
     quiet: bool,
-    /// Files to open in the GUI (not available yet).
+    /// Mermaid files to open as GUI tabs.
     files: Vec<PathBuf>,
     #[command(subcommand)]
     command: Option<Action>,
@@ -81,6 +86,8 @@ pub(crate) enum Failure<'a> {
     NotImplemented(&'static str),
     /// GUI file arguments were combined with a subcommand.
     FilesWithCommand,
+    #[cfg(feature = "gui")]
+    Gui(String),
     /// Opening or reading the input failed.
     ReadInput {
         file: &'a std::path::Path,
@@ -98,6 +105,8 @@ impl Failure<'_> {
     pub(crate) fn exit_code(&self) -> ExitCode {
         match self {
             Self::NotImplemented(_) | Self::FilesWithCommand => ExitCode::from(2),
+            #[cfg(feature = "gui")]
+            Self::Gui(_) => ExitCode::from(3),
             Self::ReadInput { .. } | Self::WriteOutput(_) | Self::JsonOutput(_) => {
                 ExitCode::from(3)
             }
@@ -125,7 +134,7 @@ impl Outcome {
 }
 
 impl Cli {
-    /// Execute a command, or print help while GUI startup is unavailable.
+    /// Execute a command, or open the desktop application without a subcommand.
     pub(crate) fn run(&self) -> Result<Outcome, Failure<'_>> {
         if self.command.is_some() && !self.files.is_empty() {
             return Err(Failure::FilesWithCommand);
@@ -138,7 +147,10 @@ impl Cli {
             Some(Action::Render { .. }) => Err(Failure::NotImplemented("render")),
             Some(Action::Layout { .. }) => Err(Failure::NotImplemented("layout")),
             None => {
+                #[cfg(not(feature = "gui"))]
                 Self::command().print_help().map_err(Failure::WriteOutput)?;
+                #[cfg(feature = "gui")]
+                crate::app::run(&self.files, self.gui_language).map_err(Failure::Gui)?;
                 Ok(Outcome::Ok)
             }
         }

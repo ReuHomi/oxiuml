@@ -5,7 +5,9 @@
 #![forbid(unsafe_code)]
 
 mod display;
+mod draw;
 mod fonts;
+mod measure;
 mod metrics;
 
 #[cfg(feature = "raster")]
@@ -15,7 +17,9 @@ pub use display::{
     DashPattern, DisplayList, LineCap, LineJoin, Paint, PathSegment, Point, Rect, Rgba, Shape,
     Stroke,
 };
+pub use draw::{Theme, draw, draw_layout};
 pub use fonts::{FontLoadError, Fonts};
+pub use measure::RenderMeasure;
 pub use metrics::Metrics;
 
 #[cfg(test)]

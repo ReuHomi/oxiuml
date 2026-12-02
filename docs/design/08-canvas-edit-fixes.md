@@ -55,18 +55,21 @@ Do not show a menu item for an edit that the source can never store for the sele
 
 **Cause:** `Document::track_source_edit` (`crates/oxiuml/src/app/document/tracking.rs`) calls the sync writer only for declarations and class routes. For other edits, it does not send `Change::TextEdited`, so `move_attached` in `oxiuml-sync` does not move the comment.
 
-**Fix:**
+**Fix:** The editor sends one edit for each keystroke. The line break that separates the directive from its statement is one insertion. Rewrite that insertion so that the new line goes above the directive. Use this rule only for a pure insertion that contains a line break:
 
-- Also call the writer when the code before the edit has a statement-attached `%% @style` line (a `@style` directive without a target field), and the edit inserts text at the start of the line immediately after that directive, or between the directive and its statement.
-- The writer must keep the directive immediately above its original statement. Use the existing `move_attached` rule. Change `oxiuml-sync` only if the existing rule does not give this result.
-- Keep the edit and the directive move in one undo step, as for rename tracking.
-- Do not call the writer for other ordinary typing. The debounced parse path stays the same.
+- (a) The insertion point is the end of a statement-attached `%% @style` line (a `@style` directive without a target field), and the text starts with a line break. Insert the text after its first line break, plus a line break, at the start of the directive line.
+- (b) The insertion point is the start of the line immediately after such a directive, and the text ends with a line break. Insert the same text at the start of the directive line.
 
-**Tests:**
+Put the caret at the end of the inserted content, on the new line. Keep the edit in one undo step. Do not change other ordinary typing.
 
-- `tracking.rs` test: the example in the symptom. After the edit, the directive is immediately above `Note right of A: Target`. The new statement has no directive.
-- A test that a typed character inside a message text does not call the writer (the code is the typed text only).
-- If `oxiuml-sync` changes: a sync test for the same case.
+**Limit:** If the user types text in front of a statement and then breaks the line in the middle, the directive stays above the first part. The text alone does not show which part is the original statement.
+
+**Tests:** in `tracking.rs`, simulate keystrokes:
+
+- Line break at the end of the directive, then type `A->>A: New` one character at a time. The directive stays immediately above `Note right of A: Target`.
+- Line break at the start of the note line (case b).
+- The caret position after the line break, and one undo removes only the line break.
+- A typed character inside a message text changes only that character.
 
 ### D3. A reset of a `classDef` color comes back
 
@@ -110,7 +113,7 @@ The two packages change different files. Each agent works in its own git worktre
 
 | Package | Agent | Defects | Files |
 | --- | --- | --- | --- |
-| A | Sol | D1, D2 | `crates/oxiuml/src/app/document.rs`, `crates/oxiuml/src/app/document/tracking.rs`. If necessary: `crates/oxiuml-sync/src/writer*.rs`. |
+| A | Sol | D1, D2 | `crates/oxiuml/src/app/document.rs`, `crates/oxiuml/src/app/document/tracking.rs`. |
 | B | Luna | D3, D4 | `crates/oxiuml-diagram/src/commit.rs`, `crates/oxiuml-diagram/src/commit/styles.rs`, `crates/oxiuml-diagram/tests/canvas/styles.rs`, `crates/oxiuml/src/app/canvas/actions.rs`. |
 
 Rules for both packages:

@@ -1,6 +1,6 @@
 use super::{
-    Change, ColorChange, CommitResult, DirectiveSize, Directives, EditAspect, StatementTarget,
-    StyleChange, Target, style_target,
+    Change, ColorChange, CommitResult, DirectiveSize, Directives, EditAspect, StyleChange, Target,
+    persistable, style_target,
 };
 use crate::{Element, apply::CanvasEdit, panel::Color};
 
@@ -10,11 +10,24 @@ pub(super) fn append(
     edits: &[CanvasEdit],
     output: &mut CommitResult,
 ) {
+    append_with_diagram(element, None, directives, edits, output);
+}
+
+pub(super) fn append_with_diagram(
+    element: &Element,
+    diagram: Option<&oxiuml_syntax::Diagram>,
+    directives: &Directives,
+    edits: &[CanvasEdit],
+    output: &mut CommitResult,
+) {
     let Some(target) = style_target(&element.key) else {
         return;
     };
     let mut colors = StyleChange::default();
     for edit in edits {
+        if !persistable(&element.key, edit.aspect) {
+            continue;
+        }
         let change = match edit.aspect {
             EditAspect::Size => {
                 let (Target::Class(name) | Target::Participant(name)) = &target else {
@@ -34,12 +47,7 @@ pub(super) fn append(
                     DirectiveSize { width, height },
                 ))
             }
-            EditAspect::Font
-                if matches!(
-                    target,
-                    Target::Class(_) | Target::Participant(_) | Target::Relation(_)
-                ) =>
-            {
+            EditAspect::Font => {
                 let size = element.panel.font_size.unwrap_or_default().get();
                 if size < 1.0 || size.fract() != 0.0 {
                     continue;
@@ -53,16 +61,6 @@ pub(super) fn append(
             }
             EditAspect::Fill | EditAspect::Stroke => {
                 let fill = edit.aspect == EditAspect::Fill;
-                if fill
-                    && matches!(
-                        target,
-                        Target::Statement(
-                            StatementTarget::Message(_) | StatementTarget::Divider(_)
-                        )
-                    )
-                {
-                    continue;
-                }
                 let (value, known) = if fill {
                     (
                         element.panel.bg,
@@ -86,6 +84,12 @@ pub(super) fn append(
                     };
                     ColorChange::Set(color)
                 } else {
+                    if matches!(target, Target::Class(_))
+                        && diagram
+                            .is_some_and(|diagram| inherited_classdef(diagram, &element.key, fill))
+                    {
+                        continue;
+                    }
                     // Resetting an implicit converter color cannot be expressed by removing a directive.
                     if known.is_none() && !matches!(target, Target::Class(_) | Target::Relation(_))
                     {
@@ -108,6 +112,50 @@ pub(super) fn append(
     if colors != StyleChange::default() {
         output.changes.push(Change::Restyled(target, colors));
     }
+}
+
+fn inherited_classdef(
+    diagram: &oxiuml_syntax::Diagram,
+    key: &crate::ElementKey,
+    fill: bool,
+) -> bool {
+    let (oxiuml_syntax::Diagram::Class(model), crate::ElementKey::Class(name)) = (diagram, key)
+    else {
+        return false;
+    };
+    let property = if fill { "fill:" } else { "stroke:" };
+    let mut tags = Vec::new();
+    let mut inherited = false;
+    for style in &model.styles {
+        match style.kind {
+            oxiuml_syntax::StyleKind::CssClass if style.targets.contains(name) => {
+                tags.extend(style.style_name.iter().cloned());
+                tags.extend(
+                    style
+                        .text
+                        .split_ascii_whitespace()
+                        .last()
+                        .map(str::to_owned),
+                );
+            }
+            oxiuml_syntax::StyleKind::ClassDef
+                if style
+                    .targets
+                    .iter()
+                    .any(|tag| tags.iter().any(|assigned| assigned == tag.as_str()))
+                    && style.text.contains(property) =>
+            {
+                inherited = true;
+            }
+            oxiuml_syntax::StyleKind::Style
+                if style.targets.contains(name) && style.text.contains(property) =>
+            {
+                inherited = false;
+            }
+            _ => {}
+        }
+    }
+    inherited
 }
 
 fn source_color(color: Color) -> Option<oxiuml_sync::Color> {

@@ -1,6 +1,8 @@
 use eframe::egui::{Context, Ui};
 use oxiuml_diagram::{
     ElementKey,
+    apply::EditAspect,
+    commit::persistable,
     geom::{Point, Vector},
     interact::{Commit, Effect, Selection},
     panel::{Color, FontSize, GroupName, UmletColor},
@@ -68,40 +70,45 @@ impl App {
                 return action;
             }
         }
-        for (name, foreground) in [(Label::Foreground, true), (Label::Background, false)] {
-            ui.menu_button(label(name), |ui| {
-                item(
-                    ui,
-                    label(Label::Default),
-                    Action::Color(foreground, None),
-                    true,
-                    &mut action,
-                );
-                for color in [
-                    UmletColor::Red,
-                    UmletColor::Green,
-                    UmletColor::Blue,
-                    UmletColor::Yellow,
-                    UmletColor::Magenta,
-                    UmletColor::White,
-                    UmletColor::Black,
-                    UmletColor::Orange,
-                    UmletColor::Cyan,
-                    UmletColor::DarkGray,
-                    UmletColor::Gray,
-                    UmletColor::LightGray,
-                    UmletColor::Pink,
-                ] {
-                    if item(
+        for (name, foreground, aspect) in [
+            (Label::Foreground, true, EditAspect::Stroke),
+            (Label::Background, false, EditAspect::Fill),
+        ] {
+            ui.add_enabled_ui(keys.iter().any(|key| persistable(key, aspect)), |ui| {
+                ui.menu_button(label(name), |ui| {
+                    item(
                         ui,
-                        color.name(),
-                        Action::Color(foreground, Some(Color::Named(color))),
+                        label(Label::Default),
+                        Action::Color(foreground, None),
                         true,
                         &mut action,
-                    ) {
-                        break;
+                    );
+                    for color in [
+                        UmletColor::Red,
+                        UmletColor::Green,
+                        UmletColor::Blue,
+                        UmletColor::Yellow,
+                        UmletColor::Magenta,
+                        UmletColor::White,
+                        UmletColor::Black,
+                        UmletColor::Orange,
+                        UmletColor::Cyan,
+                        UmletColor::DarkGray,
+                        UmletColor::Gray,
+                        UmletColor::LightGray,
+                        UmletColor::Pink,
+                    ] {
+                        if item(
+                            ui,
+                            color.name(),
+                            Action::Color(foreground, Some(Color::Named(color))),
+                            true,
+                            &mut action,
+                        ) {
+                            break;
+                        }
                     }
-                }
+                })
             });
         }
         ui.add_enabled_ui(keys.len() >= 2, |ui| {
@@ -132,16 +139,21 @@ impl App {
                 &mut action,
             );
         });
-        ui.menu_button(label(Label::FontSize), |ui| {
-            for size in [10, 12, 14, 16, 18, 20, 24, 28, 32] {
-                let text = if size == 14 {
-                    label(Label::DefaultSize).into()
-                } else {
-                    size.to_string()
-                };
-                item(ui, &text, Action::Font(size), true, &mut action);
-            }
-        });
+        ui.add_enabled_ui(
+            keys.iter().any(|key| persistable(key, EditAspect::Font)),
+            |ui| {
+                ui.menu_button(label(Label::FontSize), |ui| {
+                    for size in [10, 12, 14, 16, 18, 20, 24, 28, 32] {
+                        let text = if size == 14 {
+                            label(Label::DefaultSize).into()
+                        } else {
+                            size.to_string()
+                        };
+                        item(ui, &text, Action::Font(size), true, &mut action);
+                    }
+                })
+            },
+        );
         let reset = doc.current_directives().is_some_and(|d| {
             keys.iter()
                 .any(|key| matches!(key, ElementKey::Relation(id) if d.route.contains_key(id)))

@@ -1,6 +1,6 @@
 # 07. Implementation phases
 
-- Status: Draft (for review). Do not start a new implementation phase before the review of design documents 00–06.
+- Status: Draft (for review). Do not start a new implementation phase before the review of design documents 00??6.
 - The lead (Claude) prepares the instructions for each phase from the design specifications. The assigned GPT agents implement them.
 - The lead reviews the changes and test results before the next phase. Report the results of each phase to the user.
 - From P6, ask the user to check the UI.
@@ -16,9 +16,9 @@
 | P4 | Implement directive read and write operations in `oxiuml-sync`. | Sol high | The ported sync and pipeline tests pass. |
 | P5 | Implement `apply`, selection, commands, interaction, and history in `oxiuml-diagram`. Do not start a UI. | Luna max | Replay tests pass for attachment, resize, relation edits, and source edit timing. |
 | P6 | Implement the shell, editor, and canvas in `oxiuml`. Add English and Korean UI text. Add the CLI with `check` and `parse`. | Luna max | The [UI shell](<01-ui-shell.md>) checklist passes. The user checks the Korean IME. |
-| P7 | Add files, native dialogs, close warnings, and settings in `oxiuml`. Add JPG, SVG, and PDF to PNG export. Add CLI `render` and `layout`. | Terra / Sol | The ported application scenarios pass. SVG and PDF use the same shapes as PNG. Check all CLI commands against [Architecture §6](<05-architecture.md#6-command-line-interface>). |
-| P7a | Fix the original limits in [Product §5](<00-product.md#5-limits-and-defects-of-the-original-and-their-fixes>). This includes new directives, rename detection, canvas text edits, and one history per document. | Sol / Luna | The examples in [Directive extensions](<contracts-ext.md>) pass round-trip tests. The application reads original `.mmd` files. |
-| P8 | Package for Windows and macOS. Do the manual checks and measure performance. | Lead | See [Verification §4 and §5](<06-verification.md#4-performance-criteria>). |
+| P7 | Add files, native dialogs, close warnings, and settings in `oxiuml`. Add JPG, SVG, and PDF to PNG export. Add CLI `render` and `layout`. | Terra / Sol | The ported application scenarios pass. SVG and PDF use the same shapes as PNG. Check all CLI commands against [Architecture 짠6](<05-architecture.md#6-command-line-interface>). |
+| P7a | Fix the original limits in [Product 짠5](<00-product.md#5-limits-and-defects-of-the-original-and-their-fixes>). This includes new directives, rename detection, canvas text edits, and one history per document. | Sol / Luna | The examples in [Directive extensions](<contracts-ext.md>) pass round-trip tests. The application reads original `.mmd` files. |
+| P8 | Package for Windows and macOS. Do the manual checks and measure performance. | Lead | See [Verification 짠4 and 짠5](<06-verification.md#4-performance-criteria>). |
 
 ## Status (2026-11-30)
 
@@ -35,7 +35,9 @@
 | P7a | Done. | Directive extensions, rename migration, canvas text editing, one history per document. |
 | P8 | Partly done. | CI on Windows, macOS and Linux; release packaging; performance in `docs/performance.md`; release v0.1.0 (Windows, macOS and Linux packages) on 2026-11-30. Open: macOS and Linux package checks on real machines, manual comparison with the original program, the 21 `TO VERIFY` items. |
 
-The workspace has 201 tests. Strict clippy is clean.
+| Canvas edit fixes | Done (2026-12-02). | [08](<08-canvas-edit-fixes.md>): D1 to D4 with regression tests. |
+
+The workspace has 210 tests. Strict clippy is clean.
 P1, P2, and P4 can overlap. Use reference data for P2 and directive fixtures for P4 while the parser is in development. Use P0 and P2 for P3. Use P2 for P5.
 
 The tests in each phase use the original reference data. If the original baseline changes, make new reference data and review the differences.

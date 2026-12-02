@@ -63,7 +63,7 @@ pub fn commit(
             continue;
         };
         let changed = differences(before, Some(after));
-        styles::append(after, directives, &changed, &mut result);
+        styles::append_with_diagram(after, Some(diagram), directives, &changed, &mut result);
         pending.extend(changed);
     }
     for old in before.displayed().elements() {
@@ -165,6 +165,25 @@ fn directive_point(point: Point<Doc>) -> DirectivePoint {
     DirectivePoint {
         x: point.x,
         y: point.y,
+    }
+}
+
+/// Whether the source can store the specified edit aspect for an element.
+#[must_use]
+pub fn persistable(key: &ElementKey, aspect: EditAspect) -> bool {
+    use EditAspect::{Fill, Font, Stroke};
+
+    match aspect {
+        Fill => {
+            style_target(key).is_some()
+                && !matches!(key, ElementKey::Message(_) | ElementKey::Divider(_))
+        }
+        Font => matches!(
+            style_target(key),
+            Some(Target::Class(_) | Target::Participant(_) | Target::Relation(_))
+        ),
+        Stroke => style_target(key).is_some(),
+        _ => true,
     }
 }
 
@@ -352,4 +371,58 @@ pub fn reset_routes(keys: &[ElementKey], directives: &Directives) -> Vec<Change>
             _ => None,
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn persistable_matches_element_and_aspect_support() {
+        let name = NodeName::from("A");
+        let relation = RelationId {
+            from: name.clone(),
+            to: NodeName::from("B"),
+            from_end: oxiuml_syntax::RelationEnd::None,
+            to_end: oxiuml_syntax::RelationEnd::None,
+            line: oxiuml_syntax::RelationLine::Solid,
+            ordinal: 0,
+        };
+        let keys = [
+            (ElementKey::Class(name.clone()), true, true, true),
+            (ElementKey::Participant(name.clone()), true, true, true),
+            (ElementKey::Relation(relation), true, true, true),
+            (ElementKey::UnpinnedRelation(0), false, false, false),
+            (
+                ElementKey::Message(crate::StatementId(0)),
+                false,
+                true,
+                false,
+            ),
+            (ElementKey::Frame(crate::StatementId(0)), true, true, false),
+            (ElementKey::Note(crate::StatementId(0)), true, true, false),
+            (
+                ElementKey::Activation(crate::StatementId(0)),
+                true,
+                true,
+                false,
+            ),
+            (ElementKey::Lifeline(name), true, true, false),
+            (
+                ElementKey::Divider(crate::StatementId(0)),
+                false,
+                true,
+                false,
+            ),
+        ];
+        for (key, fill, stroke, font) in keys {
+            assert_eq!(persistable(&key, EditAspect::Fill), fill, "{key:?} fill");
+            assert_eq!(
+                persistable(&key, EditAspect::Stroke),
+                stroke,
+                "{key:?} stroke"
+            );
+            assert_eq!(persistable(&key, EditAspect::Font), font, "{key:?} font");
+        }
+    }
 }

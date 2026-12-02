@@ -201,6 +201,41 @@ fn non_ascii_class_style_fallback_round_trips() {
 }
 
 #[test]
+fn classdef_color_reset_stays_canvas_only_but_style_reset_writes() {
+    let source = "classDiagram\nclass A:::warm\nclassDef warm fill:red\n";
+    let mut replay = Replay::new(source);
+    let key = class("A");
+    let before = replay.canvas.clone();
+    let mut a = replay.get(&key).clone();
+    a.panel.bg = None;
+    replay.canvas.insert(a);
+    let plan = replay.finish(&before, &Commit::default(), false);
+    assert!(
+        plan.changes
+            .iter()
+            .all(|change| !matches!(change, Change::Restyled(Target::Class(_), _)))
+    );
+    assert_eq!(
+        plan.canvas_only,
+        [oxiuml_diagram::apply::CanvasEdit {
+            key: key.clone(),
+            aspect: EditAspect::Fill,
+        }]
+    );
+
+    let mut replay = Replay::new("classDiagram\nclass A\nstyle A fill:red\n");
+    let before = replay.canvas.clone();
+    let mut a = replay.get(&key).clone();
+    a.panel.bg = None;
+    replay.canvas.insert(a);
+    let plan = replay.finish(&before, &Commit::default(), false);
+    assert!(
+        matches!(plan.changes.as_slice(), [Change::Restyled(Target::Class(_), patch)] if patch.fill == ColorChange::Reset)
+    );
+    assert_eq!(plan.canvas_only, []);
+}
+
+#[test]
 fn participant_size_and_font_reopen_with_same_geometry() {
     // participantHeadSizeAndFontGoIntoTheCodeAndReopenTheSame
     let mut replay = Replay::new("sequenceDiagram\nparticipant Alice\nAlice->>Bob: hi\n");

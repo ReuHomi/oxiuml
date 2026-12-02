@@ -4,7 +4,6 @@ use oxiuml_syntax::SourceText;
 use super::{Document, MAX_BYTES};
 
 impl Document {
-    // Only edits to declarations or class routes can trigger the migration.
     // Ordinary source typing retains the debounced parser path.
     pub(super) fn track_source_edit(
         &mut self,
@@ -15,6 +14,16 @@ impl Document {
         let end = before[raw.range.end..]
             .find('\n')
             .map_or(before.len(), |at| raw.range.end + at);
+        if let Some(edit) = move_style_insertion(before, start, end, raw) {
+            let mut text = before.to_owned();
+            edit.apply(&mut text).ok()?;
+            if let Some(cursor) = &mut self.cursor {
+                let at = before[..edit.range.start].chars().count() + edit.text.chars().count() - 1;
+                *cursor = [at; 2];
+            }
+            self.code = text;
+            return Some(vec![edit]);
+        }
         let affected = &before[start..end];
         let declaration = affected.lines().any(|line| {
             line.split_whitespace().next().is_some_and(|keyword| {
@@ -70,10 +79,119 @@ impl Document {
     }
 }
 
+fn move_style_insertion(
+    before: &str,
+    start: usize,
+    end: usize,
+    raw: &TextEdit,
+) -> Option<TextEdit> {
+    if !raw.range.is_empty() {
+        return None;
+    }
+    if raw.range.start == end
+        && let Some(text) = raw.text.strip_prefix('\n')
+        && is_attached_style(&before[start..end])
+    {
+        return Some(TextEdit {
+            range: start..start,
+            text: format!("{text}\n"),
+        });
+    }
+    if raw.range.start == start && raw.text.ends_with('\n') {
+        let previous = before[..start].strip_suffix('\n')?;
+        let at = previous.rfind('\n').map_or(0, |i| i + 1);
+        if is_attached_style(&previous[at..]) {
+            return Some(TextEdit {
+                range: at..at,
+                text: raw.text.clone(),
+            });
+        }
+    }
+    None
+}
+
+fn is_attached_style(line: &str) -> bool {
+    let Some(comment) = line.trim_start().strip_prefix("%%") else {
+        return false;
+    };
+    let mut fields = comment.split_whitespace();
+    if fields.next() != Some("@style") {
+        return false;
+    }
+    fields.next().is_some_and(|field| {
+        let (key, _) = field.split_once(':').unwrap_or((field, ""));
+        matches!(key, "fill" | "stroke")
+            || (field.contains(':')
+                && !matches!(
+                    key,
+                    "lifeline" | "message" | "activation" | "frame" | "divider" | "note"
+                ))
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use oxiuml_diagram::history::Direction;
+
+    const NOTE: &str =
+        "sequenceDiagram\nparticipant A\n%% @style fill:yellow\nNote right of A: Target\n";
+
+    fn type_char(doc: &mut Document, at: usize, ch: char) {
+        let before = doc.code.clone();
+        doc.code.insert(at, ch);
+        doc.cursor = Some([before[..at].chars().count() + 1; 2]);
+        doc.record_code(&before);
+    }
+
+    #[test]
+    fn enter_at_style_end_then_typing_keeps_style_on_original_note() {
+        let mut doc = Document::new(0, NOTE.into(), None);
+        type_char(&mut doc, NOTE.find("\nNote").unwrap(), '\n');
+        assert_eq!(doc.cursor, Some([NOTE.find("%%").unwrap(); 2]));
+        let blank_line = doc.code.clone();
+        let message = "A->>A: New";
+        for ch in message.chars() {
+            let [at, _] = doc.cursor.unwrap();
+            type_char(&mut doc, at, ch);
+        }
+        assert_eq!(
+            doc.code,
+            "sequenceDiagram\nparticipant A\nA->>A: New\n%% @style fill:yellow\nNote right of A: Target\n"
+        );
+        for _ in message.chars() {
+            doc.replay(Direction::Undo);
+        }
+        assert_eq!(doc.code, blank_line);
+        doc.replay(Direction::Undo);
+        assert_eq!(doc.code, NOTE);
+        assert!(!doc.history.can_undo());
+    }
+
+    #[test]
+    fn enter_at_note_start_inserts_blank_line_above_style_in_one_undo() {
+        let mut doc = Document::new(0, NOTE.into(), None);
+        type_char(&mut doc, NOTE.find("Note").unwrap(), '\n');
+        assert_eq!(
+            doc.code,
+            "sequenceDiagram\nparticipant A\n\n%% @style fill:yellow\nNote right of A: Target\n"
+        );
+        assert_eq!(doc.cursor, Some([NOTE.find("%%").unwrap(); 2]));
+        doc.replay(Direction::Undo);
+        assert_eq!(doc.code, NOTE);
+        assert!(!doc.history.can_undo());
+    }
+
+    #[test]
+    fn typing_in_styled_message_text_only_records_the_typed_character() {
+        let code = "sequenceDiagram\n%% @style stroke:red\nA->>B: hell\n";
+        let mut doc = Document::new(0, code.into(), None);
+        type_char(&mut doc, code.find("hell").unwrap() + 3, 'o');
+        assert_eq!(
+            doc.code,
+            "sequenceDiagram\n%% @style stroke:red\nA->>B: helol\n"
+        );
+    }
 
     #[test]
     fn source_edit_remaps_cursor_and_tracks_rename_in_a_single_undo() {

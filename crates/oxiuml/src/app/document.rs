@@ -24,6 +24,8 @@ use crate::{
     i18n::{Label, Lang, Msg, Status},
 };
 
+const INVALID_WRITEBACK_SOURCE: &str = "The source is not valid Mermaid.";
+
 #[derive(Default)]
 pub(super) enum Notice {
     #[default]
@@ -285,11 +287,17 @@ impl Document {
         }
     }
 
+    fn refresh_writeback_parse(&self) -> Option<Parsed> {
+        // Only the worker may advance the parse used by the displayed layout.
+        (self.generation != self.valid_generation).then(|| oxiuml_syntax::parse(&self.code))
+    }
+
     // A source-backed commit never uses model spans from an older source version.
     pub fn commit(&mut self, before: &Canvas, gesture: &Commit) {
-        let plan = self
-            .parsed
+        let fresh = self.refresh_writeback_parse();
+        let plan = fresh
             .as_ref()
+            .or(self.parsed.as_ref())
             .and_then(|p| p.diagram.as_ref().ok().map(|d| (p, d)))
             .map(|(parsed, diagram)| {
                 commit(
@@ -302,7 +310,11 @@ impl Document {
             });
         let mut changes = Vec::new();
         if let Some(plan) = plan {
-            match self.writeback(&plan.changes, Some(before.displayed().clone())) {
+            match self.writeback(
+                &plan.changes,
+                Some(before.displayed().clone()),
+                fresh.as_ref(),
+            ) {
                 Ok(code) => changes.extend(code.map(Change::Code)),
                 Err(error) => {
                     // The source can be invalid or newer than the last draw. Keep
@@ -323,6 +335,9 @@ impl Document {
                 &plan.canvas_only,
             )));
         } else {
+            if fresh.is_some() {
+                self.status = Notice::Writeback(INVALID_WRITEBACK_SOURCE.into());
+            }
             changes.push(Change::Canvas(Command::between(
                 before,
                 &self.canvas,
@@ -333,15 +348,23 @@ impl Document {
     }
 
     pub fn reset_routes(&mut self) {
-        if let Some(directives) = self.current_directives() {
-            let changes =
-                oxiuml_diagram::commit::reset_routes(&self.canvas.selection.keys, &directives);
-            self.apply_source_changes(&changes);
+        let fresh = self.refresh_writeback_parse();
+        if let Some(parsed) = fresh.as_ref().or(self.parsed.as_ref()) {
+            let changes = oxiuml_diagram::commit::reset_routes(
+                &self.canvas.selection.keys,
+                &oxiuml_sync::read(parsed),
+            );
+            self.record_writeback(&changes, fresh.as_ref());
         }
     }
 
     pub fn apply_source_changes(&mut self, changes: &[oxiuml_sync::Change]) {
-        match self.writeback(changes, Some(self.canvas.displayed().clone())) {
+        let fresh = self.refresh_writeback_parse();
+        self.record_writeback(changes, fresh.as_ref());
+    }
+
+    fn record_writeback(&mut self, changes: &[oxiuml_sync::Change], fresh: Option<&Parsed>) {
+        match self.writeback(changes, Some(self.canvas.displayed().clone()), fresh) {
             Ok(Some(group)) => self.history.push([Change::Code(group)]),
             Ok(None) => {}
             Err(error) => self.status = Notice::Writeback(error.to_string()),
@@ -352,15 +375,15 @@ impl Document {
         &mut self,
         changes: &[oxiuml_sync::Change],
         before: Option<Layout>,
+        fresh: Option<&Parsed>,
     ) -> anyhow::Result<Option<TextEditGroup>> {
         if changes.is_empty() {
             return Ok(None);
         }
-        let parsed = self
-            .parsed
-            .as_ref()
-            .filter(|_| self.generation == self.valid_generation)
+        let parsed = fresh
+            .or_else(|| self.current_parse())
             .ok_or(oxiuml_sync::SyncError::StaleParse)?;
+        anyhow::ensure!(parsed.diagram.is_ok(), INVALID_WRITEBACK_SOURCE);
         let edits = oxiuml_sync::write(&SourceText::new(&self.code), parsed, changes)?;
         if edits.is_empty() {
             return Ok(None);
@@ -554,6 +577,73 @@ mod tests {
             &FixedMeasure,
         );
         assert_eq!(doc.canvas.displayed().elements(), []);
+    }
+
+    fn move_class(doc: &mut Document, name: &str) {
+        let before = doc.canvas.clone();
+        doc.canvas.edit(&Effect::MoveElements {
+            keys: vec![oxiuml_diagram::ElementKey::Class(NodeName::from(name))],
+            delta: Vector::new(10, 20),
+        });
+        doc.commit(&before, &Commit::default());
+    }
+
+    #[test]
+    fn consecutive_canvas_moves_write_both_positions_and_undo_only_the_second() {
+        let code = "classDiagram\nclass A\nclass B\n";
+        let mut doc = Document::new(1, code.into(), None);
+        doc.accept(result(1, 1, code), &FixedMeasure);
+        move_class(&mut doc, "A");
+        let first = doc.code.clone();
+        assert!(first.contains("%% @layout A "));
+        move_class(&mut doc, "B");
+        assert!(doc.code.contains("%% @layout A "));
+        assert!(doc.code.contains("%% @layout B "));
+        assert!(doc.current_parse().is_none());
+        doc.replay(Direction::Undo);
+        assert_eq!(doc.code, first);
+    }
+
+    #[test]
+    fn consecutive_message_foregrounds_write_both_attached_styles() {
+        use oxiuml_diagram::panel::{Color, UmletColor};
+
+        let code = "sequenceDiagram\nA->>B: First\nB->>A: Second\n";
+        let mut doc = Document::new(1, code.into(), None);
+        doc.accept(result(1, 1, code), &FixedMeasure);
+        for (index, color) in [UmletColor::Red, UmletColor::Blue].into_iter().enumerate() {
+            let before = doc.canvas.clone();
+            let mut message = before
+                .displayed()
+                .elements()
+                .iter()
+                .filter(|element| matches!(element.key, oxiuml_diagram::ElementKey::Message(_)))
+                .nth(index)
+                .unwrap()
+                .clone();
+            message.panel.fg = Some(Color::Named(color));
+            doc.canvas.insert(message);
+            doc.commit(&before, &Commit::default());
+        }
+        assert_eq!(
+            doc.code,
+            "sequenceDiagram\n%% @style stroke:red\nA->>B: First\n%% @style stroke:blue\nB->>A: Second\n"
+        );
+    }
+
+    #[test]
+    fn stale_invalid_source_keeps_canvas_edit_and_reports_invalid_source() {
+        let code = "classDiagram\nclass A\n";
+        let mut doc = Document::new(1, code.into(), None);
+        doc.accept(result(1, 1, code), &FixedMeasure);
+        doc.code = "nonsense".into();
+        doc.record_code(code);
+        move_class(&mut doc, "A");
+        assert_eq!(doc.code, "nonsense");
+        assert!(doc.canvas.has_canvas_only_edits());
+        assert!(
+            matches!(&doc.status, Notice::Writeback(error) if error == "The source is not valid Mermaid.")
+        );
     }
 
     #[test]

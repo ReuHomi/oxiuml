@@ -127,7 +127,7 @@ Port the pure functions from `com.easyuml.sync`. They convert text to values or 
 
 ## 5. File format
 
-- Follow the original `MermaidFiles` rules for `.mmd`. Write UTF-8 with no BOM and use LF. On read, remove the BOM and normalize CRLF and CR to LF. Use a 5 MiB limit for read and write. Write a temporary file in the same folder, then replace the target. Check the source size with fixed positions before you change the editor.
+- Follow the original `MermaidFiles` rules for `.mmd`. Write UTF-8 with no BOM and use LF. On read, remove the BOM and normalize CRLF and CR to LF. Apply a 5 MiB limit to input bytes before normalization for GUI files and CLI files or standard input. Use the same limit when writing Mermaid source. Write a temporary file in the same folder, then replace the target. Check the source size with fixed positions before you change the editor.
 - Use `.uxf` only to read reference fixtures. Use the original `DiagramFileHandler` rules to read `zoom_level` and interpret the saved coordinates. See [Rendering](<02-rendering.md>) for the difference between zoom coordinates and logical coordinates.
 
 ## 6. Decisions and checks

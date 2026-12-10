@@ -150,7 +150,7 @@ pub(super) fn show(doc: &mut Document, ui: &mut Ui) {
         if editor.draft != editor.target.text() {
             match editor.target.change(&doc.code, &editor.draft) {
                 Ok(change) => doc.apply_source_changes(&[change]),
-                Err(error) => doc.status = Notice::Writeback(error.to_string()),
+                Err(error) => doc.status = Notice::Writeback(error.into()),
             }
         }
     } else {

@@ -17,15 +17,13 @@ use oxiuml_sync::{Directives, TextEdit};
 use oxiuml_syntax::{Parsed, SourceText};
 
 use super::{
-    files::MAX_BYTES,
+    files::{self, DiskSnapshot, MAX_BYTES, SaveError, SaveMode},
     worker::{self, DEBOUNCE, Generation, Request},
 };
 use crate::{
     diagnostics,
-    i18n::{Label, Lang, Msg, Status},
+    i18n::{Label, Lang, Msg, Status, WritebackError},
 };
-
-const INVALID_WRITEBACK_SOURCE: &str = "The source is not valid Mermaid.";
 
 #[derive(Default)]
 pub(super) enum Notice {
@@ -33,7 +31,7 @@ pub(super) enum Notice {
     Idle,
     Parse(Parsed),
     Worker(String),
-    Writeback(String),
+    Writeback(WritebackError),
     Layout {
         skipped: usize,
         capped: bool,
@@ -48,6 +46,7 @@ pub(super) struct Document {
     pub code: String,
     pub file: Option<PathBuf>,
     pub saved_code: String,
+    disk_snapshot: Option<DiskSnapshot>,
     pub parsed: Option<Parsed>,
     pub layout: Layout,
     pub canvas: Canvas,
@@ -72,6 +71,7 @@ impl Document {
             saved_code: code.clone(),
             code,
             file,
+            disk_snapshot: None,
             pending,
             parsed: None,
             layout: Layout::default(),
@@ -87,6 +87,13 @@ impl Document {
             previous: None,
             replay: Vec::new(),
         }
+    }
+
+    pub fn open(id: u64, path: PathBuf) -> std::io::Result<Self> {
+        let (code, snapshot) = files::read(&path)?;
+        let mut doc = Self::new(id, code, Some(path));
+        doc.disk_snapshot = Some(snapshot);
+        Ok(doc)
     }
 
     pub fn dirty(&self) -> bool {
@@ -184,7 +191,9 @@ impl Document {
         match &self.status {
             Notice::Idle => Msg::Status(Status::Idle).text(lang),
             Notice::Worker(error) => Msg::Status(Status::ParserStartFailure(error)).text(lang),
-            Notice::Writeback(error) => Msg::Status(Status::CanvasUpdateFailure(error)).text(lang),
+            Notice::Writeback(error) => {
+                Msg::Status(Status::CanvasUpdateFailure(error.text(lang))).text(lang)
+            }
             Notice::File(msg) => msg.text(lang),
             Notice::Parse(parsed) => parsed
                 .diagram
@@ -268,7 +277,7 @@ impl Document {
                 Change::Code(group) => {
                     let candidate = code.get_or_insert_with(|| self.code.clone());
                     if let Err(error) = group.apply(candidate, direction) {
-                        self.status = Notice::Writeback(error.to_string());
+                        self.status = Notice::Writeback(error.into());
                         return;
                     }
                     if let Some(layout) = group.previous_layout(direction) {
@@ -336,7 +345,7 @@ impl Document {
                 Err(error) => {
                     // The source can be invalid or newer than the last draw. Keep
                     // the visible edit, but warn on close until it can be saved.
-                    self.status = Notice::Writeback(error.to_string());
+                    self.status = Notice::Writeback(error);
                     self.history.push([Change::Canvas(Command::between(
                         before,
                         &self.canvas,
@@ -353,7 +362,7 @@ impl Document {
             )));
         } else {
             if fresh.is_some() {
-                self.status = Notice::Writeback(INVALID_WRITEBACK_SOURCE.into());
+                self.status = Notice::Writeback(WritebackError::InvalidSource);
             }
             changes.push(Change::Canvas(Command::between(
                 before,
@@ -384,7 +393,7 @@ impl Document {
         match self.writeback(changes, Some(self.canvas.displayed().clone()), fresh) {
             Ok(Some(group)) => self.history.push([Change::Code(group)]),
             Ok(None) => {}
-            Err(error) => self.status = Notice::Writeback(error.to_string()),
+            Err(error) => self.status = Notice::Writeback(error),
         }
     }
 
@@ -393,14 +402,16 @@ impl Document {
         changes: &[oxiuml_sync::Change],
         before: Option<Layout>,
         fresh: Option<&Parsed>,
-    ) -> anyhow::Result<Option<TextEditGroup>> {
+    ) -> Result<Option<TextEditGroup>, WritebackError> {
         if changes.is_empty() {
             return Ok(None);
         }
         let parsed = fresh
             .or_else(|| self.current_parse())
             .ok_or(oxiuml_sync::SyncError::StaleParse)?;
-        anyhow::ensure!(parsed.diagram.is_ok(), INVALID_WRITEBACK_SOURCE);
+        if parsed.diagram.is_err() {
+            return Err(WritebackError::InvalidSource);
+        }
         if fresh.is_some() && !targets::unchanged(self.parsed.as_ref(), parsed, changes) {
             return Err(oxiuml_sync::SyncError::StaleParse.into());
         }
@@ -414,17 +425,13 @@ impl Document {
         if changes
             .iter()
             .any(|change| matches!(change, oxiuml_sync::Change::TextEdited(_)))
+            && oxiuml_syntax::parse(&updated).diagram.is_err()
         {
-            anyhow::ensure!(
-                oxiuml_syntax::parse(&updated).diagram.is_ok(),
-                "The canvas text is not valid Mermaid."
-            );
+            return Err(WritebackError::InvalidCanvasText);
         }
-        anyhow::ensure!(
-            updated.len() <= MAX_BYTES,
-            "{}",
-            Msg::Gui(Label::SizeLimit).text(Lang::En)
-        );
+        if updated.len() > MAX_BYTES {
+            return Err(WritebackError::SizeLimit);
+        }
         if let Some(before) = before {
             group = group.with_layouts(before, self.canvas.displayed().clone());
         }
@@ -442,7 +449,8 @@ impl Document {
         &mut self,
         path: &std::path::Path,
         measure: &impl TextMeasure,
-    ) -> std::io::Result<()> {
+        mode: SaveMode,
+    ) -> Result<(), SaveError> {
         use std::io::Error;
 
         let edits = if let Some((parsed, model)) = self
@@ -469,7 +477,17 @@ impl Document {
             edit.apply(&mut pasted).map_err(Error::other)?;
         }
         // The exact candidate must fit and be written before document state changes.
-        super::files::save(path, &pasted)?;
+        let expected = if matches!(mode, SaveMode::Check)
+            && self
+                .file
+                .as_ref()
+                .is_some_and(|old| files::same_file(old, path))
+        {
+            self.disk_snapshot.as_ref()
+        } else {
+            None
+        };
+        let snapshot = files::save(path, &pasted, expected)?;
         if !edits.is_empty() {
             let group = TextEditGroup::new(&self.code, edits.clone()).map_err(Error::other)?;
             let mut current = self.code.clone();
@@ -493,6 +511,8 @@ impl Document {
             self.parsed = Some(parsed);
         }
         self.saved_code.clone_from(&self.code);
+        self.file = Some(path.to_owned());
+        self.disk_snapshot = Some(snapshot);
         Ok(())
     }
 
@@ -783,9 +803,10 @@ mod tests {
         move_class(&mut doc, "A");
         assert_eq!(doc.code, "nonsense");
         assert!(doc.canvas.has_canvas_only_edits());
-        assert!(
-            matches!(&doc.status, Notice::Writeback(error) if error == "The source is not valid Mermaid.")
-        );
+        assert!(matches!(
+            doc.status,
+            Notice::Writeback(WritebackError::InvalidSource)
+        ));
     }
 
     #[test]

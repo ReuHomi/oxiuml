@@ -6,28 +6,29 @@ pub(crate) mod parse;
 
 use std::{
     ffi::OsStr,
-    fs,
-    io::{self, Read, Write},
+    fs::File,
+    io::{self, Write},
     path::Path,
 };
 
 use oxiuml_syntax::{Diagnostic, SourceText};
 
-use crate::{cli::Failure, diagnostics, i18n::Lang};
+use crate::{
+    cli::Failure,
+    diagnostics,
+    i18n::Lang,
+    storage::{MAX_BYTES, read_normalized},
+};
 
-/// Read a UTF-8 file or stdin. Normalize CRLF as when opening an editor document.
+/// Read bounded UTF-8 from a file or stdin with the editor's normalization rules.
 fn read_source(file: &Path) -> Result<String, Failure<'_>> {
-    let source = if file == OsStr::new("-") {
-        let mut source = String::new();
-        io::stdin()
-            .lock()
-            .read_to_string(&mut source)
-            .map(|_| source)
+    if file == OsStr::new("-") {
+        read_normalized(io::stdin().lock(), MAX_BYTES)
     } else {
-        fs::read_to_string(file)
+        File::open(file).and_then(|reader| read_normalized(reader, MAX_BYTES))
     }
-    .map_err(|source| Failure::ReadInput { file, source })?;
-    Ok(crate::storage::normalize(&source))
+    .map(|source| source.text)
+    .map_err(|source| Failure::ReadInput { file, source })
 }
 
 /// Write localized diagnostics in CLI form, using 1:1 when no range is known.

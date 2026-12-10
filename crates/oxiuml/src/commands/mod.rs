@@ -27,6 +27,7 @@ fn read_source(file: &Path) -> Result<String, Failure<'_>> {
     } else {
         File::open(file).and_then(|reader| read_normalized(reader, MAX_BYTES))
     }
+    .map(|source| source.text)
     .map_err(|source| Failure::ReadInput { file, source })
 }
 

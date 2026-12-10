@@ -16,7 +16,7 @@ use oxiuml_sync::{Directives, TextEdit};
 use oxiuml_syntax::{Parsed, SourceText};
 
 use super::{
-    files::MAX_BYTES,
+    files::{self, DiskSnapshot, MAX_BYTES, SaveError, SaveMode},
     worker::{self, DEBOUNCE, Generation, Request},
 };
 use crate::{
@@ -45,6 +45,7 @@ pub(super) struct Document {
     pub code: String,
     pub file: Option<PathBuf>,
     pub saved_code: String,
+    disk_snapshot: Option<DiskSnapshot>,
     pub parsed: Option<Parsed>,
     pub layout: Layout,
     pub canvas: Canvas,
@@ -69,6 +70,7 @@ impl Document {
             saved_code: code.clone(),
             code,
             file,
+            disk_snapshot: None,
             pending,
             parsed: None,
             layout: Layout::default(),
@@ -84,6 +86,13 @@ impl Document {
             previous: None,
             replay: Vec::new(),
         }
+    }
+
+    pub fn open(id: u64, path: PathBuf) -> std::io::Result<Self> {
+        let (code, snapshot) = files::read(&path)?;
+        let mut doc = Self::new(id, code, Some(path));
+        doc.disk_snapshot = Some(snapshot);
+        Ok(doc)
     }
 
     pub fn dirty(&self) -> bool {
@@ -420,7 +429,8 @@ impl Document {
         &mut self,
         path: &std::path::Path,
         measure: &impl TextMeasure,
-    ) -> std::io::Result<()> {
+        mode: SaveMode,
+    ) -> Result<(), SaveError> {
         use std::io::Error;
 
         let edits = if let Some((parsed, model)) = self
@@ -447,7 +457,17 @@ impl Document {
             edit.apply(&mut pasted).map_err(Error::other)?;
         }
         // The exact candidate must fit and be written before document state changes.
-        super::files::save(path, &pasted)?;
+        let expected = if matches!(mode, SaveMode::Check)
+            && self
+                .file
+                .as_ref()
+                .is_some_and(|old| files::same_file(old, path))
+        {
+            self.disk_snapshot.as_ref()
+        } else {
+            None
+        };
+        let snapshot = files::save(path, &pasted, expected)?;
         if !edits.is_empty() {
             let group = TextEditGroup::new(&self.code, edits.clone()).map_err(Error::other)?;
             let mut current = self.code.clone();
@@ -471,6 +491,8 @@ impl Document {
             self.parsed = Some(parsed);
         }
         self.saved_code.clone_from(&self.code);
+        self.file = Some(path.to_owned());
+        self.disk_snapshot = Some(snapshot);
         Ok(())
     }
 

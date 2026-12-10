@@ -101,6 +101,7 @@ struct App {
     composing: bool,
     ime_before: Option<String>,
     close: close::State,
+    save_conflict: Option<dialogs::SaveConflict>,
     primary: Option<instance::Primary>,
     dropped: Vec<PathBuf>,
 }
@@ -137,6 +138,7 @@ impl App {
             composing: false,
             ime_before: None,
             close: close::State::default(),
+            save_conflict: None,
             primary,
             dropped: Vec::new(),
         };
@@ -191,7 +193,7 @@ impl App {
                 .collect::<Vec<_>>()
         });
         self.dropped.extend(dropped);
-        if !self.close.idle() || self.composing {
+        if !self.close.idle() || self.composing || self.save_conflict.is_some() {
             return;
         }
         let incoming: Vec<_> = self
@@ -316,7 +318,7 @@ impl eframe::App for App {
         let ime_frame = self.capture_ime(&ctx);
         self.intercept_close(&ctx);
         self.receive_files(&ctx);
-        let enabled = !ime_frame && self.close.idle();
+        let enabled = !ime_frame && self.close.idle() && self.save_conflict.is_none();
         if enabled {
             self.editor_focused = ctx
                 .memory(|memory| memory.has_focus(editor::id(self.docs[self.active].id)))
@@ -365,6 +367,7 @@ impl eframe::App for App {
                 });
         }
         self.close_prompt(&ctx);
+        self.save_conflict_prompt(&ctx);
         self.parse_pipeline(&ctx);
     }
 

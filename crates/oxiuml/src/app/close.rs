@@ -47,7 +47,7 @@ impl App {
     }
 
     pub(super) fn request_close_window(&mut self, ctx: &Context) {
-        if self.close.idle() {
+        if self.close.idle() && self.save_conflict.is_none() {
             self.continue_close(0, true, ctx);
         }
     }

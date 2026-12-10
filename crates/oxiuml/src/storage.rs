@@ -23,22 +23,43 @@ pub(crate) fn read_bytes(reader: impl Read, limit: usize) -> io::Result<Vec<u8>>
     Ok(data)
 }
 
-pub(crate) fn decode_normalized(data: Vec<u8>) -> io::Result<String> {
-    let text =
-        String::from_utf8(data).map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
-    Ok(normalize(&text))
+pub(crate) struct NormalizedSource {
+    pub text: String,
+    #[cfg(feature = "gui")]
+    pub digest: u64,
 }
 
-pub(crate) fn read_normalized(reader: impl Read, limit: usize) -> io::Result<String> {
-    decode_normalized(read_bytes(reader, limit)?)
+// A process-local fingerprint for detecting accidental edits, not authentication.
+#[cfg(feature = "gui")]
+pub(crate) fn digest(bytes: &[u8]) -> u64 {
+    use std::hash::{DefaultHasher, Hash, Hasher};
+
+    let mut hash = DefaultHasher::new();
+    bytes.hash(&mut hash);
+    hash.finish()
 }
 
-pub(crate) fn save_source(path: &Path, code: &str) -> io::Result<()> {
+pub(crate) fn read_normalized(reader: impl Read, limit: usize) -> io::Result<NormalizedSource> {
+    let data = read_bytes(reader, limit)?;
+    let text = String::from_utf8(data)
+        .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
+    Ok(NormalizedSource {
+        #[cfg(feature = "gui")]
+        digest: digest(text.as_bytes()),
+        text: normalize(&text),
+    })
+}
+
+pub(crate) fn prepare_source(code: &str) -> io::Result<String> {
     let code = normalize(code);
     if code.len() > MAX_BYTES {
         return Err(io::Error::from(io::ErrorKind::FileTooLarge));
     }
-    replace(path, code.as_bytes())
+    Ok(code)
+}
+
+pub(crate) fn save_source(path: &Path, code: &str) -> io::Result<()> {
+    replace(path, prepare_source(code)?.as_bytes())
 }
 
 pub(crate) fn temporary(path: &Path) -> io::Result<tempfile::NamedTempFile> {
@@ -50,6 +71,16 @@ pub(crate) fn temporary(path: &Path) -> io::Result<tempfile::NamedTempFile> {
 }
 
 pub(crate) fn replace(path: &Path, bytes: &[u8]) -> io::Result<()> {
+    prepare_replacement(path, bytes)?
+        .persist(path)
+        .map_err(|error| error.error)?;
+    Ok(())
+}
+
+pub(crate) fn prepare_replacement(
+    path: &Path,
+    bytes: &[u8],
+) -> io::Result<tempfile::NamedTempFile> {
     let mut file = temporary(path)?;
     // On Unix a replacement keeps the existing file's permission bits.
     #[cfg(unix)]
@@ -58,6 +89,5 @@ pub(crate) fn replace(path: &Path, bytes: &[u8]) -> io::Result<()> {
     }
     file.write_all(bytes)?;
     file.as_file().sync_all()?;
-    file.persist(path).map_err(|error| error.error)?;
-    Ok(())
+    Ok(file)
 }

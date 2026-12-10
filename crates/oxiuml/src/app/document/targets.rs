@@ -1,8 +1,18 @@
-use oxiuml_sync::{Change, Target};
+use oxiuml_sync::{Change, Target, positional_style_lines};
 use oxiuml_syntax::{Diagram, Parsed, Relation, Statement};
 
 /// Check that keys from the displayed canvas still identify the same source targets.
-pub(super) fn unchanged(displayed: Option<&Parsed>, fresh: &Parsed, changes: &[Change]) -> bool {
+pub(super) fn unchanged(
+    displayed: Option<&Parsed>,
+    last_style_writeback: Option<&Parsed>,
+    fresh: &Parsed,
+    changes: &[Change],
+) -> bool {
+    let same_styles = || {
+        last_style_writeback.or(displayed).is_some_and(|baseline| {
+            positional_style_lines(baseline) == positional_style_lines(fresh)
+        })
+    };
     let displayed = displayed.and_then(|parsed| parsed.diagram.as_ref().ok());
     let fresh = fresh.diagram.as_ref().ok();
     let mut same_order = None;
@@ -44,6 +54,7 @@ pub(super) fn unchanged(displayed: Option<&Parsed>, fresh: &Parsed, changes: &[C
             // A relation ID's ordinal can shift even when its endpoints and markers match.
             old.relations.len() == new.relations.len()
                 && old.relations.iter().zip(&new.relations).all(same_relation)
+                && same_styles()
         }),
         (
             Some(Diagram::Sequence(old)),
@@ -58,6 +69,7 @@ pub(super) fn unchanged(displayed: Option<&Parsed>, fresh: &Parsed, changes: &[C
                     .iter()
                     .zip(&new.statements)
                     .all(same_statement)
+                && same_styles()
         }),
         _ => false,
     };

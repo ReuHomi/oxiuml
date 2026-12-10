@@ -29,6 +29,7 @@ The audit found 17 items (OX-01 to OX-17). This document gives the fix and the t
 
 - A class or participant name must exist in the old parse and in the current parse.
 - A statement index or a relation ordinal is used only if the full ordered list is the same in the two parses. Source spans are ignored.
+- Attached and keyed style directives must also match for positional targets. Successful canvas style writebacks update the directive baseline without waiting for a redraw.
 
 If a check fails, the source does not change. The edit stays canvas-only, and the writeback notice shows. Consecutive edits that do not change the list (D1) still go into the source.
 

@@ -48,6 +48,7 @@ pub(super) struct Document {
     pub saved_code: String,
     disk_snapshot: Option<DiskSnapshot>,
     pub parsed: Option<Parsed>,
+    last_style_writeback: Option<Parsed>,
     pub layout: Layout,
     pub canvas: Canvas,
     pub view: View,
@@ -74,6 +75,7 @@ impl Document {
             disk_snapshot: None,
             pending,
             parsed: None,
+            last_style_writeback: None,
             layout: Layout::default(),
             canvas: Canvas::default(),
             view: View::default(),
@@ -162,6 +164,7 @@ impl Document {
         self.previous = None;
         self.valid_generation = result.generation;
         self.parsed = result.parsed;
+        self.last_style_writeback = None;
         let (canvas, report) = apply(&self.canvas, self.layout.clone());
         self.canvas = canvas;
         self.finish_replay();
@@ -403,6 +406,8 @@ impl Document {
         before: Option<Layout>,
         fresh: Option<&Parsed>,
     ) -> Result<Option<TextEditGroup>, WritebackError> {
+        use oxiuml_sync::{Change, Target};
+
         if changes.is_empty() {
             return Ok(None);
         }
@@ -412,7 +417,14 @@ impl Document {
         if parsed.diagram.is_err() {
             return Err(WritebackError::InvalidSource);
         }
-        if fresh.is_some() && !targets::unchanged(self.parsed.as_ref(), parsed, changes) {
+        if fresh.is_some()
+            && !targets::unchanged(
+                self.parsed.as_ref(),
+                self.last_style_writeback.as_ref(),
+                parsed,
+                changes,
+            )
+        {
             return Err(oxiuml_sync::SyncError::StaleParse.into());
         }
         let edits = oxiuml_sync::write(&SourceText::new(&self.code), parsed, changes)?;
@@ -439,6 +451,19 @@ impl Document {
         for edit in &edits {
             self.map_cursor(&current, edit);
             edit.apply(&mut current)?;
+        }
+        // These directives were changed by the canvas itself, not by source typing.
+        // Advance only the style baseline; the worker still owns the displayed parse.
+        if changes.iter().any(|change| {
+            matches!(
+                change,
+                Change::Restyled(Target::Statement(_) | Target::Relation(_), _)
+            )
+        }) && !changes
+            .iter()
+            .any(|change| matches!(change, Change::TextEdited(_) | Change::Renamed(..)))
+        {
+            self.last_style_writeback = Some(oxiuml_syntax::parse(&updated));
         }
         self.code = updated;
         self.changed();
@@ -706,6 +731,48 @@ mod tests {
     }
 
     #[test]
+    fn ox01_style_edit_after_swap_does_not_style_other_message() {
+        use oxiuml_diagram::{
+            ElementKey,
+            panel::{Color, UmletColor},
+        };
+
+        for (code, edited) in [
+            (
+                "sequenceDiagram\n%% @style stroke:red\nA->>B: Ping\n%% @style stroke:blue\nA->>B: Ping\n",
+                "sequenceDiagram\n%% @style stroke:blue\nA->>B: Ping\n%% @style stroke:red\nA->>B: Ping\n",
+            ),
+            (
+                "sequenceDiagram\nA->>B: Ping\nA->>B: Ping\n%% @style message:0 stroke:red\n%% @style message:1 stroke:blue\n",
+                "sequenceDiagram\nA->>B: Ping\nA->>B: Ping\n%% @style message:0 stroke:blue\n%% @style message:1 stroke:red\n",
+            ),
+        ] {
+            let mut doc = Document::new(1, code.into(), None);
+            doc.accept(result(1, 1, code), &FixedMeasure);
+            doc.code = edited.into();
+            doc.record_code(code);
+            assert!(doc.current_parse().is_none());
+
+            let before = doc.canvas.clone();
+            let mut message = before
+                .displayed()
+                .elements()
+                .iter()
+                .find(|element| matches!(element.key, ElementKey::Message(_)))
+                .unwrap()
+                .clone();
+            assert_eq!(message.panel.fg, Some(Color::Named(UmletColor::Red)));
+            message.panel.fg = Some(Color::Named(UmletColor::Green));
+            doc.canvas.insert(message);
+            doc.commit(&before, &Commit::default());
+
+            assert_eq!(doc.code, edited);
+            assert!(doc.canvas.has_canvas_only_edits());
+            assert!(matches!(doc.status, Notice::Writeback(_)));
+        }
+    }
+
+    #[test]
     fn ox01_style_edit_after_insert_does_not_style_new_duplicate_relation() {
         use oxiuml_diagram::{
             ElementKey,
@@ -732,6 +799,39 @@ mod tests {
         doc.commit(&before, &Commit::default());
 
         assert!(!doc.code.contains("%% @style A B none none solid 0 "));
+    }
+
+    #[test]
+    fn ox01_style_edit_after_swap_does_not_style_other_relation() {
+        use oxiuml_diagram::{
+            ElementKey,
+            panel::{Color, UmletColor},
+        };
+
+        let code = "classDiagram\nA -- B\nA -- B\n%% @style A B none none solid 0 stroke:red\n%% @style A B none none solid 1 stroke:blue\n";
+        let edited = "classDiagram\nA -- B\nA -- B\n%% @style A B none none solid 0 stroke:blue\n%% @style A B none none solid 1 stroke:red\n";
+        let mut doc = Document::new(1, code.into(), None);
+        doc.accept(result(1, 1, code), &FixedMeasure);
+        doc.code = edited.into();
+        doc.record_code(code);
+        assert!(doc.current_parse().is_none());
+
+        let before = doc.canvas.clone();
+        let mut relation = before
+            .displayed()
+            .elements()
+            .iter()
+            .find(|element| matches!(&element.key, ElementKey::Relation(id) if id.ordinal == 0))
+            .unwrap()
+            .clone();
+        assert_eq!(relation.panel.fg, Some(Color::Named(UmletColor::Red)));
+        relation.panel.fg = Some(Color::Named(UmletColor::Green));
+        doc.canvas.insert(relation);
+        doc.commit(&before, &Commit::default());
+
+        assert_eq!(doc.code, edited);
+        assert!(doc.canvas.has_canvas_only_edits());
+        assert!(matches!(doc.status, Notice::Writeback(_)));
     }
 
     #[test]

@@ -64,6 +64,33 @@ fn target_of_style(
     }
 }
 
+/// Collect directive text for positional style targets, in source order per target.
+/// Keep unresolved properties in the text: the writer can still update those lines.
+#[must_use]
+pub fn positional_style_lines(parsed: &Parsed) -> BTreeMap<Target, Vec<&str>> {
+    let Ok(diagram) = &parsed.diagram else {
+        return BTreeMap::new();
+    };
+    let ids = match diagram {
+        Diagram::Class(class) => relation_ids(&class.relations).into_values().collect(),
+        Diagram::Sequence(_) => BTreeSet::new(),
+    };
+    let mut lines: BTreeMap<_, Vec<_>> = BTreeMap::new();
+    for comment in &parsed.comments {
+        if let Some(Directive {
+            key,
+            value: Value::Properties(_),
+            ..
+        }) = directive(&comment.text, matches!(diagram, Diagram::Sequence(_)))
+            && let Some(target @ (Target::Statement(_) | Target::Relation(_))) =
+                target_of_style(diagram, &key, comment.span.start.line, &ids)
+        {
+            lines.entry(target).or_default().push(comment.text.as_str());
+        }
+    }
+    lines
+}
+
 pub(crate) fn class_colors<'a>(
     styles: impl IntoIterator<Item = (&'a oxiuml_syntax::Style, &'a str)>,
 ) -> BTreeMap<NodeName, Style> {

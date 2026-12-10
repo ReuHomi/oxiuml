@@ -1,3 +1,4 @@
+mod targets;
 mod tracking;
 
 use std::{borrow::Cow, path::PathBuf, time::Instant};
@@ -255,34 +256,50 @@ impl Document {
     }
 
     pub fn replay(&mut self, direction: Direction) {
-        let changes: Vec<_> = match direction {
-            Direction::Undo => self.history.undo().into_iter().flatten().cloned().collect(),
-            Direction::Redo => self.history.redo().into_iter().flatten().cloned().collect(),
+        let Some(changes) = self.history.peek(direction) else {
+            return;
         };
-        let before = self.code.clone();
-        let mut redraw = false;
+        let mut code = None;
+        let mut canvas = None;
+        let mut previous = None;
+        let mut replay = Vec::new();
         for change in changes {
             match change {
                 Change::Code(group) => {
-                    if let Err(error) = group.apply(&mut self.code, direction) {
+                    let candidate = code.get_or_insert_with(|| self.code.clone());
+                    if let Err(error) = group.apply(candidate, direction) {
                         self.status = Notice::Writeback(error.to_string());
-                        break;
+                        return;
                     }
-                    if let Some(previous) = group.previous_layout(direction) {
-                        self.previous = Some(previous.clone());
+                    if let Some(layout) = group.previous_layout(direction) {
+                        previous = Some(layout.clone());
                     }
-                    redraw = true;
                 }
                 Change::Canvas(command) => {
-                    command.apply(&mut self.canvas, direction);
-                    if redraw || self.generation != self.valid_generation {
-                        self.replay.push((command, direction));
+                    let candidate = canvas.get_or_insert_with(|| self.canvas.clone());
+                    command.apply(candidate, direction);
+                    if code.is_some() || self.generation != self.valid_generation {
+                        replay.push((command.clone(), direction));
                     }
                 }
             }
         }
-        if redraw {
-            self.map_cursor(&before, &difference(&before, &self.code));
+        let mut cursor = self.cursor;
+        if let Some(code) = &code {
+            map_cursor(&mut cursor, &self.code, &difference(&self.code, code));
+        }
+
+        self.history.advance(direction);
+        if let Some(canvas) = canvas {
+            self.canvas = canvas;
+        }
+        if previous.is_some() {
+            self.previous = previous;
+        }
+        self.replay.extend(replay);
+        if let Some(code) = code {
+            self.code = code;
+            self.cursor = cursor;
             self.changed();
         }
     }
@@ -384,6 +401,9 @@ impl Document {
             .or_else(|| self.current_parse())
             .ok_or(oxiuml_sync::SyncError::StaleParse)?;
         anyhow::ensure!(parsed.diagram.is_ok(), INVALID_WRITEBACK_SOURCE);
+        if fresh.is_some() && !targets::unchanged(self.parsed.as_ref(), parsed, changes) {
+            return Err(oxiuml_sync::SyncError::StaleParse.into());
+        }
         let edits = oxiuml_sync::write(&SourceText::new(&self.code), parsed, changes)?;
         if edits.is_empty() {
             return Ok(None);
@@ -639,7 +659,8 @@ mod tests {
         let code = "sequenceDiagram\nA->>B: First\nB->>A: Second\n";
         let mut doc = Document::new(1, code.into(), None);
         doc.accept(result(1, 1, code), &FixedMeasure);
-        doc.code = "sequenceDiagram\nA->>B: New\nA->>B: First\nB->>A: Second\n".into();
+        let edited = "sequenceDiagram\nA->>B: New\nA->>B: First\nB->>A: Second\n";
+        doc.code = edited.into();
         doc.record_code(code);
         assert!(doc.current_parse().is_none());
 
@@ -659,6 +680,9 @@ mod tests {
         assert!(parsed.diagram.is_ok());
         let new = Target::Statement(StatementTarget::Message(0));
         assert!(!oxiuml_sync::read(&parsed).style.contains_key(&new));
+        assert_eq!(doc.code, edited);
+        assert!(doc.canvas.has_canvas_only_edits());
+        assert!(matches!(doc.status, Notice::Writeback(_)));
     }
 
     #[test]

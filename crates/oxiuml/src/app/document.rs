@@ -647,6 +647,27 @@ mod tests {
     }
 
     #[test]
+    fn ox13_writeback_error_localizes_the_reason() {
+        let mut doc = Document::new(1, "nonsense".into(), None);
+        doc.apply_source_changes(&[oxiuml_sync::Change::TextEdited(TextEdit {
+            range: 0..0,
+            text: "classDiagram\n".into(),
+        })]);
+
+        assert_eq!(
+            doc.status_text(Lang::En),
+            "Cannot update the canvas: The source is not valid Mermaid."
+        );
+        let korean = doc.status_text(Lang::Ko);
+        assert!(
+            korean
+                .strip_prefix("캔버스 반영 실패: ")
+                .is_some_and(|reason| reason.chars().any(|ch| ('가'..='힣').contains(&ch))),
+            "{korean}"
+        );
+    }
+
+    #[test]
     fn commit_is_one_source_undo_group_and_keeps_cursor_relative_to_code() {
         let code = "classDiagram\nclass A\n%% 한글";
         let mut doc = Document::new(1, code.into(), None);

@@ -167,6 +167,39 @@ fn dash_reads_stdin_and_normalizes_windows_line_endings() {
     );
 }
 
+fn oversized_mermaid_input() -> Vec<u8> {
+    const LIMIT: usize = 5 * 1024 * 1024;
+    // A distinct syntax failure if the input ever reaches the parser.
+    let mut source = b"flowchart TD\n".to_vec();
+    source.resize(LIMIT + 1, b'x');
+    source
+}
+
+#[test]
+fn ox12_parse_rejects_file_over_five_mib() {
+    let temp = tempfile::tempdir().unwrap();
+    let path = temp.path().join("oversized.mmd");
+    fs::write(&path, oversized_mermaid_input()).unwrap();
+    let output = cli().arg("parse").arg(&path).output().unwrap();
+    assert_eq!(output.status.code(), Some(3));
+    assert!(output.stdout.is_empty());
+}
+
+#[test]
+fn ox12_parse_rejects_stdin_over_five_mib() {
+    let temp = tempfile::tempdir().unwrap();
+    let path = temp.path().join("oversized.mmd");
+    fs::write(&path, oversized_mermaid_input()).unwrap();
+    // Use file-backed stdin so early rejection cannot break a pipe writer.
+    let output = cli()
+        .args(["parse", "-"])
+        .stdin(fs::File::open(path).unwrap())
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(3));
+    assert!(output.stdout.is_empty());
+}
+
 #[test]
 fn render_writes_scaled_png_jpg_and_svg() {
     let temp = tempfile::tempdir().unwrap();

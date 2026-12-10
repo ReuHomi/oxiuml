@@ -256,34 +256,50 @@ impl Document {
     }
 
     pub fn replay(&mut self, direction: Direction) {
-        let changes: Vec<_> = match direction {
-            Direction::Undo => self.history.undo().into_iter().flatten().cloned().collect(),
-            Direction::Redo => self.history.redo().into_iter().flatten().cloned().collect(),
+        let Some(changes) = self.history.peek(direction) else {
+            return;
         };
-        let before = self.code.clone();
-        let mut redraw = false;
+        let mut code = None;
+        let mut canvas = None;
+        let mut previous = None;
+        let mut replay = Vec::new();
         for change in changes {
             match change {
                 Change::Code(group) => {
-                    if let Err(error) = group.apply(&mut self.code, direction) {
+                    let candidate = code.get_or_insert_with(|| self.code.clone());
+                    if let Err(error) = group.apply(candidate, direction) {
                         self.status = Notice::Writeback(error.to_string());
-                        break;
+                        return;
                     }
-                    if let Some(previous) = group.previous_layout(direction) {
-                        self.previous = Some(previous.clone());
+                    if let Some(layout) = group.previous_layout(direction) {
+                        previous = Some(layout.clone());
                     }
-                    redraw = true;
                 }
                 Change::Canvas(command) => {
-                    command.apply(&mut self.canvas, direction);
-                    if redraw || self.generation != self.valid_generation {
-                        self.replay.push((command, direction));
+                    let candidate = canvas.get_or_insert_with(|| self.canvas.clone());
+                    command.apply(candidate, direction);
+                    if code.is_some() || self.generation != self.valid_generation {
+                        replay.push((command.clone(), direction));
                     }
                 }
             }
         }
-        if redraw {
-            self.map_cursor(&before, &difference(&before, &self.code));
+        let mut cursor = self.cursor;
+        if let Some(code) = &code {
+            map_cursor(&mut cursor, &self.code, &difference(&self.code, code));
+        }
+
+        self.history.advance(direction);
+        if let Some(canvas) = canvas {
+            self.canvas = canvas;
+        }
+        if previous.is_some() {
+            self.previous = previous;
+        }
+        self.replay.extend(replay);
+        if let Some(code) = code {
+            self.code = code;
+            self.cursor = cursor;
             self.changed();
         }
     }

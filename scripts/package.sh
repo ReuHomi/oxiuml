@@ -7,6 +7,11 @@ metadata="$(cargo metadata --locked --no-deps --format-version 1)"
 version="$(python3 -c 'import json,sys; print(next(p["version"] for p in json.load(sys.stdin)["packages"] if p["name"] == "oxiuml"))' <<< "$metadata")"
 target_dir="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["target_directory"])' <<< "$metadata")"
 cargo build --locked -p oxiuml --release
+bin="$target_dir/release/oxiuml"
+if [[ ! -f "$bin" ]]; then
+  printf 'Cargo release binary not found: %s\n' "$bin" >&2
+  exit 1
+fi
 
 case "$(uname -s)" in
   Darwin) platform="macos-aarch64" ;;
@@ -17,13 +22,14 @@ mkdir -p dist
 stage="dist/oxiuml-${version}-${platform}"
 rm -rf "$stage"
 mkdir -p "$stage"
-cp "$target_dir/release/oxiuml" "$stage/oxiuml"
+cp "$bin" "$stage/oxiuml"
 cp README.md LICENSE "$stage/"
 
 if [[ "$(uname -s)" == Darwin ]]; then
   app="$stage/oxiuml.app"
   mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-  cp target/release/oxiuml "$app/Contents/MacOS/oxiuml"
+  cp "$bin" "$app/Contents/MacOS/oxiuml"
+  cmp "$stage/oxiuml" "$app/Contents/MacOS/oxiuml"
   cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

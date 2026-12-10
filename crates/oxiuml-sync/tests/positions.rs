@@ -28,6 +28,25 @@ fn font(name: &str, n: i32) -> Change {
     Change::FontChanged(Target::Class(name.into()), FontSize(n))
 }
 
+const YAML_LAYOUT_INPUT: &str =
+    "---\ntitle: |\n  %% @layout A 900 100\n---\nclassDiagram\nclass A\n";
+
+#[test]
+fn ox03_layout_text_in_front_matter_is_not_a_directive() {
+    let parsed = parse(YAML_LAYOUT_INPUT);
+    assert!(parsed.diagram.is_ok());
+    assert!(read(&parsed).layout.is_empty());
+}
+
+#[test]
+fn ox03_moving_a_class_preserves_front_matter() {
+    let updated = update(YAML_LAYOUT_INPUT, &[moved("A", 30, 40)]).unwrap();
+    assert_eq!(
+        updated,
+        "---\ntitle: |\n  %% @layout A 900 100\n---\nclassDiagram\n%% @layout A 30 40\nclass A\n"
+    );
+}
+
 #[test]
 fn layout_read() {
     for (comments, expected) in [

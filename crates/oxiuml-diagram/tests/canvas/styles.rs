@@ -236,6 +236,27 @@ fn classdef_color_reset_stays_canvas_only_but_style_reset_writes() {
 }
 
 #[test]
+fn ox06_reset_with_classdef_fallback_stays_canvas_only() {
+    let source = "classDiagram\nclass A:::warm\nclassDef warm fill:red\nstyle A fill:blue\n";
+    let mut replay = Replay::new(source);
+    let key = class("A");
+    assert_eq!(replay.get(&key).panel.bg, BLUE);
+
+    let plan = replay.style(&key, |element| element.panel.bg = None);
+
+    assert!(plan.changes.is_empty(), "default fill must not restore red");
+    assert_eq!(replay.source, source);
+    assert_eq!(
+        plan.canvas_only,
+        [oxiuml_diagram::apply::CanvasEdit {
+            key: key.clone(),
+            aspect: EditAspect::Fill,
+        }]
+    );
+    assert_eq!(replay.get(&key).panel.bg, None);
+}
+
+#[test]
 fn participant_size_and_font_reopen_with_same_geometry() {
     // participantHeadSizeAndFontGoIntoTheCodeAndReopenTheSame
     let mut replay = Replay::new("sequenceDiagram\nparticipant Alice\nAlice->>Bob: hi\n");

@@ -2,6 +2,31 @@ use super::*;
 use oxiuml_diagram::panel::{Color, UmletColor};
 
 #[test]
+fn ox02_save_does_not_overwrite_external_change() -> std::io::Result<()> {
+    let dir = tempfile::tempdir()?;
+    let path = dir.path().join("external.mmd");
+    let original = "classDiagram\nclass A\n";
+    let external = b"classDiagram\nclass B\n";
+    let edited = "classDiagram\nclass C\n";
+    std::fs::write(&path, original)?;
+    let code = crate::app::files::read(&path)?;
+    let mut doc = Document::new(1, code, Some(path.clone()));
+    doc.code = edited.into();
+    doc.record_code(original);
+    let history = doc.history.clone();
+    std::fs::write(&path, external)?;
+
+    let result = doc.save(&path, &FixedMeasure);
+
+    assert_eq!(std::fs::read(&path)?.as_slice(), external);
+    assert!(result.is_err());
+    assert_eq!(doc.code, edited);
+    assert!(doc.dirty());
+    assert_eq!(doc.history, history);
+    Ok(())
+}
+
+#[test]
 fn save_maps_each_selection_endpoint_to_the_same_source_text() -> std::io::Result<()> {
     let dir = tempfile::tempdir()?;
     let path = dir.path().join("caret.mmd");

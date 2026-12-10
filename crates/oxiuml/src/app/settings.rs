@@ -86,6 +86,31 @@ mod tests {
     use super::*;
 
     #[test]
+    fn ox13_invalid_language_preserves_other_settings() -> io::Result<()> {
+        let dir = tempfile::tempdir()?;
+        let path = dir.path().join("settings.toml");
+        fs::write(
+            &path,
+            r#"lang = "fr"
+recent_files = ["한글.mmd"]
+program_size = [1024.0, 768.0]
+program_location = [20.0, 40.0]
+start_maximized = true
+"#,
+        )?;
+        let expected = Settings {
+            lang: Lang::En,
+            recent_files: vec![PathBuf::from("한글.mmd")],
+            program_size: [1024.0, 768.0],
+            program_location: [20.0, 40.0],
+            start_maximized: true,
+            ..Settings::default()
+        };
+        assert_eq!(Settings::load(&path), expected);
+        Ok(())
+    }
+
+    #[test]
     fn settings_round_trip_with_unicode_path_and_collapsed_editor() -> io::Result<()> {
         let dir = tempfile::tempdir()?;
         let path = dir.path().join("config").join("settings.toml");

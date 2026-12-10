@@ -21,10 +21,8 @@ use super::{
 };
 use crate::{
     diagnostics,
-    i18n::{Label, Lang, Msg, Status},
+    i18n::{Label, Lang, Msg, Status, WritebackError},
 };
-
-const INVALID_WRITEBACK_SOURCE: &str = "The source is not valid Mermaid.";
 
 #[derive(Default)]
 pub(super) enum Notice {
@@ -32,7 +30,7 @@ pub(super) enum Notice {
     Idle,
     Parse(Parsed),
     Worker(String),
-    Writeback(String),
+    Writeback(WritebackError),
     Layout {
         skipped: usize,
         capped: bool,
@@ -183,7 +181,9 @@ impl Document {
         match &self.status {
             Notice::Idle => Msg::Status(Status::Idle).text(lang),
             Notice::Worker(error) => Msg::Status(Status::ParserStartFailure(error)).text(lang),
-            Notice::Writeback(error) => Msg::Status(Status::CanvasUpdateFailure(error)).text(lang),
+            Notice::Writeback(error) => {
+                Msg::Status(Status::CanvasUpdateFailure(error.text(lang))).text(lang)
+            }
             Notice::File(msg) => msg.text(lang),
             Notice::Parse(parsed) => parsed
                 .diagram
@@ -265,7 +265,7 @@ impl Document {
             match change {
                 Change::Code(group) => {
                     if let Err(error) = group.apply(&mut self.code, direction) {
-                        self.status = Notice::Writeback(error.to_string());
+                        self.status = Notice::Writeback(error.into());
                         break;
                     }
                     if let Some(previous) = group.previous_layout(direction) {
@@ -319,7 +319,7 @@ impl Document {
                 Err(error) => {
                     // The source can be invalid or newer than the last draw. Keep
                     // the visible edit, but warn on close until it can be saved.
-                    self.status = Notice::Writeback(error.to_string());
+                    self.status = Notice::Writeback(error);
                     self.history.push([Change::Canvas(Command::between(
                         before,
                         &self.canvas,
@@ -336,7 +336,7 @@ impl Document {
             )));
         } else {
             if fresh.is_some() {
-                self.status = Notice::Writeback(INVALID_WRITEBACK_SOURCE.into());
+                self.status = Notice::Writeback(WritebackError::InvalidSource);
             }
             changes.push(Change::Canvas(Command::between(
                 before,
@@ -367,7 +367,7 @@ impl Document {
         match self.writeback(changes, Some(self.canvas.displayed().clone()), fresh) {
             Ok(Some(group)) => self.history.push([Change::Code(group)]),
             Ok(None) => {}
-            Err(error) => self.status = Notice::Writeback(error.to_string()),
+            Err(error) => self.status = Notice::Writeback(error),
         }
     }
 
@@ -376,14 +376,16 @@ impl Document {
         changes: &[oxiuml_sync::Change],
         before: Option<Layout>,
         fresh: Option<&Parsed>,
-    ) -> anyhow::Result<Option<TextEditGroup>> {
+    ) -> Result<Option<TextEditGroup>, WritebackError> {
         if changes.is_empty() {
             return Ok(None);
         }
         let parsed = fresh
             .or_else(|| self.current_parse())
             .ok_or(oxiuml_sync::SyncError::StaleParse)?;
-        anyhow::ensure!(parsed.diagram.is_ok(), INVALID_WRITEBACK_SOURCE);
+        if parsed.diagram.is_err() {
+            return Err(WritebackError::InvalidSource);
+        }
         let edits = oxiuml_sync::write(&SourceText::new(&self.code), parsed, changes)?;
         if edits.is_empty() {
             return Ok(None);
@@ -394,17 +396,13 @@ impl Document {
         if changes
             .iter()
             .any(|change| matches!(change, oxiuml_sync::Change::TextEdited(_)))
+            && oxiuml_syntax::parse(&updated).diagram.is_err()
         {
-            anyhow::ensure!(
-                oxiuml_syntax::parse(&updated).diagram.is_ok(),
-                "The canvas text is not valid Mermaid."
-            );
+            return Err(WritebackError::InvalidCanvasText);
         }
-        anyhow::ensure!(
-            updated.len() <= MAX_BYTES,
-            "{}",
-            Msg::Gui(Label::SizeLimit).text(Lang::En)
-        );
+        if updated.len() > MAX_BYTES {
+            return Err(WritebackError::SizeLimit);
+        }
         if let Some(before) = before {
             group = group.with_layouts(before, self.canvas.displayed().clone());
         }
@@ -641,9 +639,10 @@ mod tests {
         move_class(&mut doc, "A");
         assert_eq!(doc.code, "nonsense");
         assert!(doc.canvas.has_canvas_only_edits());
-        assert!(
-            matches!(&doc.status, Notice::Writeback(error) if error == "The source is not valid Mermaid.")
-        );
+        assert!(matches!(
+            doc.status,
+            Notice::Writeback(WritebackError::InvalidSource)
+        ));
     }
 
     #[test]

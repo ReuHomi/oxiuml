@@ -1,4 +1,67 @@
+use oxiuml_sync::SyncError;
+
 use super::Lang;
+
+/// Reason a canvas edit could not be written to Mermaid source.
+#[derive(Debug)]
+pub(crate) enum WritebackError {
+    InvalidSource,
+    InvalidCanvasText,
+    SizeLimit,
+    Sync(SyncError),
+}
+
+impl From<SyncError> for WritebackError {
+    fn from(error: SyncError) -> Self {
+        Self::Sync(error)
+    }
+}
+
+impl WritebackError {
+    pub(crate) fn text(&self, lang: Lang) -> &'static str {
+        let (en, ko) = match self {
+            Self::InvalidSource => (
+                "The source is not valid Mermaid.",
+                "Mermaid 코드가 올바르지 않습니다.",
+            ),
+            Self::InvalidCanvasText => (
+                "The canvas text is not valid Mermaid.",
+                "캔버스 텍스트가 올바른 Mermaid 코드가 아닙니다.",
+            ),
+            Self::SizeLimit => return Label::SizeLimit.text(lang),
+            Self::Sync(error) => match error {
+                SyncError::LineEndings => (
+                    "The source must use LF line endings.",
+                    "코드에는 LF 줄바꿈만 사용할 수 있습니다.",
+                ),
+                SyncError::MissingDeclaration => (
+                    "Cannot find where to insert a directive.",
+                    "지시문을 삽입할 위치를 찾을 수 없습니다.",
+                ),
+                SyncError::InvalidTarget => (
+                    "The target does not support this edit.",
+                    "이 대상에는 해당 편집을 적용할 수 없습니다.",
+                ),
+                SyncError::InvalidValue => (
+                    "The value cannot be written as a Mermaid directive.",
+                    "이 값을 Mermaid 지시문으로 쓸 수 없습니다.",
+                ),
+                SyncError::StaleParse => (
+                    "The diagram no longer matches the source.",
+                    "다이어그램이 현재 코드와 일치하지 않습니다.",
+                ),
+                SyncError::InvalidRange => (
+                    "The source edit range is invalid.",
+                    "코드 편집 범위가 올바르지 않습니다.",
+                ),
+            },
+        };
+        match lang {
+            Lang::En => en,
+            Lang::Ko => ko,
+        }
+    }
+}
 
 #[derive(Clone, Copy)]
 pub(crate) enum Label {

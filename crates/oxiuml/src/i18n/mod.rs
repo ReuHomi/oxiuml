@@ -5,7 +5,7 @@ mod gui;
 mod messages;
 
 #[cfg(feature = "gui")]
-pub(crate) use gui::{CloseQuestion, FileOperation, Label};
+pub(crate) use gui::{CloseQuestion, FileOperation, Label, WritebackError};
 #[cfg(feature = "gui")]
 pub(crate) use messages::Status;
 

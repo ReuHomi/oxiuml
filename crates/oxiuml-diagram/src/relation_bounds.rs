@@ -2,7 +2,7 @@
 
 use crate::{
     Element,
-    geom::{Doc, Grid, Point, Rect, RelPoint, Vector},
+    geom::{Doc, Rect, RelPoint, checked_doc_integer},
     interact::hit::{center, distance, length},
     measure::{FontSpec, TextMeasure},
     panel::{Line, Panel},
@@ -61,72 +61,124 @@ fn label_arrows(text: &str) -> String {
 }
 
 pub(crate) fn normalize(element: &mut Element, metrics: &LabelMetrics) {
-    let Some(points) = point_union(&element.points) else {
-        return;
-    };
-    rebase(element, points);
-    if let Some(text) = text_union(&element.points, metrics)
-        && let Some(points) = point_union(&element.points)
-    {
-        rebase(element, merge(points, text));
+    if let Some((bounds, points)) = normalized_geometry(element, metrics) {
+        element.bounds = bounds;
+        element.points = points;
     }
 }
 
-fn point_union(points: &[RelPoint]) -> Option<Rect<Doc>> {
+pub(crate) fn can_normalize(element: &Element, metrics: &LabelMetrics) -> bool {
+    normalized_geometry(element, metrics).is_some()
+}
+
+fn normalized_geometry(
+    element: &Element,
+    metrics: &LabelMetrics,
+) -> Option<(Rect<Doc>, Vec<RelPoint>)> {
+    let nonnegative = 0.0..=f64::from(i32::MAX);
+    if !nonnegative.contains(&metrics.height)
+        || !metrics
+            .middle
+            .iter()
+            .chain(&metrics.start)
+            .chain(&metrics.end)
+            .all(|width| nonnegative.contains(width))
+        || !element.points.iter().all(|p| {
+            checked_doc_integer(p.x + f64::from(element.bounds.origin.x)).is_some()
+                && checked_doc_integer(p.y + f64::from(element.bounds.origin.y)).is_some()
+        })
+    {
+        return None;
+    }
+    let mut points = element.points.clone();
+    let union = point_union(&points)?;
+    let mut bounds = rebase(element.bounds, &mut points, union)?;
+    if let Some(text) = text_union(&points, metrics)
+        && let Some(union) = point_union(&points)
+    {
+        bounds = rebase(bounds, &mut points, merge(union, text))?;
+    }
+    Some((bounds, points))
+}
+
+#[derive(Clone, Copy)]
+struct WideRect {
+    x: f64,
+    y: f64,
+    width: f64,
+    height: f64,
+}
+
+fn point_union(points: &[RelPoint]) -> Option<WideRect> {
     points
         .iter()
         .map(|p| rectangle(p.x - 10.0, p.y - 10.0, 20.0, 20.0))
         .reduce(merge)
 }
 
-fn rebase(element: &mut Element, union: Rect<Doc>) {
-    let grid = Grid::DOCUMENT;
-    let dx = grid.floor(union.origin.x);
-    let dy = grid.floor(union.origin.y);
-    let origin = element.bounds.origin + Vector::new(dx, dy);
-    element.bounds = Rect::new(
-        origin.x,
-        origin.y,
-        grid.ceil(union.size.width).saturating_add(10),
-        grid.ceil(union.size.height).saturating_add(10),
+fn rebase(bounds: Rect<Doc>, points: &mut [RelPoint], union: WideRect) -> Option<Rect<Doc>> {
+    let dx = grid_floor(union.x);
+    let dy = grid_floor(union.y);
+    let x = f64::from(bounds.origin.x) + dx;
+    let y = f64::from(bounds.origin.y) + dy;
+    let width = grid_ceil(union.width) + 10.0;
+    let height = grid_ceil(union.height) + 10.0;
+    checked_doc_integer(x + width)?;
+    checked_doc_integer(y + height)?;
+    let bounds = Rect::new(
+        checked_doc_integer(x)?,
+        checked_doc_integer(y)?,
+        checked_doc_integer(width)?,
+        checked_doc_integer(height)?,
     );
-    for point in &mut element.points {
-        point.x -= f64::from(dx);
-        point.y -= f64::from(dy);
+    for point in points {
+        point.x -= dx;
+        point.y -= dy;
+    }
+    Some(bounds)
+}
+
+fn merge(a: WideRect, b: WideRect) -> WideRect {
+    let x = a.x.min(b.x);
+    let y = a.y.min(b.y);
+    WideRect {
+        x,
+        y,
+        width: (a.x + a.width).max(b.x + b.width) - x,
+        height: (a.y + a.height).max(b.y + b.height) - y,
     }
 }
 
-fn merge(a: Rect<Doc>, b: Rect<Doc>) -> Rect<Doc> {
-    let x = a.origin.x.min(b.origin.x);
-    let y = a.origin.y.min(b.origin.y);
-    let right = end(a).x.max(end(b).x);
-    let bottom = end(a).y.max(end(b).y);
-    Rect::new(x, y, right.saturating_sub(x), bottom.saturating_sub(y))
+fn rectangle(x: f64, y: f64, w: f64, h: f64) -> WideRect {
+    // Java Math.round, keeping intermediate geometry wide.
+    let round = |value: f64| (value + 0.5).floor();
+    WideRect {
+        x: round(x),
+        y: round(y),
+        width: round(w),
+        height: round(h),
+    }
 }
 
-fn end(r: Rect<Doc>) -> Point<Doc> {
-    r.origin + Vector::new(r.size.width, r.size.height)
+fn grid_floor(value: f64) -> f64 {
+    (value / 10.0).floor() * 10.0
 }
 
-#[allow(clippy::cast_possible_truncation)] // Java Math.round, but saturate past the model limits.
-fn rectangle(x: f64, y: f64, w: f64, h: f64) -> Rect<Doc> {
-    let round = |value: f64| (value + 0.5).floor() as i32;
-    Rect::new(round(x), round(y), round(w), round(h))
+fn grid_ceil(value: f64) -> f64 {
+    (value / 10.0).ceil() * 10.0
 }
 
-fn aligned(r: Rect<Doc>) -> Rect<Doc> {
-    let grid = Grid::DOCUMENT;
-    let (x, y) = (grid.floor(r.origin.x), grid.floor(r.origin.y));
-    let max = end(r);
-    Rect::new(
+fn aligned(r: WideRect) -> WideRect {
+    let (x, y) = (grid_floor(r.x), grid_floor(r.y));
+    WideRect {
         x,
         y,
-        grid.ceil(max.x).saturating_sub(x),
-        grid.ceil(max.y).saturating_sub(y),
-    )
+        width: grid_ceil(r.x + r.width) - x,
+        height: grid_ceil(r.y + r.height) - y,
+    }
 }
 
-fn text_union(points: &[RelPoint], labels: &LabelMetrics) -> Option<Rect<Doc>> {
+fn text_union(points: &[RelPoint], labels: &LabelMetrics) -> Option<WideRect> {
     let (Some(first), Some(last)) = (points.first_chunk::<2>(), points.last_chunk::<2>()) else {
         return None;
     };
@@ -183,7 +235,7 @@ fn direction(inner: RelPoint, end: RelPoint) -> i32 {
     }
 }
 
-fn end_text(at: RelPoint, inner: RelPoint, labels: &[f64], t: f64) -> Option<Rect<Doc>> {
+fn end_text(at: RelPoint, inner: RelPoint, labels: &[f64], t: f64) -> Option<WideRect> {
     let span = length(at, inner);
     let q = if span == 0.0 {
         at

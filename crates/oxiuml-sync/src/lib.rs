@@ -7,7 +7,7 @@ mod text;
 mod types;
 mod writer;
 
-pub use reader::{read, renames};
+pub use reader::{class_style_after_reset, positional_style_lines, read, renames};
 pub use text::{EditableText, TextSlot, editable_text};
 pub use types::*;
 pub use writer::write;

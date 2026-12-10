@@ -44,7 +44,7 @@ fn read_reference(xml: &str) -> Vec<Reference> {
                 ) {
                     continue;
                 }
-                let raw = reader.read_text(name).unwrap();
+                let raw = reader.read_text(name).unwrap().decode().unwrap();
                 let value = unescape(&raw).unwrap();
                 match key {
                     b"id" => element.kind = value.into_owned(),

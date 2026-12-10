@@ -28,6 +28,47 @@ fn font(name: &str, n: i32) -> Change {
     Change::FontChanged(Target::Class(name.into()), FontSize(n))
 }
 
+const YAML_LAYOUT_INPUT: &str =
+    "---\ntitle: |\n  %% @layout A 900 100\n---\nclassDiagram\nclass A\n";
+
+#[test]
+fn ox03_layout_text_in_front_matter_is_not_a_directive() {
+    let parsed = parse(YAML_LAYOUT_INPUT);
+    assert!(parsed.diagram.is_ok());
+    assert!(read(&parsed).layout.is_empty());
+}
+
+#[test]
+fn ox03_moving_a_class_preserves_front_matter() {
+    let updated = update(YAML_LAYOUT_INPUT, &[moved("A", 30, 40)]).unwrap();
+    assert_eq!(
+        updated,
+        "---\ntitle: |\n  %% @layout A 900 100\n---\nclassDiagram\n%% @layout A 30 40\nclass A\n"
+    );
+}
+
+#[test]
+fn ox03_rename_only_migrates_directives_outside_front_matter() {
+    let input = format!("{YAML_LAYOUT_INPUT}%% @layout A 30 40\n");
+    let updated = update(&input, &[Change::Renamed("A".into(), "B".into())]).unwrap();
+    assert_eq!(updated, format!("{YAML_LAYOUT_INPUT}%% @layout B 30 40\n"));
+}
+
+#[test]
+fn ox03_initialization_block_is_not_a_directive_or_an_insertion_anchor() {
+    let init = "%%{init: {\n%% @layout A 900 100\n}}%%\n";
+    let input = format!("{init}classDiagram\nclass A\n");
+    let parsed = parse(&input);
+    assert!(
+        parsed.comments.is_empty(),
+        "an init block holds no directive comments"
+    );
+    assert_eq!(
+        update(&input, &[moved("A", 30, 40)]).unwrap(),
+        format!("{init}classDiagram\n%% @layout A 30 40\nclass A\n")
+    );
+}
+
 #[test]
 fn layout_read() {
     for (comments, expected) in [

@@ -5,7 +5,7 @@ mod tracking;
 
 use std::ops::Range;
 
-use oxiuml_syntax::{Diagram, Parsed, SourceText, Span, parse};
+use oxiuml_syntax::{Diagram, Parsed, SourceText, Span, directive_line_indices, parse};
 
 use crate::grammar::{Directive, directive, edge_space};
 use crate::{Change, SyncError, TextEdit};
@@ -41,6 +41,7 @@ struct Document<'a> {
     source: &'a SourceText,
     parsed: &'a Parsed,
     lines: Vec<Line<'a>>,
+    body_indices: Vec<usize>,
 }
 
 impl<'a> Document<'a> {
@@ -59,7 +60,12 @@ impl<'a> Document<'a> {
             source,
             parsed,
             lines,
+            body_indices: directive_line_indices(source.as_str()).collect(),
         }
+    }
+
+    fn body_lines(&self) -> impl DoubleEndedIterator<Item = (usize, Line<'a>)> + '_ {
+        self.body_indices.iter().map(|&i| (i, self.lines[i]))
     }
 
     fn diagram(&self) -> Option<&Diagram> {
@@ -72,16 +78,13 @@ impl<'a> Document<'a> {
 
     fn directives(&self) -> impl DoubleEndedIterator<Item = (usize, Line<'a>, Directive<'a>)> + '_ {
         let sequence = self.sequence();
-        self.lines
-            .iter()
-            .copied()
-            .enumerate()
+        self.body_lines()
             .filter_map(move |(i, l)| Some((i, l, directive(l.text, sequence)?)))
     }
 
     fn declaration(&self) -> Option<usize> {
         declaration(
-            &self.lines.iter().map(|l| l.text).collect::<Vec<_>>(),
+            self.body_lines().map(|(i, line)| (i, line.text)),
             self.sequence(),
         )
     }
@@ -134,22 +137,11 @@ impl<'a> Document<'a> {
     }
 }
 
-fn declaration(lines: &[&str], sequence_only: bool) -> Option<usize> {
-    let fence = |s: &str| s.trim_end_matches([' ', '\t']) == "---";
-    let start = if lines.first().is_some_and(|s| fence(s)) {
-        lines
-            .iter()
-            .enumerate()
-            .skip(1)
-            .find(|&(_, s)| fence(s))
-            .map_or(0, |(i, _)| i + 1)
-    } else {
-        0
-    };
+fn declaration<'a>(
+    lines: impl Iterator<Item = (usize, &'a str)>,
+    sequence_only: bool,
+) -> Option<usize> {
     let (i, text) = lines
-        .iter()
-        .enumerate()
-        .skip(start)
         .map(|(i, s)| (i, s.trim_matches(edge_space)))
         .find(|(_, s)| !s.is_empty() && !s.starts_with("%%"))?;
     let matches = |prefix| {

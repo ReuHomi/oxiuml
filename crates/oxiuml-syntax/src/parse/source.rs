@@ -1,5 +1,43 @@
 use super::{Comment, SourceText, Span, Unsupported, UnsupportedFeature};
 
+fn front_matter_close(input: &str) -> Option<usize> {
+    let marker = |s: &str| s.trim_end_matches([' ', '\t']) == "---";
+    let mut lines = input.split('\n').enumerate();
+    if !lines.next().is_some_and(|(_, text)| marker(text)) {
+        return None;
+    }
+    lines
+        .skip(1)
+        .find(|&(_, text)| marker(text))
+        .map(|(i, _)| i)
+}
+
+// Match ECMAScript `\s` and trim(), not Unicode White_Space (which
+// includes U+0085 instead of U+FEFF).
+fn comment_space(c: char) -> bool {
+    c == '\u{feff}' || (c != '\u{85}' && c.is_whitespace())
+}
+
+/// Return the zero-based physical lines on which a Mermaid comment can be a directive.
+/// YAML front matter and Mermaid `%%{ … }%%` initialization blocks are excluded.
+/// The input uses LF separators, and the line indices include blank lines.
+pub fn directive_line_indices(input: &str) -> impl Iterator<Item = usize> + '_ {
+    let mut in_init = false;
+    let start = front_matter_close(input).map_or(0, |close| close + 1);
+    input
+        .split('\n')
+        .enumerate()
+        .skip(start)
+        .filter_map(move |(i, text)| {
+            if in_init || text.trim_start_matches(comment_space).starts_with("%%{") {
+                in_init = !text.contains("}%%");
+                None
+            } else {
+                Some(i)
+            }
+        })
+}
+
 #[derive(Clone, Copy)]
 pub(super) struct Lexeme<'a> {
     pub text: &'a str,
@@ -71,44 +109,24 @@ impl<'a> Source<'a> {
 
     // The bridge recognizes a front matter block only at byte zero.
     pub fn front_matter(&self) -> Option<Lexeme<'a>> {
-        let marker = |s: &str| s.trim_end_matches([' ', '\t']) == "---";
-        if !self.lines.first().is_some_and(|l| marker(l.text)) {
-            return None;
-        }
-        self.lines
-            .iter()
-            .skip(2)
-            .find(|l| marker(l.text))
-            .map(|l| self.span(0, l.end()))
+        let close = front_matter_close(self.input.as_str())?;
+        Some(self.span(0, self.lines[close].end()))
+    }
+
+    fn body_lines(&self) -> impl Iterator<Item = Lexeme<'a>> + '_ {
+        directive_line_indices(self.input.as_str()).map(|i| self.lines[i])
     }
 
     pub fn code(&self) -> impl Iterator<Item = Lexeme<'a>> + '_ {
-        let skip_end = self.front_matter().map(Lexeme::end);
-        let mut directive = false;
-        self.lines
-            .iter()
-            .copied()
-            .filter(move |s| skip_end.is_none_or(|end| s.start > end))
-            .filter_map(move |s| {
-                let s = s.trim();
-                if directive || s.text.starts_with("%%{") {
-                    directive = !s.text.contains("}%%");
-                    None
-                } else if s.text.is_empty() || s.text.starts_with("%%") {
-                    None
-                } else {
-                    Some(s)
-                }
-            })
+        self.body_lines()
+            .map(Lexeme::trim)
+            .filter(|s| !s.text.is_empty() && !s.text.starts_with("%%"))
     }
 
     pub fn comments(&self) -> Vec<Comment> {
-        self.lines
-            .iter()
-            // Match ECMAScript `\s` and trim(), not Unicode White_Space (which
-            // includes U+0085 instead of U+FEFF).
-            .map(|s| s.trim_matches(|c| c == '\u{feff}' || (c != '\u{85}' && c.is_whitespace())))
-            .filter(|s| s.text.starts_with("%%") && !s.text.starts_with("%%{"))
+        self.body_lines()
+            .map(|s| s.trim_matches(comment_space))
+            .filter(|s| s.text.starts_with("%%"))
             .map(|s| Comment {
                 text: s.text.into(),
                 span: self.range(s),

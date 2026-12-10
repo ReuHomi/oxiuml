@@ -3,8 +3,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use oxiuml_syntax::{Diagram, NodeName, Parsed, Span, Statement, StyleKind};
 
 use crate::grammar::{
-    Directive, Key, Value, class_style_parts, directive, properties, sequence_key, statement_key,
-    stroke_only, synthetic_activation,
+    Directive, Key, Value, class_style_parts, directive, mermaid_target, properties, sequence_key,
+    statement_key, stroke_only, synthetic_activation,
 };
 use crate::{Directives, RelationId, StatementTarget, Style, Target, relation_ids};
 
@@ -64,6 +64,33 @@ fn target_of_style(
     }
 }
 
+/// Collect directive text for positional style targets, in source order per target.
+/// Keep unresolved properties in the text: the writer can still update those lines.
+#[must_use]
+pub fn positional_style_lines(parsed: &Parsed) -> BTreeMap<Target, Vec<&str>> {
+    let Ok(diagram) = &parsed.diagram else {
+        return BTreeMap::new();
+    };
+    let ids = match diagram {
+        Diagram::Class(class) => relation_ids(&class.relations).into_values().collect(),
+        Diagram::Sequence(_) => BTreeSet::new(),
+    };
+    let mut lines: BTreeMap<_, Vec<_>> = BTreeMap::new();
+    for comment in &parsed.comments {
+        if let Some(Directive {
+            key,
+            value: Value::Properties(_),
+            ..
+        }) = directive(&comment.text, matches!(diagram, Diagram::Sequence(_)))
+            && let Some(target @ (Target::Statement(_) | Target::Relation(_))) =
+                target_of_style(diagram, &key, comment.span.start.line, &ids)
+        {
+            lines.entry(target).or_default().push(comment.text.as_str());
+        }
+    }
+    lines
+}
+
 pub(crate) fn class_colors<'a>(
     styles: impl IntoIterator<Item = (&'a oxiuml_syntax::Style, &'a str)>,
 ) -> BTreeMap<NodeName, Style> {
@@ -118,6 +145,27 @@ pub(crate) fn class_colors<'a>(
         }
     }
     colors
+}
+
+/// Resolve the class colors that would remain after a canvas reset removes direct
+/// color properties. The writer always removes matching comment properties;
+/// it removes native `style` properties for names it can target with Mermaid.
+#[must_use]
+pub fn class_style_after_reset(class: &oxiuml_syntax::ClassDiagram, name: &NodeName) -> Style {
+    let native = mermaid_target(name.as_str());
+    class_colors(
+        class
+            .styles
+            .iter()
+            .filter(|s| match s.kind {
+                StyleKind::ClassDef => true,
+                StyleKind::CssClass => s.targets.contains(name),
+                StyleKind::Style => !native && s.targets.contains(name),
+            })
+            .map(|s| (s, s.text.as_str())),
+    )
+    .remove(name)
+    .unwrap_or_default()
 }
 
 /// Read matching directives from a parsed diagram. Invalid and unmatched lines are ignored.

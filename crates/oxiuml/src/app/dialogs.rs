@@ -3,11 +3,40 @@ use std::{
     path::{Path, PathBuf},
 };
 
+use eframe::egui;
 use oxiuml_render::RenderMeasure;
 use rfd::{FileDialog, MessageButtons, MessageDialog, MessageDialogResult, MessageLevel};
 
-use super::{App, document::Notice, files};
+use super::{
+    App, Document,
+    document::Notice,
+    files::{self, SaveError, SaveMode},
+};
 use crate::i18n::{FileOperation, Label, Msg};
+
+pub(super) struct SaveConflict {
+    index: usize,
+    path: PathBuf,
+}
+
+fn check_save_target(docs: &[Document], index: usize, path: &Path) -> Result<(), SaveError> {
+    if docs.iter().enumerate().any(|(other, doc)| {
+        other != index
+            && doc
+                .file
+                .as_ref()
+                .is_some_and(|open| files::same_file(open, path))
+    }) {
+        return Err(SaveError::OpenInAnotherTab);
+    }
+    Ok(())
+}
+
+enum ConflictAction {
+    Reload,
+    SaveAs,
+    Overwrite,
+}
 
 impl App {
     fn dialog(&self, title: Label) -> FileDialog {
@@ -46,17 +75,17 @@ impl App {
             }) {
                 self.active = i;
             } else {
-                let code = files::read(&path)?;
+                let doc = Document::open(self.next_doc_id + 1, path.clone())?;
+                self.next_doc_id = doc.id;
                 let current = &self.docs[self.active];
                 if current.file.is_none()
                     && current.code.trim().is_empty()
                     && current.canvas.displayed().elements().is_empty()
                 {
-                    self.next_doc_id += 1;
-                    self.docs[self.active] =
-                        super::Document::new(self.next_doc_id, code, Some(path.clone()));
+                    self.docs[self.active] = doc;
                 } else {
-                    self.add_document(code, Some(path.clone()));
+                    self.docs.push(doc);
+                    self.active = self.docs.len() - 1;
                 }
             }
             self.settings.record_open(path.clone());
@@ -95,20 +124,86 @@ impl App {
             }
             path
         };
-        let result = self.save_to(index, &path);
+        self.finish_save(index, &path, SaveMode::Check)
+    }
+
+    fn finish_save(&mut self, index: usize, path: &Path, mode: SaveMode) -> bool {
+        let result = match self.save_to(index, path, mode) {
+            Ok(path) => Ok(path),
+            Err(SaveError::Io(error)) => Err(error),
+            Err(SaveError::OpenInAnotherTab) => Err(io::Error::new(
+                io::ErrorKind::AlreadyExists,
+                Label::SaveTargetOpen.text(self.lang),
+            )),
+            Err(SaveError::ModifiedExternally) => {
+                self.save_conflict = Some(SaveConflict {
+                    index,
+                    path: path.to_owned(),
+                });
+                return false;
+            }
+        };
         let saved = result.is_ok();
-        self.file_result_at(index, FileOperation::Save, &path, result);
+        self.file_result_at(index, FileOperation::Save, path, result);
         saved
     }
 
-    fn save_to(&mut self, index: usize, path: &Path) -> io::Result<PathBuf> {
+    fn save_to(&mut self, index: usize, path: &Path, mode: SaveMode) -> Result<PathBuf, SaveError> {
         let path = std::path::absolute(path)?;
-        let doc = &mut self.docs[index];
-        doc.save(&path, &RenderMeasure::new(&self.fonts))?;
-        doc.file = Some(path.clone());
+        check_save_target(&self.docs, index, &path)?;
+        self.docs[index].save(&path, &RenderMeasure::new(&self.fonts), mode)?;
         self.settings.open_file_home = path.parent().map(Path::to_owned);
         self.persist();
         Ok(path)
+    }
+
+    pub(super) fn save_conflict_prompt(&mut self, ctx: &egui::Context) {
+        let Some(conflict) = self.save_conflict.take() else {
+            return;
+        };
+        let lang = self.lang;
+        let modal = egui::Modal::new(egui::Id::unique("save conflict")).show(ctx, |ui| {
+            ui.set_max_width(460.0);
+            ui.label(conflict.path.display().to_string());
+            ui.label(Label::SaveConflict.text(lang));
+            ui.add_space(8.0);
+            ui.horizontal_wrapped(|ui| {
+                for (label, action) in [
+                    (Label::ReloadFromDisk, ConflictAction::Reload),
+                    (Label::SaveElsewhere, ConflictAction::SaveAs),
+                    (Label::Overwrite, ConflictAction::Overwrite),
+                ] {
+                    if ui.button(label.text(lang)).clicked() {
+                        return Some(action);
+                    }
+                }
+                if ui.button(Label::Cancel.text(lang)).clicked() {
+                    ui.close();
+                }
+                None
+            })
+            .inner
+        });
+        match modal.inner {
+            Some(ConflictAction::Reload) => self.reload_file(conflict.index, &conflict.path),
+            Some(ConflictAction::SaveAs) => {
+                self.save_file(conflict.index, true);
+            }
+            Some(ConflictAction::Overwrite) => {
+                self.finish_save(conflict.index, &conflict.path, SaveMode::Overwrite);
+            }
+            None if !modal.should_close() => self.save_conflict = Some(conflict),
+            None => {}
+        }
+    }
+
+    fn reload_file(&mut self, index: usize, path: &Path) {
+        let result = Document::open(self.next_doc_id + 1, path.to_owned()).map(|doc| {
+            self.next_doc_id = doc.id;
+            self.docs[index] = doc;
+            path.to_owned()
+        });
+        self.file_result_at(index, FileOperation::Open, path, result);
     }
 
     pub(super) fn export_file(&mut self, requested: Option<crate::export::Format>) {
@@ -237,5 +332,32 @@ impl App {
             .set_title(Label::AccessError.text(self.lang))
             .set_description(message.text(self.lang).as_ref())
             .show();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ox02_save_as_rejects_target_in_another_tab() -> io::Result<()> {
+        let dir = tempfile::tempdir()?;
+        let first = dir.path().join("first.mmd");
+        let second = dir.path().join("한글.mmd");
+        std::fs::write(&first, "classDiagram\nclass A\n")?;
+        std::fs::write(&second, "classDiagram\nclass B\n")?;
+        let docs = [
+            Document::open(1, first.clone())?,
+            Document::open(2, second)?,
+        ];
+        let alias = dir.path().join("..").join(dir.path().file_name().unwrap());
+        let target = alias.join("한글.mmd");
+        assert!(matches!(
+            check_save_target(&docs, 0, &target),
+            Err(SaveError::OpenInAnotherTab)
+        ));
+        assert!(check_save_target(&docs, 1, &target).is_ok());
+        assert!(check_save_target(&docs, 0, &first).is_ok());
+        Ok(())
     }
 }

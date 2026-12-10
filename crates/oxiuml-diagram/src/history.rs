@@ -282,20 +282,45 @@ impl History {
         self.position < self.groups.len()
     }
 
+    fn replay_index(&self, direction: Direction) -> Option<usize> {
+        match direction {
+            Direction::Undo => self.position.checked_sub(1),
+            Direction::Redo => self.can_redo().then_some(self.position),
+        }
+    }
+
+    /// Borrow the next group in replay order without moving the history position.
+    #[must_use]
+    pub fn peek(&self, direction: Direction) -> Option<impl Iterator<Item = &Change>> {
+        let mut changes = self.groups[self.replay_index(direction)?].iter();
+        Some(std::iter::from_fn(move || match direction {
+            Direction::Undo => changes.next_back(),
+            Direction::Redo => changes.next(),
+        }))
+    }
+
+    /// Move the history position after successful replay. Do nothing if there is no group.
+    pub fn advance(&mut self, direction: Direction) {
+        if let Some(index) = self.replay_index(direction) {
+            self.position = index + usize::from(direction == Direction::Redo);
+        }
+    }
+
     /// Move back one group. The host must replay the returned changes in reverse
     /// order with [`Direction::Undo`], redrawing after a code entry.
     #[must_use]
     pub fn undo(&mut self) -> Option<impl Iterator<Item = &Change>> {
-        self.position = self.position.checked_sub(1)?;
-        Some(self.groups[self.position].iter().rev())
+        let index = self.replay_index(Direction::Undo)?;
+        self.advance(Direction::Undo);
+        Some(self.groups[index].iter().rev())
     }
 
     /// Move forward one group. The host must replay the returned changes in order
     /// with [`Direction::Redo`], redrawing after a code entry.
     #[must_use]
     pub fn redo(&mut self) -> Option<impl Iterator<Item = &Change>> {
-        let group = self.groups.get(self.position)?;
-        self.position += 1;
-        Some(group.iter())
+        let index = self.replay_index(Direction::Redo)?;
+        self.advance(Direction::Redo);
+        Some(self.groups[index].iter())
     }
 }

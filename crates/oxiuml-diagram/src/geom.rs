@@ -156,6 +156,14 @@ impl From<DirectiveSize> for Size<Doc> {
     }
 }
 
+// Callers round the integer geometry before narrowing, never saturating at the limits.
+#[allow(clippy::cast_possible_truncation)]
+pub(crate) fn checked_doc_integer(value: f64) -> Option<i32> {
+    (f64::from(i32::MIN)..=f64::from(i32::MAX))
+        .contains(&value)
+        .then_some(value as i32)
+}
+
 /// Fractional point relative to a relation's bounds at 100% zoom.
 ///
 /// The screen position is the zoomed bounds origin plus the scaled local point.

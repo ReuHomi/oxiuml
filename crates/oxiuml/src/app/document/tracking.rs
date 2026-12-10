@@ -1,5 +1,5 @@
 use oxiuml_sync::{Change, TextEdit};
-use oxiuml_syntax::SourceText;
+use oxiuml_syntax::{SourceText, directive_line_indices};
 
 use super::{Document, MAX_BYTES};
 
@@ -91,6 +91,7 @@ fn move_style_insertion(
     if raw.range.start == end
         && let Some(text) = raw.text.strip_prefix('\n')
         && is_attached_style(&before[start..end])
+        && directive_allowed_at(before, start)
     {
         return Some(TextEdit {
             range: start..start,
@@ -100,7 +101,7 @@ fn move_style_insertion(
     if raw.range.start == start && raw.text.ends_with('\n') {
         let previous = before[..start].strip_suffix('\n')?;
         let at = previous.rfind('\n').map_or(0, |i| i + 1);
-        if is_attached_style(&previous[at..]) {
+        if is_attached_style(&previous[at..]) && directive_allowed_at(before, at) {
             return Some(TextEdit {
                 range: at..at,
                 text: raw.text.clone(),
@@ -108,6 +109,11 @@ fn move_style_insertion(
         }
     }
     None
+}
+
+fn directive_allowed_at(input: &str, line_start: usize) -> bool {
+    let line = input[..line_start].split('\n').count() - 1;
+    directive_line_indices(input).any(|i| i == line)
 }
 
 fn is_attached_style(line: &str) -> bool {
@@ -180,6 +186,17 @@ mod tests {
         doc.replay(Direction::Undo);
         assert_eq!(doc.code, NOTE);
         assert!(!doc.history.can_undo());
+    }
+
+    #[test]
+    fn ox03_enter_at_yaml_style_text_inserts_at_the_cursor() {
+        let code = "---\ntitle: |\n  %% @style fill:yellow\n---\nsequenceDiagram\nparticipant A\n";
+        let mut doc = Document::new(0, code.into(), None);
+        let at = code.find("\n---\n").unwrap();
+        type_char(&mut doc, at, '\n');
+        let mut expected = code.to_owned();
+        expected.insert(at, '\n');
+        assert_eq!(doc.code, expected);
     }
 
     #[test]

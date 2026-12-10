@@ -70,5 +70,5 @@ pub(super) fn convert(
             result.insert(element(key, ElementKind::Class, *bounds, panel));
         }
     }
-    route::convert(&model.relations, &boxes, directives, result);
+    route::convert(&model.relations, &boxes, directives, measure, result);
 }

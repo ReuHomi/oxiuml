@@ -64,7 +64,8 @@ fn fixture_panels_match_reference_after_normalization() {
         loop {
             match reader.read_event().unwrap() {
                 Event::Start(tag) if tag.name().as_ref() == b"id" => {
-                    kind = Some(match reader.read_text(tag.name()).unwrap().as_ref() {
+                    let id = reader.read_text(tag.name()).unwrap().decode().unwrap();
+                    kind = Some(match id.as_ref() {
                         "UMLClass" => ElementKind::Class,
                         "UMLGeneric" => ElementKind::Generic,
                         "UMLFrame" => ElementKind::Frame,
@@ -74,7 +75,7 @@ fn fixture_panels_match_reference_after_normalization() {
                     });
                 }
                 Event::Start(tag) if tag.name().as_ref() == b"panel_attributes" => {
-                    let xml_text = reader.read_text(tag.name()).unwrap();
+                    let xml_text = reader.read_text(tag.name()).unwrap().decode().unwrap();
                     let raw = unescape(&xml_text).unwrap().replace("\r\n", "\n");
                     verify_fixture(kind.take().unwrap(), &raw, &path);
                     panels += 1;

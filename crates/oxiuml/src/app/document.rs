@@ -632,6 +632,124 @@ mod tests {
     }
 
     #[test]
+    fn ox01_style_edit_after_insert_does_not_style_new_message() {
+        use oxiuml_diagram::panel::{Color, UmletColor};
+        use oxiuml_sync::{StatementTarget, Target};
+
+        let code = "sequenceDiagram\nA->>B: First\nB->>A: Second\n";
+        let mut doc = Document::new(1, code.into(), None);
+        doc.accept(result(1, 1, code), &FixedMeasure);
+        doc.code = "sequenceDiagram\nA->>B: New\nA->>B: First\nB->>A: Second\n".into();
+        doc.record_code(code);
+        assert!(doc.current_parse().is_none());
+
+        let before = doc.canvas.clone();
+        let mut message = before
+            .displayed()
+            .elements()
+            .iter()
+            .find(|element| matches!(element.key, oxiuml_diagram::ElementKey::Message(_)))
+            .unwrap()
+            .clone();
+        message.panel.fg = Some(Color::Named(UmletColor::Red));
+        doc.canvas.insert(message);
+        doc.commit(&before, &Commit::default());
+
+        let parsed = parse(&doc.code);
+        assert!(parsed.diagram.is_ok());
+        let new = Target::Statement(StatementTarget::Message(0));
+        assert!(!oxiuml_sync::read(&parsed).style.contains_key(&new));
+    }
+
+    #[test]
+    fn ox01_style_edit_after_insert_does_not_style_new_duplicate_relation() {
+        use oxiuml_diagram::{
+            ElementKey,
+            panel::{Color, UmletColor},
+        };
+
+        let code = "classDiagram\nA -- B: First\nA -- B: Second\n";
+        let mut doc = Document::new(1, code.into(), None);
+        doc.accept(result(1, 1, code), &FixedMeasure);
+        doc.code = "classDiagram\nA -- B: New\nA -- B: First\nA -- B: Second\n".into();
+        doc.record_code(code);
+        assert!(doc.current_parse().is_none());
+
+        let before = doc.canvas.clone();
+        let mut relation = before
+            .displayed()
+            .elements()
+            .iter()
+            .find(|element| matches!(&element.key, ElementKey::Relation(id) if id.ordinal == 0))
+            .unwrap()
+            .clone();
+        relation.panel.fg = Some(Color::Named(UmletColor::Red));
+        doc.canvas.insert(relation);
+        doc.commit(&before, &Commit::default());
+
+        assert!(!doc.code.contains("%% @style A B none none solid 0 "));
+    }
+
+    #[test]
+    fn ox09_failed_mixed_undo_keeps_history_and_canvas() {
+        use oxiuml_diagram::ElementKey;
+
+        let code = "classDiagram\nclass A\n";
+        let mut doc = Document::new(1, code.into(), None);
+        doc.accept(result(1, 1, code), &FixedMeasure);
+        let class = ElementKey::Class(NodeName::from("A"));
+        let mut manual = doc.canvas.displayed().get(&class).unwrap().clone();
+        manual.key = ElementKey::Manual(1);
+        doc.canvas.insert(manual);
+        let before = doc.canvas.clone();
+        doc.canvas.edit(&Effect::MoveElements {
+            keys: vec![class, ElementKey::Manual(1)],
+            delta: Vector::new(10, 20),
+        });
+        doc.commit(&before, &Commit::default());
+        assert!(doc.code.contains("%% @layout A "));
+
+        // Inject a same-length mismatch without recording another history entry.
+        doc.code = doc.code.replace("%% @layout A ", "%% @layout X ");
+        doc.cursor = Some([doc.code.chars().count(); 2]);
+        let stale_code = doc.code.clone();
+        let canvas = doc.canvas.clone();
+        let history = doc.history.clone();
+        let (cursor, generation, pending) = (doc.cursor, doc.generation, doc.pending);
+        let replay = doc.replay.clone();
+        doc.replay(Direction::Undo);
+
+        assert!(matches!(&doc.status, Notice::Writeback(_)));
+        assert_eq!(doc.code, stale_code);
+        assert_eq!(
+            (doc.cursor, doc.generation, doc.pending),
+            (cursor, generation, pending)
+        );
+        assert_eq!(
+            (&doc.history, &doc.canvas, &doc.replay),
+            (&history, &canvas, &replay)
+        );
+    }
+
+    #[test]
+    fn ox09_failed_redo_keeps_history_position() {
+        let code = "classDiagram\nclass A\n";
+        let mut doc = Document::new(1, code.into(), None);
+        doc.code = "classDiagram\nclass B\n".into();
+        doc.record_code(code);
+        doc.replay(Direction::Undo);
+        assert_eq!(doc.code, code);
+        assert!(doc.history.can_redo());
+
+        let stale_code = "classDiagram\nclass X\n";
+        doc.code = stale_code.into();
+        doc.replay(Direction::Redo);
+        assert!(matches!(&doc.status, Notice::Writeback(_)));
+        assert_eq!(doc.code, stale_code);
+        assert!(doc.history.can_redo());
+    }
+
+    #[test]
     fn stale_invalid_source_keeps_canvas_edit_and_reports_invalid_source() {
         let code = "classDiagram\nclass A\n";
         let mut doc = Document::new(1, code.into(), None);

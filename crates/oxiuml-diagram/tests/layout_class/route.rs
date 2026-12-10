@@ -1,4 +1,5 @@
 use super::*;
+use oxiuml_diagram::Skipped;
 use oxiuml_sync::Side;
 
 fn routed(a: [i32; 4], b: [i32; 4], edges: &str) -> Layout {
@@ -53,6 +54,34 @@ fn straight_and_parallel_geometry() {
     for e in relations(&l) {
         let p = points(e);
         assert!(border(rect(&l, "A"), p[0]) < 1. && border(rect(&l, "B"), p[1]) < 1.);
+    }
+}
+
+#[test]
+fn ox05_extreme_class_positions_keep_relation_points_within_bounds_or_skip() {
+    let layout = with_directives(
+        "classDiagram\nA --> B\n%% @layout A -2000000000 20\n%% @layout B 2000000000 20\n",
+    );
+    assert_eq!(rect(&layout, "A").origin, Point::new(-2_000_000_000, 20));
+    assert_eq!(rect(&layout, "B").origin, Point::new(2_000_000_000, 20));
+
+    if let Some(relation) = relations(&layout).next() {
+        assert_eq!(relation.points.len(), 2);
+        let size = relation.bounds.size;
+        for point in &relation.points {
+            assert!(
+                point.x.is_finite()
+                    && point.y.is_finite()
+                    && (0.0..=f64::from(size.width)).contains(&point.x)
+                    && (0.0..=f64::from(size.height)).contains(&point.y),
+                "relation point {point:?} is outside its local bounds {size:?}"
+            );
+        }
+    } else {
+        assert!(matches!(
+            layout.skipped.as_slice(),
+            [Skipped::Relation { index: 0, .. }]
+        ));
     }
 }
 

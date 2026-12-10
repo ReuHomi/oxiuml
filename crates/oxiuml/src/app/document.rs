@@ -1,3 +1,4 @@
+mod targets;
 mod tracking;
 
 use std::{borrow::Cow, path::PathBuf, time::Instant};
@@ -384,6 +385,9 @@ impl Document {
             .or_else(|| self.current_parse())
             .ok_or(oxiuml_sync::SyncError::StaleParse)?;
         anyhow::ensure!(parsed.diagram.is_ok(), INVALID_WRITEBACK_SOURCE);
+        if fresh.is_some() && !targets::unchanged(self.parsed.as_ref(), parsed, changes) {
+            return Err(oxiuml_sync::SyncError::StaleParse.into());
+        }
         let edits = oxiuml_sync::write(&SourceText::new(&self.code), parsed, changes)?;
         if edits.is_empty() {
             return Ok(None);
@@ -639,7 +643,8 @@ mod tests {
         let code = "sequenceDiagram\nA->>B: First\nB->>A: Second\n";
         let mut doc = Document::new(1, code.into(), None);
         doc.accept(result(1, 1, code), &FixedMeasure);
-        doc.code = "sequenceDiagram\nA->>B: New\nA->>B: First\nB->>A: Second\n".into();
+        let edited = "sequenceDiagram\nA->>B: New\nA->>B: First\nB->>A: Second\n";
+        doc.code = edited.into();
         doc.record_code(code);
         assert!(doc.current_parse().is_none());
 
@@ -659,6 +664,9 @@ mod tests {
         assert!(parsed.diagram.is_ok());
         let new = Target::Statement(StatementTarget::Message(0));
         assert!(!oxiuml_sync::read(&parsed).style.contains_key(&new));
+        assert_eq!(doc.code, edited);
+        assert!(doc.canvas.has_canvas_only_edits());
+        assert!(matches!(doc.status, Notice::Writeback(_)));
     }
 
     #[test]

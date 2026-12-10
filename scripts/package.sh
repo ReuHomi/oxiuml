@@ -3,10 +3,10 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$root"
 
-metadata="$(cargo metadata --no-deps --format-version 1)"
+metadata="$(cargo metadata --locked --no-deps --format-version 1)"
 version="$(python3 -c 'import json,sys; print(next(p["version"] for p in json.load(sys.stdin)["packages"] if p["name"] == "oxiuml"))' <<< "$metadata")"
 target_dir="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["target_directory"])' <<< "$metadata")"
-cargo build -p oxiuml --release
+cargo build --locked -p oxiuml --release
 
 case "$(uname -s)" in
   Darwin) platform="macos-aarch64" ;;

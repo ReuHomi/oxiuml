@@ -2,12 +2,15 @@ $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 Set-Location $root
 
-$metadata = cargo metadata --no-deps --format-version 1 | ConvertFrom-Json
+$metadataJson = cargo metadata --locked --no-deps --format-version 1
+if ($LASTEXITCODE -ne 0) { throw "cargo metadata failed (exit $LASTEXITCODE)." }
+$metadata = $metadataJson | ConvertFrom-Json
 $package = $metadata.packages | Where-Object { $_.name -eq 'oxiuml' } | Select-Object -First 1
 $targetDirectory = $metadata.target_directory
 if (-not $package) { throw 'Cargo package oxiuml was not found.' }
 $version = $package.version
-cargo build -p oxiuml --release
+cargo build --locked -p oxiuml --release
+if ($LASTEXITCODE -ne 0) { throw "cargo build failed (exit $LASTEXITCODE)." }
 
 $dist = Join-Path $root 'dist'
 New-Item -ItemType Directory -Path $dist -Force | Out-Null

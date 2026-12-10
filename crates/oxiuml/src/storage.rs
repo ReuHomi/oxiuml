@@ -1,5 +1,5 @@
 use std::{
-    io::{self, Write},
+    io::{self, Read, Write},
     path::Path,
 };
 
@@ -10,6 +10,27 @@ pub(crate) fn normalize(code: &str) -> String {
         .unwrap_or(code)
         .replace("\r\n", "\n")
         .replace('\r', "\n")
+}
+
+pub(crate) fn read_bytes(reader: impl Read, limit: usize) -> io::Result<Vec<u8>> {
+    let mut data = Vec::new();
+    reader
+        .take((limit as u64).saturating_add(1))
+        .read_to_end(&mut data)?;
+    if data.len() > limit {
+        return Err(io::Error::from(io::ErrorKind::FileTooLarge));
+    }
+    Ok(data)
+}
+
+pub(crate) fn decode_normalized(data: Vec<u8>) -> io::Result<String> {
+    let text =
+        String::from_utf8(data).map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
+    Ok(normalize(&text))
+}
+
+pub(crate) fn read_normalized(reader: impl Read, limit: usize) -> io::Result<String> {
+    decode_normalized(read_bytes(reader, limit)?)
 }
 
 pub(crate) fn save_source(path: &Path, code: &str) -> io::Result<()> {

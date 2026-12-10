@@ -1,6 +1,6 @@
 use std::{
     fs::{self, File},
-    io::{self, Read},
+    io,
     path::Path,
 };
 
@@ -12,16 +12,7 @@ pub(super) fn is_mmd(path: &Path) -> bool {
 }
 
 pub(super) fn read(path: &Path) -> io::Result<String> {
-    let mut data = Vec::new();
-    File::open(path)?
-        .take(MAX_BYTES as u64 + 1)
-        .read_to_end(&mut data)?;
-    if data.len() > MAX_BYTES {
-        return Err(io::Error::from(io::ErrorKind::FileTooLarge));
-    }
-    let data =
-        String::from_utf8(data).map_err(|err| io::Error::new(io::ErrorKind::InvalidData, err))?;
-    Ok(normalize(&data))
+    crate::storage::read_normalized(File::open(path)?, MAX_BYTES)
 }
 
 pub(super) fn same_file(a: &Path, b: &Path) -> bool {

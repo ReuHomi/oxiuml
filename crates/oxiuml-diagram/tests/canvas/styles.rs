@@ -254,6 +254,17 @@ fn ox06_reset_with_classdef_fallback_stays_canvas_only() {
         }]
     );
     assert_eq!(replay.get(&key).panel.bg, None);
+
+    let (parsed, directives) = replay.parsed();
+    let displayed = replay.canvas.displayed();
+    let pinned = oxiuml_diagram::commit::pin_canvas(
+        displayed,
+        displayed,
+        parsed.diagram.as_ref().unwrap(),
+        &directives,
+        &FixedMeasure,
+    );
+    assert!(pinned.iter().all(|change| !matches!(change, Change::Restyled(..))));
 }
 
 #[test]

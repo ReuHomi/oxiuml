@@ -1,3 +1,5 @@
+use oxiuml_syntax::Diagram;
+
 use super::{
     Change, ColorChange, CommitResult, DirectiveSize, Directives, EditAspect, StyleChange, Target,
     persistable, style_target,
@@ -6,16 +8,7 @@ use crate::{Element, apply::CanvasEdit, panel::Color};
 
 pub(super) fn append(
     element: &Element,
-    directives: &Directives,
-    edits: &[CanvasEdit],
-    output: &mut CommitResult,
-) {
-    append_with_diagram(element, None, directives, edits, output);
-}
-
-pub(super) fn append_with_diagram(
-    element: &Element,
-    diagram: Option<&oxiuml_syntax::Diagram>,
+    diagram: &Diagram,
     directives: &Directives,
     edits: &[CanvasEdit],
     output: &mut CommitResult,
@@ -84,11 +77,12 @@ pub(super) fn append_with_diagram(
                     };
                     ColorChange::Set(color)
                 } else {
-                    if matches!(target, Target::Class(_))
-                        && diagram
-                            .is_some_and(|diagram| inherited_classdef(diagram, &element.key, fill))
-                    {
-                        continue;
+                    if let (Diagram::Class(class), Target::Class(name)) = (diagram, &target) {
+                        let fallback = oxiuml_sync::class_style_after_reset(class, name);
+                        let color = if fill { fallback.fill } else { fallback.stroke };
+                        if color.is_some_and(|color| Color::from_umlet(color.as_str()).is_some()) {
+                            continue;
+                        }
                     }
                     // Resetting an implicit converter color cannot be expressed by removing a directive.
                     if known.is_none() && !matches!(target, Target::Class(_) | Target::Relation(_))
@@ -112,50 +106,6 @@ pub(super) fn append_with_diagram(
     if colors != StyleChange::default() {
         output.changes.push(Change::Restyled(target, colors));
     }
-}
-
-fn inherited_classdef(
-    diagram: &oxiuml_syntax::Diagram,
-    key: &crate::ElementKey,
-    fill: bool,
-) -> bool {
-    let (oxiuml_syntax::Diagram::Class(model), crate::ElementKey::Class(name)) = (diagram, key)
-    else {
-        return false;
-    };
-    let property = if fill { "fill:" } else { "stroke:" };
-    let mut tags = Vec::new();
-    let mut inherited = false;
-    for style in &model.styles {
-        match style.kind {
-            oxiuml_syntax::StyleKind::CssClass if style.targets.contains(name) => {
-                tags.extend(style.style_name.iter().cloned());
-                tags.extend(
-                    style
-                        .text
-                        .split_ascii_whitespace()
-                        .last()
-                        .map(str::to_owned),
-                );
-            }
-            oxiuml_syntax::StyleKind::ClassDef
-                if style
-                    .targets
-                    .iter()
-                    .any(|tag| tags.iter().any(|assigned| assigned == tag.as_str()))
-                    && style.text.contains(property) =>
-            {
-                inherited = true;
-            }
-            oxiuml_syntax::StyleKind::Style
-                if style.targets.contains(name) && style.text.contains(property) =>
-            {
-                inherited = false;
-            }
-            _ => {}
-        }
-    }
-    inherited
 }
 
 fn source_color(color: Color) -> Option<oxiuml_sync::Color> {

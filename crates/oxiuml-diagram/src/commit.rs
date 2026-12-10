@@ -63,7 +63,7 @@ pub fn commit(
             continue;
         };
         let changed = differences(before, Some(after));
-        styles::append_with_diagram(after, Some(diagram), directives, &changed, &mut result);
+        styles::append(after, diagram, directives, &changed, &mut result);
         pending.extend(changed);
     }
     for old in before.displayed().elements() {

@@ -41,6 +41,7 @@ pub fn pin_canvas(
         if let Some(reopened) = fresh.get(&element.key) {
             styles::append(
                 element,
+                model,
                 directives,
                 &differences(reopened, Some(element)),
                 &mut result,

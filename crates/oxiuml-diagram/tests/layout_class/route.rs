@@ -1,5 +1,5 @@
 use super::*;
-use oxiuml_diagram::Skipped;
+use oxiuml_diagram::{LayoutWarning, Skipped};
 use oxiuml_sync::Side;
 
 fn routed(a: [i32; 4], b: [i32; 4], edges: &str) -> Layout {
@@ -58,31 +58,38 @@ fn straight_and_parallel_geometry() {
 }
 
 #[test]
-fn ox05_extreme_class_positions_keep_relation_points_within_bounds_or_skip() {
-    let layout = with_directives(
-        "classDiagram\nA --> B\n%% @layout A -2000000000 20\n%% @layout B 2000000000 20\n",
-    );
+fn ox05_extreme_class_positions_skip_the_relation_with_a_warning() {
+    let source =
+        "classDiagram\nA --> B\n%% @layout A -2000000000 20\n%% @layout B 2000000000 20\n";
+    let diagram = model(source);
+    let class = class_model(&diagram);
+    let relation = &class.relations[0];
+    let key = Key::Relation(relation_ids(&class.relations)[&relation.index].clone());
+    let layout = with_directives(source);
     assert_eq!(rect(&layout, "A").origin, Point::new(-2_000_000_000, 20));
     assert_eq!(rect(&layout, "B").origin, Point::new(2_000_000_000, 20));
+    assert!(relations(&layout).next().is_none());
+    assert_eq!(
+        layout.skipped,
+        [Skipped::Relation {
+            index: relation.index,
+            span: relation.range,
+        }]
+    );
+    assert_eq!(layout.warnings, [LayoutWarning::GeometryOutOfRange(key)]);
+}
 
-    if let Some(relation) = relations(&layout).next() {
-        assert_eq!(relation.points.len(), 2);
-        let size = relation.bounds.size;
-        for point in &relation.points {
-            assert!(
-                point.x.is_finite()
-                    && point.y.is_finite()
-                    && (0.0..=f64::from(size.width)).contains(&point.x)
-                    && (0.0..=f64::from(size.height)).contains(&point.y),
-                "relation point {point:?} is outside its local bounds {size:?}"
-            );
-        }
-    } else {
-        assert!(matches!(
-            layout.skipped.as_slice(),
-            [Skipped::Relation { index: 0, .. }]
-        ));
-    }
+#[test]
+fn ox05_normalized_margin_cannot_overflow_the_document_edge() {
+    let layout = with_directives(concat!(
+        "classDiagram\nA -- B\n",
+        "%% @route A B none none solid 0 right:10 2147483630,20 left:10\n",
+    ));
+    assert!(relations(&layout).next().is_none());
+    assert!(matches!(
+        layout.warnings.as_slice(),
+        [LayoutWarning::GeometryOutOfRange(Key::Relation(_))]
+    ));
 }
 
 #[test]

@@ -23,6 +23,7 @@ pub(crate) fn automatic_routes(model: &oxiuml_syntax::ClassDiagram, current: &La
         &model.relations,
         &boxes,
         &Directives::default(),
+        &crate::FixedMeasure,
         &mut result,
     );
     result
@@ -40,7 +41,7 @@ pub enum Skipped {
         /// Why the statement was skipped.
         reason: SkipReason,
     },
-    /// A class relation without drawable endpoints.
+    /// A class relation that could not be drawn.
     Relation {
         /// Original occurrence index.
         index: usize,
@@ -69,6 +70,8 @@ pub enum LayoutWarning {
     SizeCapped(ElementKey),
     /// A fixed participant placement leaves too little room for a message or note.
     InsufficientFixedGap(StatementId),
+    /// A class relation's path or bounds could not fit the document coordinate space.
+    GeometryOutOfRange(ElementKey),
 }
 
 /// Produce a new layout from the semantic model and resolved source directives.
@@ -87,19 +90,19 @@ pub fn layout(
         Diagram::Class(model) => class::convert(model, directives, previous, measure, &mut result),
         Diagram::Sequence(model) => {
             sequence::convert(model, directives, previous, measure, &mut result);
+            result.relation_labels = result
+                .elements()
+                .iter()
+                .filter(|e| e.kind == crate::ElementKind::Relation)
+                .map(|e| {
+                    (
+                        e.key.clone(),
+                        crate::relation_bounds::LabelMetrics::measure(&e.panel, measure),
+                    )
+                })
+                .collect();
         }
     }
     result.fixed.clone_from(&directives.layout);
-    result.relation_labels = result
-        .elements()
-        .iter()
-        .filter(|e| e.kind == crate::ElementKind::Relation)
-        .map(|e| {
-            (
-                e.key.clone(),
-                crate::relation_bounds::LabelMetrics::measure(&e.panel, measure),
-            )
-        })
-        .collect();
     result
 }

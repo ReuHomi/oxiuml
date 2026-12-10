@@ -6,6 +6,7 @@ These rules extend the original [layout comment contract](<../../_ref/easy-uml/d
 
 - Indentation is optional. Use zero or more spaces after `%%` and one or more spaces between fields. Write one directive per line with LF line breaks.
 - Treat a line with invalid fields as an ordinary comment. Do not show a syntax error for that line.
+- Do not read or write comment directives inside YAML front matter or Mermaid `%%{ … }%%` initialization blocks. Preserve those blocks when updating directives.
 - Ignore a directive without a matching target. Do not automatically delete it.
 - For a named target, use its model name, not its display label. The original no-whitespace rule for name fields applies.
 - Use the first valid matching directive unless a more specific rule applies. Do not change unrelated text or indentation.

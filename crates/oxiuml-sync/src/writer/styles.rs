@@ -264,9 +264,9 @@ fn class_style(
             anchor.range.end.line - 1
         } else {
             document
-                .lines
-                .iter()
-                .rposition(|line| !line.text.trim_matches(edge_space).is_empty())
+                .body_lines()
+                .rfind(|(_, line)| !line.text.trim_matches(edge_space).is_empty())
+                .map(|(i, _)| i)
                 .ok_or(SyncError::MissingDeclaration)?
         };
         let line = document.lines[i];

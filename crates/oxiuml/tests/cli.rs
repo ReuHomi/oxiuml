@@ -182,7 +182,7 @@ fn ox12_parse_rejects_file_over_five_mib() {
     fs::write(&path, oversized_mermaid_input()).unwrap();
     let output = cli().arg("parse").arg(&path).output().unwrap();
     assert_eq!(output.status.code(), Some(3));
-    assert!(output.stdout.is_empty());
+    assert_eq!(output.stdout, b"");
 }
 
 #[test]
@@ -197,7 +197,7 @@ fn ox12_parse_rejects_stdin_over_five_mib() {
         .output()
         .unwrap();
     assert_eq!(output.status.code(), Some(3));
-    assert!(output.stdout.is_empty());
+    assert_eq!(output.stdout, b"");
 }
 
 #[test]

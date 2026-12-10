@@ -20,7 +20,7 @@
 | P7a | Fix the original limits in [Product §5](<00-product.md#5-limits-and-defects-of-the-original-and-their-fixes>). This includes new directives, rename detection, canvas text edits, and one history per document. | Sol / Luna | The examples in [Directive extensions](<contracts-ext.md>) pass round-trip tests. The application reads original `.mmd` files. |
 | P8 | Package for Windows and macOS. Do the manual checks and measure performance. | Lead | See [Verification §4 and §5](<06-verification.md#4-performance-criteria>). |
 
-## Status (2026-11-30)
+## Status (2026-12-10)
 
 | Phase | Status | Evidence |
 | --- | --- | --- |
@@ -35,9 +35,9 @@
 | P7a | Done. | Directive extensions, rename migration, canvas text editing, one history per document. |
 | P8 | Partly done. | CI on Windows, macOS and Linux; release packaging; performance in `docs/performance.md`; release v0.1.0 (Windows, macOS and Linux packages) on 2026-11-30. Open: macOS and Linux package checks on real machines, manual comparison with the original program, the 21 `TO VERIFY` items. |
 | Canvas edit fixes | Done (2026-12-02). | [08](<08-canvas-edit-fixes.md>): D1 to D4 with regression tests. |
-| Code audit fixes | Implemented (2026-12-10). Manual check open. | [09](<09-audit-fixes.md>): 11 of 17 items with reproduction tests; 226 tests on CI. Performance items and fuzz testing are open. |
+| Code audit fixes | Merged (2026-12-10, PR #9). Manual check open. | [09](<09-audit-fixes.md>): 11 of 17 items. OX-01, 02, 03, 05, 06, 09, 12 and 13 have reproduction tests; OX-14, 15 and 16 are CI, packaging and lock changes. Open: the manual GUI check (§5), a release run for the macOS packaging (OX-15), the performance items (OX-04, 07, 08, 10, 11) and fuzz testing (OX-17). |
 
-The workspace has 210 tests. Strict clippy is clean.
+CI runs 228 tests on Linux and macOS and 231 on Windows. Strict clippy is clean.
 P1, P2, and P4 can overlap. Use reference data for P2 and directive fixtures for P4 while the parser is in development. Use P0 and P2 for P3. Use P2 for P5.
 
 The tests in each phase use the original reference data. If the original baseline changes, make new reference data and review the differences.

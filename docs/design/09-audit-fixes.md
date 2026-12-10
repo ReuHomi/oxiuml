@@ -1,7 +1,7 @@
 # 09. Code audit fixes (2026-12)
 
-- Status: Implemented (2026-12-10). The manual check on a real machine is open.
-- Source: read-only code audit (Sol, 2026-12-10), checked by the lead. Each defect has a reproduction test. CI showed that each test failed before the fix, on Windows, macOS, and Linux.
+- Status: Merged (2026-12-10, PR #9). The manual check on a real machine is open.
+- Source: read-only code audit (Sol, 2026-12-10), checked by the lead. Each runtime defect has a reproduction test. CI showed that each of these tests failed before the fix, on Windows, macOS, and Linux.
 - Language: ASD-STE100 rules apply to this document.
 - The [architecture](<05-architecture.md>), [pipeline](<04-pipeline.md>), and [directive extensions](<contracts-ext.md>) take precedence if this document disagrees with them.
 
@@ -11,9 +11,10 @@ The audit found 17 items (OX-01 to OX-17). This document gives the fix and the t
 
 ## 2. Process
 
-1. Each item got a test that fails on the old code. CI ran these tests before any fix.
+1. Each runtime item (OX-01, 02, 03, 05, 06, 09, 12, 13) got a test that fails on the old code. CI ran these tests before the runtime fixes. OX-14, 15 and 16 change CI, packaging and the lock file, so they have no such test.
 2. Four agents (Sol 6.2) wrote the fixes in four branches. Each branch had its own files.
 3. The lead merged the branches and made CI pass.
+4. A review found that OX-01 still failed when two identical statements or relations were swapped. Commit 6f6c934 added the style directive check and two regression tests.
 
 ## 3. Defects and fixes
 

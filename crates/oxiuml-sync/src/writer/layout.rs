@@ -19,9 +19,7 @@ pub(super) fn insert(
             (kind != Kind::Layout)
                 .then(|| {
                     document
-                        .lines
-                        .iter()
-                        .enumerate()
+                        .body_lines()
                         .rev()
                         .find_map(|(i, line)| {
                             let (tag, fields, _) = grammar::syntax(line.text)?;

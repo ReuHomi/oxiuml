@@ -11,11 +11,12 @@ pub use diagnostic::{Diagnostic, DiagnosticKind, TokenClass};
 pub use model::*;
 pub use position::{Pos, SourceText, Span, Utf16Offset};
 use source::Source;
+pub use source::directive_line_indices;
 
 /// Parse an LF-only Mermaid class or sequence diagram.
 ///
-/// Comments and diagnostic or model spans refer to the original input, including
-/// front matter, whitespace, and unexpanded entities.
+/// Comments exclude front matter and initialization blocks. All spans refer to
+/// the original input, including front matter, whitespace, and unexpanded entities.
 #[must_use]
 pub fn parse(source: &str) -> Parsed {
     let text = SourceText::new(source);

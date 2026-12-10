@@ -48,6 +48,25 @@ fn ox03_moving_a_class_preserves_front_matter() {
 }
 
 #[test]
+fn ox03_rename_only_migrates_directives_outside_front_matter() {
+    let input = format!("{YAML_LAYOUT_INPUT}%% @layout A 30 40\n");
+    let updated = update(&input, &[Change::Renamed("A".into(), "B".into())]).unwrap();
+    assert_eq!(updated, format!("{YAML_LAYOUT_INPUT}%% @layout B 30 40\n"));
+}
+
+#[test]
+fn ox03_initialization_block_is_not_a_directive_or_an_insertion_anchor() {
+    let init = "%%{init: {\n%% @layout A 900 100\n}}%%\n";
+    let input = format!("{init}classDiagram\nclass A\n");
+    let parsed = parse(&input);
+    assert!(parsed.comments.is_empty());
+    assert_eq!(
+        update(&input, &[moved("A", 30, 40)]).unwrap(),
+        format!("{init}classDiagram\n%% @layout A 30 40\nclass A\n")
+    );
+}
+
+#[test]
 fn layout_read() {
     for (comments, expected) in [
         // LayoutCommentsTest.readsCommentsInOrderAndKeepsFirstDuplicate

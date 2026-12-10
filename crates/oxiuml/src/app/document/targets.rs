@@ -28,7 +28,11 @@ pub(super) fn unchanged(displayed: Option<&Parsed>, fresh: &Parsed, changes: &[C
             | Change::Restyled(Target::Participant(name) | Target::Lifeline(name), _),
         ) => [&old.participants, &new.participants]
             .into_iter()
-            .all(|participants| participants.iter().any(|participant| &participant.name == name)),
+            .all(|participants| {
+                participants
+                    .iter()
+                    .any(|participant| &participant.name == name)
+            }),
         (
             Some(Diagram::Class(old)),
             Some(Diagram::Class(new)),
@@ -49,7 +53,11 @@ pub(super) fn unchanged(displayed: Option<&Parsed>, fresh: &Parsed, changes: &[C
             // Check the entire ordered list. Checking the statement at just one index
             // cannot distinguish an inserted copy from the original statement.
             old.statements.len() == new.statements.len()
-                && old.statements.iter().zip(&new.statements).all(same_statement)
+                && old
+                    .statements
+                    .iter()
+                    .zip(&new.statements)
+                    .all(same_statement)
         }),
         _ => false,
     };

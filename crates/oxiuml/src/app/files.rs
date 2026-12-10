@@ -89,11 +89,6 @@ pub(super) fn same_file(a: &Path, b: &Path) -> bool {
             .ok()
             .zip(fs::canonicalize(b).ok())
             .is_some_and(|(a, b)| a == b)
-        || File::open(a)
-            .and_then(|file| identity(&file))
-            .ok()
-            .zip(File::open(b).and_then(|file| identity(&file)).ok())
-            .is_some_and(|(a, b)| a == b)
 }
 
 pub(super) fn existing(path: &Path) -> io::Result<std::path::PathBuf> {

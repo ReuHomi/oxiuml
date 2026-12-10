@@ -59,8 +59,7 @@ fn straight_and_parallel_geometry() {
 
 #[test]
 fn ox05_extreme_class_positions_skip_the_relation_with_a_warning() {
-    let source =
-        "classDiagram\nA --> B\n%% @layout A -2000000000 20\n%% @layout B 2000000000 20\n";
+    let source = "classDiagram\nA --> B\n%% @layout A -2000000000 20\n%% @layout B 2000000000 20\n";
     let diagram = model(source);
     let class = class_model(&diagram);
     let relation = &class.relations[0];

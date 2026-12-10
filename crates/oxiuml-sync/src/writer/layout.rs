@@ -18,31 +18,28 @@ pub(super) fn insert(
         .or_else(|| {
             (kind != Kind::Layout)
                 .then(|| {
-                    document
-                        .body_lines()
-                        .rev()
-                        .find_map(|(i, line)| {
-                            let (tag, fields, _) = grammar::syntax(line.text)?;
-                            let layout_syntax = tag == Kind::Layout
-                                && fields.len() == 3
-                                && fields[1..]
-                                    .iter()
-                                    .all(|r| numeral(&line.text[r.clone()], true));
-                            let other_syntax = tag == Kind::Size
-                                && fields.len() == 3
-                                && fields[1..]
-                                    .iter()
-                                    .all(|r| numeral(&line.text[r.clone()], false))
-                                || tag == Kind::Font
-                                    && fields.len() == 2
-                                    && numeral(&line.text[fields[1].clone()], false);
-                            let valid_box = matches!(tag, Kind::Size | Kind::Font)
-                                && grammar::directive(line.text, document.sequence()).is_some();
-                            (layout_syntax
-                                || valid_box
-                                || matches!(kind, Kind::Route | Kind::Style) && other_syntax)
-                                .then_some(i)
-                        })
+                    document.body_lines().rev().find_map(|(i, line)| {
+                        let (tag, fields, _) = grammar::syntax(line.text)?;
+                        let layout_syntax = tag == Kind::Layout
+                            && fields.len() == 3
+                            && fields[1..]
+                                .iter()
+                                .all(|r| numeral(&line.text[r.clone()], true));
+                        let other_syntax = tag == Kind::Size
+                            && fields.len() == 3
+                            && fields[1..]
+                                .iter()
+                                .all(|r| numeral(&line.text[r.clone()], false))
+                            || tag == Kind::Font
+                                && fields.len() == 2
+                                && numeral(&line.text[fields[1].clone()], false);
+                        let valid_box = matches!(tag, Kind::Size | Kind::Font)
+                            && grammar::directive(line.text, document.sequence()).is_some();
+                        (layout_syntax
+                            || valid_box
+                            || matches!(kind, Kind::Route | Kind::Style) && other_syntax)
+                            .then_some(i)
+                    })
                 })
                 .flatten()
         })

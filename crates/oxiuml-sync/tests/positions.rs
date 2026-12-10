@@ -59,7 +59,7 @@ fn ox03_initialization_block_is_not_a_directive_or_an_insertion_anchor() {
     let init = "%%{init: {\n%% @layout A 900 100\n}}%%\n";
     let input = format!("{init}classDiagram\nclass A\n");
     let parsed = parse(&input);
-    assert!(parsed.comments.is_empty());
+    assert!(parsed.comments.is_empty(), "an init block holds no directive comments");
     assert_eq!(
         update(&input, &[moved("A", 30, 40)]).unwrap(),
         format!("{init}classDiagram\n%% @layout A 30 40\nclass A\n")

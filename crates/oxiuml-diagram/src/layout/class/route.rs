@@ -224,14 +224,19 @@ fn self_loop(r: Rect<Doc>, k: i32) -> Vec<RoutePoint> {
     let top = f64::from(r.origin.y);
     let reach = f64::from(k) * 20.0 + 30.0;
     let (left, above, outside, below) = (right - 20.0, top - reach, right + reach, top + 20.0);
-    vec![[left, top], [left, above], [outside, above], [outside, below], [right, below]]
+    vec![
+        [left, top],
+        [left, above],
+        [outside, above],
+        [outside, below],
+        [right, below],
+    ]
 }
 
 fn lollipop(r: Rect<Doc>, k: i32, at_start: bool) -> Vec<RoutePoint> {
     let x = f64::from(r.origin.x) + f64::from(r.size.width);
-    let y = f64::from(r.origin.y)
-        + f64::from(LOLLIPOP_FIRST)
-        + f64::from(k) * f64::from(LOLLIPOP_STEP);
+    let y =
+        f64::from(r.origin.y) + f64::from(LOLLIPOP_FIRST) + f64::from(k) * f64::from(LOLLIPOP_STEP);
     let attached = [x, y];
     let free = [x + f64::from(LOLLIPOP_DISTANCE), y];
     if at_start {
@@ -253,7 +258,10 @@ fn geometry(points: &[RoutePoint]) -> Option<(Rect<Doc>, Vec<RelPoint>)> {
         let start = ((min - 10.0) / 10.0).floor() * 10.0;
         let end = ((max + 10.0) / 10.0).ceil() * 10.0;
         checked_doc_integer(end)?;
-        Some((checked_doc_integer(start)?, checked_doc_integer(end - start)?))
+        Some((
+            checked_doc_integer(start)?,
+            checked_doc_integer(end - start)?,
+        ))
     };
     let (x, width) = extent(0)?;
     let (y, height) = extent(1)?;

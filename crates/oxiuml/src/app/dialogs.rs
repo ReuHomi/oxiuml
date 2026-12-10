@@ -162,7 +162,7 @@ impl App {
             return;
         };
         let lang = self.lang;
-        let modal = egui::Modal::new(egui::Id::new("save conflict")).show(ctx, |ui| {
+        let modal = egui::Modal::new(egui::Id::unique("save conflict")).show(ctx, |ui| {
             ui.set_max_width(460.0);
             ui.label(conflict.path.display().to_string());
             ui.label(Label::SaveConflict.text(lang));

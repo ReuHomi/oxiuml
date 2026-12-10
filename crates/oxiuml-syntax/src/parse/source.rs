@@ -6,7 +6,10 @@ fn front_matter_close(input: &str) -> Option<usize> {
     if !lines.next().is_some_and(|(_, text)| marker(text)) {
         return None;
     }
-    lines.skip(1).find(|&(_, text)| marker(text)).map(|(i, _)| i)
+    lines
+        .skip(1)
+        .find(|&(_, text)| marker(text))
+        .map(|(i, _)| i)
 }
 
 // Match ECMAScript `\s` and trim(), not Unicode White_Space (which

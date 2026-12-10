@@ -264,7 +264,11 @@ fn ox06_reset_with_classdef_fallback_stays_canvas_only() {
         &directives,
         &FixedMeasure,
     );
-    assert!(pinned.iter().all(|change| !matches!(change, Change::Restyled(..))));
+    assert!(
+        pinned
+            .iter()
+            .all(|change| !matches!(change, Change::Restyled(..)))
+    );
 }
 
 #[test]

@@ -10,7 +10,7 @@ use crate::storage::{
 };
 
 /// Raw bytes fingerprint for the path associated with a document.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
 pub(super) struct DiskSnapshot(u64);
 
 #[derive(Debug)]

@@ -29,7 +29,8 @@ pub(crate) struct NormalizedSource {
     pub digest: u64,
 }
 
-// A process-local fingerprint for detecting accidental edits, not authentication.
+// A fingerprint for detecting accidental edits, not authentication. Another build can give
+// a different value. For recovered text, that causes only an unnecessary conflict prompt.
 #[cfg(feature = "gui")]
 pub(crate) fn digest(bytes: &[u8]) -> u64 {
     use std::hash::{DefaultHasher, Hash, Hasher};

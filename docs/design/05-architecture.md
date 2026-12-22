@@ -92,6 +92,7 @@ oxiuml ──▶ oxiuml-render ──▶ oxiuml-diagram ──▶ oxiuml-sync �
 - `i18n` module: `enum Lang { En, Ko }`, default `En`. `enum Msg` lists all user-visible messages. Each variant can hold arguments. `fn text(&self, lang: Lang) -> Cow<'static, str>` uses an exhaustive `match`. A missing translation is a compile error. The settings file stores the language.
 - Parse thread: one worker thread. Communication uses `std::sync::mpsc` channels. Each request has a `Generation` number. The UI applies a result only if its generation is the newest one.
 - Single instance: the first process opens a local socket. A second process sends its file paths to the socket and stops.
+- Crash recovery: copies of unsaved source in the settings folder. See [document 11](<11-crash-recovery.md>).
 - Settings: TOML file in the operating system configuration folder (`directories`). Keys keep the original names where possible (`code_split_position`, recent files, window bounds, `lang`).
 
 ## 4. Data flow

@@ -77,16 +77,7 @@ impl App {
             } else {
                 let doc = Document::open(self.next_doc_id + 1, path.clone())?;
                 self.next_doc_id = doc.id;
-                let current = &self.docs[self.active];
-                if current.file.is_none()
-                    && current.code.trim().is_empty()
-                    && current.canvas.displayed().elements().is_empty()
-                {
-                    self.docs[self.active] = doc;
-                } else {
-                    self.docs.push(doc);
-                    self.active = self.docs.len() - 1;
-                }
+                super::add_tab(&mut self.docs, &mut self.active, doc);
             }
             self.settings.record_open(path.clone());
             self.persist();

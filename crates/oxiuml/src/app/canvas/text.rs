@@ -69,10 +69,12 @@ fn locate(
         let draft = target.text().to_owned();
         let edit_width = (width + 32.0).max(100.0).min(canvas.width());
         let min = egui::pos2(
+            // `clamp` panics if rounding puts the right limit before the left edge.
             bounds
                 .min
                 .x
-                .clamp(canvas.left(), canvas.right() - edit_width),
+                .min(canvas.right() - edit_width)
+                .max(canvas.left()),
             bounds.min.y.max(canvas.top()),
         );
         let rect = Rect::from_min_size(min, egui::vec2(edit_width, (height + 8.0).max(24.0)));

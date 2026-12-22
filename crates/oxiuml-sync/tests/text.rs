@@ -115,3 +115,18 @@ fn reject_stale_and_multiline_inline_replacement() {
     assert!(target.change("classDiagram\nclass B\n", "C").is_err());
     assert!(target.change(code, "B\nclass C").is_err());
 }
+
+#[test]
+fn ox18_rename_follows_a_note_with_wide_separators() {
+    for space in ["\u{3000}", "\u{a0}", "\t", "  "] {
+        let code = format!(
+            "sequenceDiagram\nparticipant A\nparticipant B\nNote{space}over{space}A,{space}B: 메모 B\nNote{space}left of{space}B: 메모\n"
+        );
+        let changed = edit(&code, "B", TextSlot::Participant, "B", "새이름");
+        assert_eq!(
+            changed,
+            code.replace('B', "새이름").replace("메모 새이름", "메모 B"),
+            "{space:?}"
+        );
+    }
+}

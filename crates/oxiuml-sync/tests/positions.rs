@@ -1,6 +1,7 @@
 //! Layout, box and canvas text parity cases.
 use oxiuml_sync::{
-    Change, DirectivePoint, DirectiveSize, FontSize, SyncError, Target, read, write,
+    Change, Color, ColorChange, DirectivePoint, DirectiveSize, FontSize, StyleChange, SyncError,
+    Target, read, write,
 };
 use oxiuml_syntax::{SourceText, parse};
 
@@ -370,4 +371,29 @@ fn canvas_move_text() {
     // CanvasMovesTest.canvasToCodeRoundTrip (the diagram crate supplies document pixels)
     let result = update("classDiagram\nclass Animal\n", &[moved("Animal", 250, 100)]).unwrap();
     assert_eq!(read(&parse(&result)).layout["Animal"], point(250, 100));
+}
+
+#[test]
+fn ox04_a_batch_writes_the_same_text_as_separate_changes() {
+    let code = "---\ntitle: x\n---\nclassDiagram\n%% @layout B 1 2\nclass A\nclass B\nclass 동물\nA --> B\n%% @font A 18\n";
+    let color = |value| StyleChange {
+        fill: ColorChange::Set(Color::parse(value).unwrap()),
+        stroke: ColorChange::Keep,
+    };
+    let changes = [
+        moved("A", 10, 20),
+        moved("B", 30, 40),
+        resized("동물", 50, 60),
+        Change::Restyled(Target::Class("A".into()), color("red")),
+        moved("동물", -7, 8),
+        Change::Restyled(Target::Class("B".into()), color("blue")),
+        font("A", 14),
+        Change::Restyled(Target::Class("동물".into()), color("green")),
+        Change::Restyled(Target::Class("A".into()), color("yellow")),
+        moved("A", 11, 21),
+    ];
+    let separate = changes.iter().fold(code.to_owned(), |code, change| {
+        update(&code, std::slice::from_ref(change)).unwrap()
+    });
+    assert_eq!(update(code, &changes).unwrap(), separate);
 }

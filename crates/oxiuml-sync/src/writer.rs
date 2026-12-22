@@ -202,9 +202,18 @@ pub fn write(
     }
     let mut current = source.as_str().to_owned();
     let mut output = Vec::new();
-    let mut refreshed = None;
+    let mut refreshed_source = None;
+    let mut refreshed_parse = None;
+    let mut stale_parse = false;
     for change in changes {
-        let (indexed, syntax) = refreshed.as_ref().map_or((source, parsed), |(s, p)| (s, p));
+        // Layout changes only read the diagram type and the directive lines. Parsing
+        // again for each one makes the first save of a large diagram quadratic.
+        if stale_parse && !layout::handles(change) {
+            refreshed_parse = Some(parse(&current));
+            stale_parse = false;
+        }
+        let indexed = refreshed_source.as_ref().unwrap_or(source);
+        let syntax = refreshed_parse.as_ref().unwrap_or(parsed);
         let document = Document::new(indexed, syntax);
         let before = output.len();
         match change {
@@ -253,7 +262,8 @@ pub fn write(
             }
         }
         if before != output.len() {
-            refreshed = Some((SourceText::new(&current), parse(&current)));
+            refreshed_source = Some(SourceText::new(&current));
+            stale_parse = true;
         }
     }
     Ok(output)

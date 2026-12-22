@@ -1,6 +1,6 @@
 use std::{
     io::{self, Read, Write},
-    path::Path,
+    path::{Path, PathBuf},
 };
 
 pub(crate) const MAX_BYTES: usize = 5 * 1024 * 1024;
@@ -62,32 +62,102 @@ pub(crate) fn save_source(path: &Path, code: &str) -> io::Result<()> {
     replace(path, prepare_source(code)?.as_bytes())
 }
 
-pub(crate) fn temporary(path: &Path) -> io::Result<tempfile::NamedTempFile> {
-    let directory = path
+/// Resolve a symbolic link so that a replacement changes its target, not the link.
+/// A link without a target is replaced.
+pub(crate) fn destination(path: &Path) -> PathBuf {
+    std::fs::symlink_metadata(path)
+        .ok()
+        .filter(std::fs::Metadata::is_symlink)
+        .and_then(|_| std::fs::canonicalize(path).ok())
+        .unwrap_or_else(|| path.to_owned())
+}
+
+/// Create a temporary file beside a resolved destination.
+pub(crate) fn temporary(destination: &Path) -> io::Result<tempfile::NamedTempFile> {
+    let directory = destination
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
         .unwrap_or_else(|| Path::new("."));
-    tempfile::NamedTempFile::new_in(directory)
+    #[cfg(not(unix))]
+    let builder = tempfile::Builder::new();
+    // A new document has the usual permission bits, restricted by the umask.
+    #[cfg(unix)]
+    let builder = {
+        use std::os::unix::fs::PermissionsExt;
+        let mut builder = tempfile::Builder::new();
+        builder.permissions(std::fs::Permissions::from_mode(0o666));
+        builder
+    };
+    builder.tempfile_in(directory)
+}
+
+/// On Unix a replacement keeps the existing file's permission bits.
+#[cfg(unix)]
+pub(crate) fn keep_permissions(temporary: &Path, destination: &Path) -> io::Result<()> {
+    if let Ok(meta) = std::fs::metadata(destination) {
+        std::fs::set_permissions(temporary, meta.permissions())?;
+    }
+    Ok(())
 }
 
 pub(crate) fn replace(path: &Path, bytes: &[u8]) -> io::Result<()> {
-    prepare_replacement(path, bytes)?
-        .persist(path)
+    let destination = destination(path);
+    prepare_replacement(&destination, bytes)?
+        .persist(&destination)
         .map_err(|error| error.error)?;
     Ok(())
 }
 
 pub(crate) fn prepare_replacement(
-    path: &Path,
+    destination: &Path,
     bytes: &[u8],
 ) -> io::Result<tempfile::NamedTempFile> {
-    let mut file = temporary(path)?;
-    // On Unix a replacement keeps the existing file's permission bits.
+    let mut file = temporary(destination)?;
     #[cfg(unix)]
-    if let Ok(meta) = std::fs::metadata(path) {
-        file.as_file().set_permissions(meta.permissions())?;
-    }
+    keep_permissions(file.path(), destination)?;
     file.write_all(bytes)?;
     file.as_file().sync_all()?;
     Ok(file)
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use std::{
+        fs,
+        os::unix::fs::{PermissionsExt, symlink},
+    };
+
+    use super::*;
+
+    fn mode(path: &Path) -> io::Result<u32> {
+        Ok(fs::metadata(path)?.permissions().mode() & 0o777)
+    }
+
+    #[test]
+    fn ox19_replacement_writes_through_a_symbolic_link() -> io::Result<()> {
+        let dir = tempfile::tempdir()?;
+        let target = dir.path().join("shared").join("diagram.mmd");
+        let link = dir.path().join("link.mmd");
+        fs::create_dir(dir.path().join("shared"))?;
+        fs::write(&target, "old")?;
+        symlink(&target, &link)?;
+        save_source(&link, "new")?;
+        assert!(fs::symlink_metadata(&link)?.is_symlink());
+        assert_eq!(fs::read_to_string(&target)?, "new");
+        Ok(())
+    }
+
+    #[test]
+    fn ox20_new_files_use_the_default_mode_and_old_files_keep_theirs() -> io::Result<()> {
+        let dir = tempfile::tempdir()?;
+        let plain = dir.path().join("plain");
+        fs::write(&plain, "")?;
+        let new = dir.path().join("new.mmd");
+        save_source(&new, "a")?;
+        assert_eq!(mode(&new)?, mode(&plain)?);
+        fs::set_permissions(&new, fs::Permissions::from_mode(0o640))?;
+        save_source(&new, "b")?;
+        assert_eq!(mode(&new)?, 0o640);
+        Ok(())
+    }
 }

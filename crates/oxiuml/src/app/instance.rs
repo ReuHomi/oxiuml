@@ -105,6 +105,7 @@ fn start_primary(lock: File, record: &Path) -> io::Result<Primary> {
         token,
     };
     let data = serde_json::to_vec(&endpoint)?;
+    // The private directory protects the token, not the mode of this file.
     crate::storage::replace(record, &data)?;
     let stop = Arc::new(AtomicBool::new(false));
     let stopping = stop.clone();
@@ -122,10 +123,9 @@ fn start_primary(lock: File, record: &Path) -> io::Result<Primary> {
                             let _ = stream.write_all(b"+");
                         }
                     }
-                    Err(error) if error.kind() == io::ErrorKind::WouldBlock => {
-                        thread::sleep(Duration::from_millis(25));
-                    }
-                    Err(_) => break,
+                    // Nothing is waiting, or one connection failed. Keep the listener:
+                    // while the lock is held, no other process can open files.
+                    Err(_) => thread::sleep(Duration::from_millis(25)),
                 }
             }
         })?;
@@ -165,6 +165,8 @@ fn forward(endpoint: &Endpoint, paths: &[PathBuf]) -> io::Result<()> {
 
 fn receive(stream: &mut TcpStream, token: &[u8; TOKEN_BYTES]) -> io::Result<Vec<PathBuf>> {
     let deadline = Instant::now() + TIMEOUT;
+    // Windows and macOS pass on the listener's nonblocking mode, which ignores the timeouts.
+    stream.set_nonblocking(false)?;
     stream.set_write_timeout(Some(TIMEOUT))?;
     let mut header = [0; TOKEN_BYTES];
     read_until(stream, deadline, &mut header)?;
@@ -238,5 +240,23 @@ mod tests {
         assert!(!matches!(stream.read(&mut [0]), Ok(1)));
         assert!(primary.incoming.try_recv().is_err());
         Ok(())
+    }
+
+    #[test]
+    fn ox21_handoff_waits_for_data_on_an_inherited_nonblocking_socket() -> io::Result<()> {
+        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0))?;
+        let mut client = TcpStream::connect(listener.local_addr()?)?;
+        let (mut stream, _) = listener.accept()?;
+        // An accepted socket inherits this mode on Windows and macOS, but not on Linux.
+        stream.set_nonblocking(true)?;
+        let token = [7; TOKEN_BYTES];
+        let sender = thread::spawn(move || -> io::Result<()> {
+            thread::sleep(Duration::from_millis(50));
+            client.write_all(&token)?;
+            client.write_all(&2u32.to_be_bytes())?;
+            client.write_all(b"[]")
+        });
+        assert_eq!(receive(&mut stream, &token)?, [] as [PathBuf; 0]);
+        sender.join().unwrap()
     }
 }

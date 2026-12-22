@@ -5,7 +5,9 @@ use std::{
 };
 
 pub(super) use crate::storage::{MAX_BYTES, normalize, replace};
-use crate::storage::{digest, prepare_replacement, prepare_source, read_bytes, read_normalized};
+use crate::storage::{
+    destination, digest, prepare_replacement, prepare_source, read_bytes, read_normalized,
+};
 
 /// Raw bytes fingerprint for the path associated with a document.
 #[derive(Debug, PartialEq, Eq)]
@@ -58,6 +60,7 @@ pub(super) fn save(
     expected: Option<&DiskSnapshot>,
 ) -> Result<DiskSnapshot, SaveError> {
     let code = prepare_source(code)?;
+    let path = &destination(path);
     let replacement = prepare_replacement(path, code.as_bytes())?;
     let saved = DiskSnapshot(digest(code.as_bytes()));
     if let Some(expected) = expected {

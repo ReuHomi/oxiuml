@@ -100,13 +100,16 @@ pub(crate) fn export(
             }
             let image = oxiuml_render::rasterize(&display, content, scale, fonts)
                 .map_err(io::Error::other)?;
-            let temp = crate::storage::temporary(output)?.into_temp_path();
+            let output = crate::storage::destination(output);
+            let temp = crate::storage::temporary(&output)?.into_temp_path();
             match format {
                 Format::Png => image.write_png(&temp),
                 _ => image.write_jpg(&temp),
             }
             .map_err(io::Error::other)?;
-            temp.persist(output).map_err(|error| error.error)
+            #[cfg(unix)]
+            crate::storage::keep_permissions(&temp, &output)?;
+            temp.persist(&output).map_err(|error| error.error)
         }
     }
 }

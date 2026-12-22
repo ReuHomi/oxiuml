@@ -256,7 +256,7 @@ mod tests {
             client.write_all(&2u32.to_be_bytes())?;
             client.write_all(b"[]")
         });
-        assert!(receive(&mut stream, &token)?.is_empty());
+        assert_eq!(receive(&mut stream, &token)?, [] as [PathBuf; 0]);
         sender.join().unwrap()
     }
 }

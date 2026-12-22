@@ -30,7 +30,7 @@ fn reference_sources() -> Vec<String> {
         .filter(|path| path.extension().is_some_and(|ext| ext == "mmd"))
         .collect();
     files.sort();
-    assert!(!files.is_empty());
+    assert_ne!(files, [] as [std::path::PathBuf; 0]);
     files
         .iter()
         .map(|path| fs::read_to_string(path).unwrap())

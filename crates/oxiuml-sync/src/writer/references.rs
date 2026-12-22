@@ -155,11 +155,14 @@ fn external_member(text: &str, name: &NodeName) -> Vec<std::ops::Range<usize>> {
 fn note(text: &str, name: &NodeName) -> Vec<std::ops::Range<usize>> {
     let head = statement_head(text);
     let name = name.as_str();
+    let separator = |c: char| c.is_whitespace() || c == ',';
     let mut offset = 0;
-    head.split(|c: char| c.is_whitespace() || c == ',')
-        .filter_map(|part| {
+    head.split_inclusive(separator)
+        .filter_map(|field| {
+            // A separator such as U+3000 is longer than one byte.
             let start = offset;
-            offset += part.len().saturating_add(1);
+            offset += field.len();
+            let part = field.trim_end_matches(separator);
             // Note keywords are not operands; the last one or two tokens are.
             let after = head[start..].trim_start_matches([',', ' ']);
             (start >= 9 && part == name && !after.starts_with("of "))

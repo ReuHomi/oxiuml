@@ -118,6 +118,18 @@ fn parts(sequence: bool, change: &Change) -> Result<LayoutEdit<'_>, SyncError> {
     })
 }
 
+/// Whether [`change`] plans this edit. It must not use spans of the parsed model.
+pub(super) fn handles(change: &Change) -> bool {
+    matches!(
+        change,
+        Change::Moved(..)
+            | Change::Resized(..)
+            | Change::FontChanged(..)
+            | Change::Rerouted(..)
+            | Change::RouteReset(..)
+    )
+}
+
 pub(super) fn change(document: &Document<'_>, change: &Change) -> Result<Vec<TextEdit>, SyncError> {
     let (kind, name, id, values) = parts(document.sequence(), change)?;
     if name.is_some_and(|n| !grammar::name_ok(n.as_str()))

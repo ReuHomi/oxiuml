@@ -319,7 +319,7 @@ fn distance_to_segment(point: Point, start: Point, end: Point) -> f64 {
 
 fn direction(vector: Vector) -> Direction {
     let angle = vector.y.atan2(vector.x).to_degrees().rem_euclid(360.0);
-    if angle > 315.0 || angle < 45.0 {
+    if !(45.0..=315.0).contains(&angle) {
         Direction::Right
     } else if angle < 135.0 {
         Direction::Down

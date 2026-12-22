@@ -212,6 +212,7 @@ fn f32_from_f64(value: f64) -> f32 {
 }
 
 #[cfg(test)]
+#[allow(clippy::float_cmp)] // Empty and blank text has a width of exactly zero.
 mod tests {
     use super::*;
 

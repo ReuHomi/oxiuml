@@ -121,6 +121,8 @@ If a check fails, the source does not change. The edit stays canvas-only, and th
 
 ## 4. Not in this change
 
+[Document 10](<10-stability-fixes.md>) fixes OX-04, adds a property test for OX-17, and gives a measurement for OX-07.
+
 | Item | Reason |
 | --- | --- |
 | OX-04 Save parses the source one time for each new pin | Needs a call counter and a benchmark first. |

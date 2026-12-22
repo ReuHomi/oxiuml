@@ -36,6 +36,7 @@
 | P8 | Partly done. | CI on Windows, macOS and Linux; release packaging; performance in `docs/performance.md`; release v0.1.0 (Windows, macOS and Linux packages) on 2026-11-30. Open: macOS and Linux package checks on real machines, manual comparison with the original program, the 21 `TO VERIFY` items. |
 | Canvas edit fixes | Done (2026-12-02). | [08](<08-canvas-edit-fixes.md>): D1 to D4 with regression tests. |
 | Code audit fixes | Merged (2026-12-10, PR #9). Manual check open. | [09](<09-audit-fixes.md>): 11 of 17 items. OX-01, 02, 03, 05, 06, 09, 12 and 13 have reproduction tests; OX-14, 15 and 16 are CI, packaging and lock changes. Open: the manual GUI check (§5), a release run for the macOS packaging (OX-15), the performance items (OX-04, 07, 08, 10, 11) and fuzz testing (OX-17). |
+| Stability fixes | Implemented (2026-12-22). Manual check open. | [10](<10-stability-fixes.md>): OX-04, OX-17 (property test) and OX-18 to OX-21, with regression tests. |
 
 CI runs 228 tests on Linux and macOS and 231 on Windows. Strict clippy is clean.
 P1, P2, and P4 can overlap. Use reference data for P2 and directive fixtures for P4 while the parser is in development. Use P0 and P2 for P3. Use P2 for P5.

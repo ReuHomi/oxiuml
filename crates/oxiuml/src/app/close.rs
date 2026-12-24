@@ -32,7 +32,7 @@ enum Answer {
 }
 
 fn question(doc: &Document, check_source: bool) -> Option<CloseQuestion> {
-    if check_source && doc.code != doc.saved_code {
+    if check_source && doc.has_unsaved_code() {
         Some(CloseQuestion::Source)
     } else if doc.canvas.has_canvas_only_edits() {
         Some(CloseQuestion::Canvas)

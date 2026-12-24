@@ -22,7 +22,9 @@ oxiuml saves settings in the operating system's standard configuration directory
 
 - Windows: `%APPDATA%\\oxiuml\\oxiuml\\config\\settings.toml`.
 - macOS: `~/Library/Application Support/com.oxiuml.oxiuml/settings.toml`.
-- Linux: `$XDG_CONFIG_HOME/oxiuml/config/settings.toml`, or `~/.config/oxiuml/config/settings.toml` when `XDG_CONFIG_HOME` is not set.
+- Linux: `$XDG_CONFIG_HOME/oxiuml/settings.toml`, or `~/.config/oxiuml/settings.toml` when `XDG_CONFIG_HOME` is not set.
+
+The `recovery` folder in the same directory holds copies of unsaved Mermaid code. If oxiuml does not close correctly, it offers to recover this code at the next start. It removes a copy when you save the file, close the tab, or discard the code.
 
 ## Build from source
 

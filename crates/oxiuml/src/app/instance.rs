@@ -65,7 +65,7 @@ pub(super) fn launch(config: &Path, paths: &[PathBuf]) -> io::Result<Option<Prim
     }
 }
 
-fn private_directory(path: &Path) -> io::Result<()> {
+pub(super) fn private_directory(path: &Path) -> io::Result<()> {
     // On Windows this child inherits the ACL of the user's OS configuration directory.
     #[cfg(not(unix))]
     let builder = fs::DirBuilder::new();

@@ -18,6 +18,7 @@ use oxiuml_syntax::{Parsed, SourceText};
 
 use super::{
     files::{self, DiskSnapshot, MAX_BYTES, SaveError, SaveMode},
+    recovery::Record,
     worker::{self, DEBOUNCE, Generation, Request},
 };
 use crate::{
@@ -98,8 +99,43 @@ impl Document {
         Ok(doc)
     }
 
+    /// Open the file again, then put the unsaved code on it as one change that can be undone.
+    pub fn recover(id: u64, record: Record) -> Self {
+        let Record {
+            file,
+            snapshot,
+            code,
+        } = record;
+        let mut doc = file
+            .as_ref()
+            .and_then(|path| Self::open(id, path.clone()).ok())
+            .unwrap_or_else(|| Self::new(id, String::new(), file));
+        // Keep the old snapshot, so a save reports a change made after it.
+        doc.disk_snapshot = snapshot.or(doc.disk_snapshot);
+        let before = std::mem::replace(&mut doc.code, code);
+        doc.record_code(&before);
+        doc
+    }
+
+    pub fn record(&self) -> Record {
+        Record {
+            // JSON cannot store other paths. Recover such a document without its path.
+            file: self.file.clone().filter(|path| path.to_str().is_some()),
+            snapshot: self.disk_snapshot,
+            code: self.code.clone(),
+        }
+    }
+
+    pub fn generation(&self) -> Generation {
+        self.generation
+    }
+
+    pub fn has_unsaved_code(&self) -> bool {
+        self.code != self.saved_code
+    }
+
     pub fn dirty(&self) -> bool {
-        self.code != self.saved_code || self.canvas.has_canvas_only_edits()
+        self.has_unsaved_code() || self.canvas.has_canvas_only_edits()
     }
 
     pub fn filename(&self) -> Option<Cow<'_, str>> {

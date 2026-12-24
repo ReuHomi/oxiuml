@@ -9,6 +9,7 @@ mod files;
 mod fonts;
 mod instance;
 mod menus;
+mod recovery;
 mod settings;
 mod worker;
 
@@ -83,6 +84,20 @@ pub(crate) fn run(files: &[PathBuf], override_lang: Option<Lang>) -> Result<(), 
     .map_err(|err| err.to_string())
 }
 
+/// Replace the active tab if it is blank, or add a tab.
+fn add_tab(docs: &mut Vec<Document>, active: &mut usize, doc: Document) {
+    let current = &docs[*active];
+    if current.file.is_none()
+        && current.code.trim().is_empty()
+        && current.canvas.displayed().elements().is_empty()
+    {
+        docs[*active] = doc;
+    } else {
+        docs.push(doc);
+        *active = docs.len() - 1;
+    }
+}
+
 struct App {
     docs: Vec<Document>,
     active: usize,
@@ -104,6 +119,7 @@ struct App {
     save_conflict: Option<dialogs::SaveConflict>,
     primary: Option<instance::Primary>,
     dropped: Vec<PathBuf>,
+    recovery: Option<recovery::Recovery>,
 }
 
 impl App {
@@ -141,12 +157,14 @@ impl App {
             save_conflict: None,
             primary,
             dropped: Vec::new(),
+            recovery: None,
         };
         let worker_error = worker.as_ref().err().map(ToString::to_string);
         app.worker = worker.ok();
         for path in files {
             app.open_file(path);
         }
+        app.start_recovery();
         if let Some(error) = worker_error {
             app.docs[app.active].status = Notice::Worker(error);
         }
@@ -193,7 +211,11 @@ impl App {
                 .collect::<Vec<_>>()
         });
         self.dropped.extend(dropped);
-        if !self.close.idle() || self.composing || self.save_conflict.is_some() {
+        if !self.close.idle()
+            || self.composing
+            || self.save_conflict.is_some()
+            || self.recovery_pending()
+        {
             return;
         }
         let incoming: Vec<_> = self
@@ -318,7 +340,10 @@ impl eframe::App for App {
         let ime_frame = self.capture_ime(&ctx);
         self.intercept_close(&ctx);
         self.receive_files(&ctx);
-        let enabled = !ime_frame && self.close.idle() && self.save_conflict.is_none();
+        let enabled = !ime_frame
+            && self.close.idle()
+            && self.save_conflict.is_none()
+            && !self.recovery_pending();
         if enabled {
             self.editor_focused = ctx
                 .memory(|memory| memory.has_focus(editor::id(self.docs[self.active].id)))
@@ -368,10 +393,16 @@ impl eframe::App for App {
         }
         self.close_prompt(&ctx);
         self.save_conflict_prompt(&ctx);
+        self.recovery_prompt(&ctx);
+        self.update_recovery(&ctx);
         self.parse_pipeline(&ctx);
     }
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
         self.persist();
+        if let Some(recovery) = self.recovery.take() {
+            // macOS can quit without a close request, so the prompts are not always complete.
+            recovery.finish(&self.docs, matches!(self.close, close::State::Approved));
+        }
     }
 }

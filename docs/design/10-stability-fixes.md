@@ -88,7 +88,7 @@ A temporary fuzz program also included layout. For one of 16 inputs, it also dre
 
 | Item | Reason |
 | --- | --- |
-| Crash recovery for unsaved text | A new function. The user must approve the file location, the retention time, and the prompt. |
+| Crash recovery for unsaved text | A new function. See [document 11](<11-crash-recovery.md>). |
 | `panic = "unwind"` with a guard around the parser | No parser panic was found. This changes the executable size, so measure it first. |
 | OX-07 The parse queue has no limit | A parse of 1,000 classes takes approximately 10 ms and the delay is 300 ms. The queue cannot grow in normal use. |
 | OX-08, OX-10, OX-11 | No change from document 09. |
